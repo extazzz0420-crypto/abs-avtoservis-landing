@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-site-version="v9">
+<html lang="ru" data-site-version="v10">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,8 +11,8 @@
 <link rel="preload" href="assets/fonts/onest-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/unbounded-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/v8.css?v=10">
-<link rel="stylesheet" href="styles/leadform.css?v=1">
+<link rel="stylesheet" href="styles/v10.css?v=1">
+<link rel="stylesheet" href="styles/leadform.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -35,17 +35,17 @@
 
 <main id="main" tabindex="-1">
 
-  <section class="hero" aria-labelledby="hero-title">
+    <section class="hero" aria-labelledby="hero-title">
     <div class="shell hero__grid">
       <div class="hero__copy">
-        <p class="hero__eyebrow reveal"><span class="hero__geo">Волгоград · Полоненко, 15Б · с 2009 года</span></p>
+        <p class="hero__eyebrow"><span class="hero__geo">Волгоград · Полоненко, 15Б · с 2009 года</span></p>
 
-        <h1 class="hero__title" id="hero-title">Ремонт и ТО —&nbsp;с&nbsp;суммой до&nbsp;начала работ</h1>
+      <h1 class="hero__title" id="hero-title">Ремонт и ТО&nbsp;<span class="h1-dash">—</span><br class="h1-b1">с&nbsp;суммой<br class="h1-b2">до&nbsp;начала работ</h1>
 
         <p class="hero__lede">Диагностика, ходовая, ТО, тормоза, шиномонтаж, сход-развал HUNTER и кузовной ремонт. Смотрим машину, называем объём и сумму — начинаем только после вашего согласия.</p>
 
-        <div class="hero__cta reveal" style="--i:1">
-          <a class="btn btn--main" id="hero-cta" href="#lead" data-form="hero">
+        <div class="hero__cta">
+          <a class="btn btn--main hero__btn" id="hero-cta" href="#lead" data-form="hero">
             <span>Оставить заявку</span>
             <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
           </a>
@@ -57,105 +57,106 @@
         </div>
       </div>
 
-      <aside class="sheet reveal" style="--i:1" aria-label="Стенд 3D сход-развала">
-        <div class="sheet__head"><span>3D сход-развал</span><b>HUNTER</b></div>
+<aside class="sheet" aria-label="Стенд 3D сход-развала">
+        <div class="sheet__head"><span class="sheet__k">3D сход-развал</span><b>HUNTER</b></div>
         <div class="sheet__gauge" data-gauge>
           <svg viewBox="6 6 468 468" role="img" aria-label="Шкала 3D сход-развала: развал и схождение">
-            <circle cx="240" cy="240" r="214" fill="none" stroke="#a9b6c8" stroke-width="1"/>
-            <path d="M240 26 A214 214 0 0 1 266 29 L240 240 Z" fill="#0b2f5f" opacity=".06"/>
+            <circle cx="240" cy="240" r="214" fill="none" stroke="#274a72" stroke-width="1"/>
+            <path d="M240 26 A214 214 0 0 1 266 29 L240 240 Z" fill="#e8eef6" opacity=".07"/>
             <g class="g-tick">
-            <line x1="240.0" y1="26.0" x2="240.0" y2="54.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="258.7" y1="26.8" x2="257.6" y2="38.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="277.2" y1="29.3" x2="275.1" y2="41.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="295.4" y1="33.3" x2="292.3" y2="44.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="313.2" y1="38.9" x2="309.1" y2="50.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="330.4" y1="46.1" x2="325.4" y2="56.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="347.0" y1="54.7" x2="333.0" y2="78.9" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="362.7" y1="64.7" x2="355.9" y2="74.5" stroke="#aebbca" stroke-width="1"/>
-            <line x1="377.6" y1="76.1" x2="369.8" y2="85.3" stroke="#aebbca" stroke-width="1"/>
-            <line x1="391.3" y1="88.7" x2="382.8" y2="97.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="403.9" y1="102.4" x2="394.7" y2="110.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="415.3" y1="117.3" x2="405.5" y2="124.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="425.3" y1="133.0" x2="401.1" y2="147.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="433.9" y1="149.6" x2="423.1" y2="154.6" stroke="#aebbca" stroke-width="1"/>
-            <line x1="441.1" y1="166.8" x2="429.8" y2="170.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="446.7" y1="184.6" x2="435.1" y2="187.7" stroke="#aebbca" stroke-width="1"/>
-            <line x1="450.7" y1="202.8" x2="438.9" y2="204.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="453.2" y1="221.3" x2="441.2" y2="222.4" stroke="#aebbca" stroke-width="1"/>
-            <line x1="454.0" y1="240.0" x2="426.0" y2="240.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="453.2" y1="258.7" x2="441.2" y2="257.6" stroke="#aebbca" stroke-width="1"/>
-            <line x1="450.7" y1="277.2" x2="438.9" y2="275.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="446.7" y1="295.4" x2="435.1" y2="292.3" stroke="#aebbca" stroke-width="1"/>
-            <line x1="441.1" y1="313.2" x2="429.8" y2="309.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="433.9" y1="330.4" x2="423.1" y2="325.4" stroke="#aebbca" stroke-width="1"/>
-            <line x1="425.3" y1="347.0" x2="401.1" y2="333.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="415.3" y1="362.7" x2="405.5" y2="355.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="403.9" y1="377.6" x2="394.7" y2="369.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="391.3" y1="391.3" x2="382.8" y2="382.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="377.6" y1="403.9" x2="369.8" y2="394.7" stroke="#aebbca" stroke-width="1"/>
-            <line x1="362.7" y1="415.3" x2="355.9" y2="405.5" stroke="#aebbca" stroke-width="1"/>
-            <line x1="347.0" y1="425.3" x2="333.0" y2="401.1" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="330.4" y1="433.9" x2="325.4" y2="423.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="313.2" y1="441.1" x2="309.1" y2="429.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="295.4" y1="446.7" x2="292.3" y2="435.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="277.2" y1="450.7" x2="275.1" y2="438.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="258.7" y1="453.2" x2="257.6" y2="441.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="240.0" y1="454.0" x2="240.0" y2="426.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="221.3" y1="453.2" x2="222.4" y2="441.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="202.8" y1="450.7" x2="204.9" y2="438.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="184.6" y1="446.7" x2="187.7" y2="435.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="166.8" y1="441.1" x2="170.9" y2="429.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="149.6" y1="433.9" x2="154.6" y2="423.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="133.0" y1="425.3" x2="147.0" y2="401.1" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="117.3" y1="415.3" x2="124.1" y2="405.5" stroke="#aebbca" stroke-width="1"/>
-            <line x1="102.4" y1="403.9" x2="110.2" y2="394.7" stroke="#aebbca" stroke-width="1"/>
-            <line x1="88.7" y1="391.3" x2="97.2" y2="382.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="76.1" y1="377.6" x2="85.3" y2="369.8" stroke="#aebbca" stroke-width="1"/>
-            <line x1="64.7" y1="362.7" x2="74.5" y2="355.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="54.7" y1="347.0" x2="78.9" y2="333.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="46.1" y1="330.4" x2="56.9" y2="325.4" stroke="#aebbca" stroke-width="1"/>
-            <line x1="38.9" y1="313.2" x2="50.2" y2="309.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="33.3" y1="295.4" x2="44.9" y2="292.3" stroke="#aebbca" stroke-width="1"/>
-            <line x1="29.3" y1="277.2" x2="41.1" y2="275.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="26.8" y1="258.7" x2="38.8" y2="257.6" stroke="#aebbca" stroke-width="1"/>
-            <line x1="26.0" y1="240.0" x2="54.0" y2="240.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="26.8" y1="221.3" x2="38.8" y2="222.4" stroke="#aebbca" stroke-width="1"/>
-            <line x1="29.3" y1="202.8" x2="41.1" y2="204.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="33.3" y1="184.6" x2="44.9" y2="187.7" stroke="#aebbca" stroke-width="1"/>
-            <line x1="38.9" y1="166.8" x2="50.2" y2="170.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="46.1" y1="149.6" x2="56.9" y2="154.6" stroke="#aebbca" stroke-width="1"/>
-            <line x1="54.7" y1="133.0" x2="78.9" y2="147.0" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="64.7" y1="117.3" x2="74.5" y2="124.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="76.1" y1="102.4" x2="85.3" y2="110.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="88.7" y1="88.7" x2="97.2" y2="97.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="102.4" y1="76.1" x2="110.2" y2="85.3" stroke="#aebbca" stroke-width="1"/>
-            <line x1="117.3" y1="64.7" x2="124.1" y2="74.5" stroke="#aebbca" stroke-width="1"/>
-            <line x1="133.0" y1="54.7" x2="147.0" y2="78.9" stroke="#8fa0b6" stroke-width="1.4"/>
-            <line x1="149.6" y1="46.1" x2="154.6" y2="56.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="166.8" y1="38.9" x2="170.9" y2="50.2" stroke="#aebbca" stroke-width="1"/>
-            <line x1="184.6" y1="33.3" x2="187.7" y2="44.9" stroke="#aebbca" stroke-width="1"/>
-            <line x1="202.8" y1="29.3" x2="204.9" y2="41.1" stroke="#aebbca" stroke-width="1"/>
-            <line x1="221.3" y1="26.8" x2="222.4" y2="38.8" stroke="#aebbca" stroke-width="1"/>
+            <line x1="240.0" y1="26.0" x2="240.0" y2="54.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="258.7" y1="26.8" x2="257.6" y2="38.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="277.2" y1="29.3" x2="275.1" y2="41.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="295.4" y1="33.3" x2="292.3" y2="44.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="313.2" y1="38.9" x2="309.1" y2="50.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="330.4" y1="46.1" x2="325.4" y2="56.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="347.0" y1="54.7" x2="333.0" y2="78.9" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="362.7" y1="64.7" x2="355.9" y2="74.5" stroke="#54749a" stroke-width="1"/>
+            <line x1="377.6" y1="76.1" x2="369.8" y2="85.3" stroke="#54749a" stroke-width="1"/>
+            <line x1="391.3" y1="88.7" x2="382.8" y2="97.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="403.9" y1="102.4" x2="394.7" y2="110.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="415.3" y1="117.3" x2="405.5" y2="124.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="425.3" y1="133.0" x2="401.1" y2="147.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="433.9" y1="149.6" x2="423.1" y2="154.6" stroke="#54749a" stroke-width="1"/>
+            <line x1="441.1" y1="166.8" x2="429.8" y2="170.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="446.7" y1="184.6" x2="435.1" y2="187.7" stroke="#54749a" stroke-width="1"/>
+            <line x1="450.7" y1="202.8" x2="438.9" y2="204.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="453.2" y1="221.3" x2="441.2" y2="222.4" stroke="#54749a" stroke-width="1"/>
+            <line x1="454.0" y1="240.0" x2="426.0" y2="240.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="453.2" y1="258.7" x2="441.2" y2="257.6" stroke="#54749a" stroke-width="1"/>
+            <line x1="450.7" y1="277.2" x2="438.9" y2="275.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="446.7" y1="295.4" x2="435.1" y2="292.3" stroke="#54749a" stroke-width="1"/>
+            <line x1="441.1" y1="313.2" x2="429.8" y2="309.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="433.9" y1="330.4" x2="423.1" y2="325.4" stroke="#54749a" stroke-width="1"/>
+            <line x1="425.3" y1="347.0" x2="401.1" y2="333.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="415.3" y1="362.7" x2="405.5" y2="355.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="403.9" y1="377.6" x2="394.7" y2="369.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="391.3" y1="391.3" x2="382.8" y2="382.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="377.6" y1="403.9" x2="369.8" y2="394.7" stroke="#54749a" stroke-width="1"/>
+            <line x1="362.7" y1="415.3" x2="355.9" y2="405.5" stroke="#54749a" stroke-width="1"/>
+            <line x1="347.0" y1="425.3" x2="333.0" y2="401.1" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="330.4" y1="433.9" x2="325.4" y2="423.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="313.2" y1="441.1" x2="309.1" y2="429.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="295.4" y1="446.7" x2="292.3" y2="435.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="277.2" y1="450.7" x2="275.1" y2="438.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="258.7" y1="453.2" x2="257.6" y2="441.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="240.0" y1="454.0" x2="240.0" y2="426.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="221.3" y1="453.2" x2="222.4" y2="441.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="202.8" y1="450.7" x2="204.9" y2="438.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="184.6" y1="446.7" x2="187.7" y2="435.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="166.8" y1="441.1" x2="170.9" y2="429.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="149.6" y1="433.9" x2="154.6" y2="423.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="133.0" y1="425.3" x2="147.0" y2="401.1" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="117.3" y1="415.3" x2="124.1" y2="405.5" stroke="#54749a" stroke-width="1"/>
+            <line x1="102.4" y1="403.9" x2="110.2" y2="394.7" stroke="#54749a" stroke-width="1"/>
+            <line x1="88.7" y1="391.3" x2="97.2" y2="382.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="76.1" y1="377.6" x2="85.3" y2="369.8" stroke="#54749a" stroke-width="1"/>
+            <line x1="64.7" y1="362.7" x2="74.5" y2="355.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="54.7" y1="347.0" x2="78.9" y2="333.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="46.1" y1="330.4" x2="56.9" y2="325.4" stroke="#54749a" stroke-width="1"/>
+            <line x1="38.9" y1="313.2" x2="50.2" y2="309.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="33.3" y1="295.4" x2="44.9" y2="292.3" stroke="#54749a" stroke-width="1"/>
+            <line x1="29.3" y1="277.2" x2="41.1" y2="275.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="26.8" y1="258.7" x2="38.8" y2="257.6" stroke="#54749a" stroke-width="1"/>
+            <line x1="26.0" y1="240.0" x2="54.0" y2="240.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="26.8" y1="221.3" x2="38.8" y2="222.4" stroke="#54749a" stroke-width="1"/>
+            <line x1="29.3" y1="202.8" x2="41.1" y2="204.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="33.3" y1="184.6" x2="44.9" y2="187.7" stroke="#54749a" stroke-width="1"/>
+            <line x1="38.9" y1="166.8" x2="50.2" y2="170.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="46.1" y1="149.6" x2="56.9" y2="154.6" stroke="#54749a" stroke-width="1"/>
+            <line x1="54.7" y1="133.0" x2="78.9" y2="147.0" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="64.7" y1="117.3" x2="74.5" y2="124.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="76.1" y1="102.4" x2="85.3" y2="110.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="88.7" y1="88.7" x2="97.2" y2="97.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="102.4" y1="76.1" x2="110.2" y2="85.3" stroke="#54749a" stroke-width="1"/>
+            <line x1="117.3" y1="64.7" x2="124.1" y2="74.5" stroke="#54749a" stroke-width="1"/>
+            <line x1="133.0" y1="54.7" x2="147.0" y2="78.9" stroke="#8fa9c9" stroke-width="1.4"/>
+            <line x1="149.6" y1="46.1" x2="154.6" y2="56.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="166.8" y1="38.9" x2="170.9" y2="50.2" stroke="#54749a" stroke-width="1"/>
+            <line x1="184.6" y1="33.3" x2="187.7" y2="44.9" stroke="#54749a" stroke-width="1"/>
+            <line x1="202.8" y1="29.3" x2="204.9" y2="41.1" stroke="#54749a" stroke-width="1"/>
+            <line x1="221.3" y1="26.8" x2="222.4" y2="38.8" stroke="#54749a" stroke-width="1"/>
             </g>
-            <circle cx="240" cy="240" r="150" fill="none" stroke="#d5dce6" stroke-width="1"/>
-            <circle cx="240" cy="240" r="96" fill="none" stroke="#e3e9f1" stroke-width="1"/>
-            <line x1="58" y1="240" x2="422" y2="240" stroke="#dfe6ef" stroke-width="1"/>
-            <line x1="240" y1="58" x2="240" y2="422" stroke="#dfe6ef" stroke-width="1"/>
-            <line x1="240" y1="240" x2="240" y2="96" stroke="#0b2f5f" stroke-width="1" opacity=".4" transform="rotate(-14 240 240)"/>
+            <circle cx="240" cy="240" r="150" fill="none" stroke="#2c5079" stroke-width="1"/>
+            <circle cx="240" cy="240" r="96" fill="none" stroke="#23405f" stroke-width="1"/>
+            <line x1="58" y1="240" x2="422" y2="240" stroke="#2a4767" stroke-width="1"/>
+            <line x1="240" y1="58" x2="240" y2="422" stroke="#2a4767" stroke-width="1"/>
+            <line x1="240" y1="240" x2="240" y2="96" stroke="#9db4cf" stroke-width="1" opacity=".45" transform="rotate(-14 240 240)"/>
             <g class="g-needle">
-              <line x1="240" y1="240" x2="240" y2="60" stroke="#bf1a21" stroke-width="1.8"/>
-              <path d="M240 48l6.5 15h-13z" fill="#bf1a21"/>
+              <line x1="240" y1="240" x2="240" y2="60" stroke="#e8402f" stroke-width="1.8"/>
+              <path d="M240 48l6.5 15h-13z" fill="#e8402f"/>
             </g>
-            <circle cx="240" cy="240" r="6.5" fill="#bf1a21"/>
-            <circle cx="240" cy="240" r="2.6" fill="#fff"/>
+            <circle cx="240" cy="240" r="6.5" fill="#e8402f"/>
+            <circle cx="240" cy="240" r="2.6" fill="#0b2f5f"/>
             <text class="g-num" x="240" y="78" text-anchor="middle">0&#176;</text>
-            <text class="g-num" x="44" y="244">&#8722;1,5&#176;</text>
-            <text class="g-num" x="436" y="244" text-anchor="end">+1,5&#176;</text>
-            <text transform="rotate(-90 20 240)" x="20" y="240" text-anchor="middle">РАЗВАЛ</text>
-            <text transform="rotate(90 460 240)" x="460" y="240" text-anchor="middle">СХОД</text>
+            <text class="g-num g-num--side" x="44" y="244">&#8722;1,5&#176;</text>
+            <text class="g-num g-num--side" x="436" y="244" text-anchor="end">+1,5&#176;</text>
+            <text class="g-ax" transform="rotate(-90 20 240)" x="20" y="240" text-anchor="middle">РАЗВАЛ</text>
+            <text class="g-ax" transform="rotate(90 460 240)" x="460" y="240" text-anchor="middle">СХОД</text>
           </svg>
         </div>
-        <p class="sheet__foot">Оборудование сервиса</p>
+        <div class="sheet__scale" aria-hidden="true"></div>
+        <p class="sheet__foot"><span class="sheet__dot" aria-hidden="true"></span>Оборудование сервиса</p>
       </aside>
     </div>
 
@@ -169,7 +170,7 @@
     </div>
   </section>
 
-  <section class="sec" id="situations" aria-labelledby="sit-title">
+  <section class="sec sec--sits" id="situations" aria-labelledby="sit-title">
     <div class="shell">
       <header class="sec__head reveal">
         <h2 id="sit-title">Что случилось?</h2>
@@ -234,15 +235,16 @@
     </div>
   </section>
 
-  <section class="sec sec--panel" id="lead" aria-labelledby="lead-title">
+  <section class="sec sec--deep" id="lead" aria-labelledby="lead-title">
     <div class="shell leadsec">
       <div class="leadsec__head reveal">
         <p class="label">Заявка</p>
         <h2 id="lead-title">Оставить заявку</h2>
         <p class="leadsec__lede">Два обязательных поля: ситуация и телефон. Автомобиль, удобное время и имя — по желанию.</p>
+        <span class="leadsec__rule" aria-hidden="true"></span>
       </div>
 
-      <div class="lead reveal" id="lead-card" data-mode="transfer" style="--i:1">
+<div class="lead reveal" id="lead-card" data-mode="transfer" style="--i:1">
         <form id="lead-form" novalidate data-consent-version="site-consent-v2">
           <div class="lead__top">
             <p class="lead__name">Заявка на ремонт</p>
@@ -412,49 +414,48 @@
         <p class="sec__lead">Три факта и одно правило, на которых держится счёт.</p>
       </header>
 
-      <ul class="proofs">
-        <li class="proof reveal" style="--i:0">
-          <span class="proof__n" aria-hidden="true">01</span>
-          <h3>4,8 на Яндекс Картах</h3>
-          <p>503 оценки и 249 отзывов, снимок 16.11.2026. Ссылка на все отзывы — ниже.</p>
-          <span class="proof__tag">Яндекс Карты</span>
-        </li>
-        <li class="proof reveal" style="--i:1">
-          <span class="proof__n" aria-hidden="true">02</span>
-          <h3>С 2009 года</h3>
-          <p>Работаем на Полоненко, 15Б с июня 2009 года. Адрес на странице совпадает с карточками Яндекса и 2ГИС.</p>
-          <span class="proof__tag">Один адрес</span>
-        </li>
-        <li class="proof reveal" style="--i:0">
-          <span class="proof__n" aria-hidden="true">03</span>
-          <h3>Сход-развал HUNTER</h3>
-          <p>3D-измерение углов установки колёс на стенде HUNTER.</p>
-          <span class="proof__tag">Оборудование</span>
-        </li>
-        <li class="proof reveal" style="--i:1">
-          <span class="proof__n" aria-hidden="true">04</span>
-          <h3>Сумма до работ</h3>
-          <p>Объём и сумму называем до начала работ. Дополнительные работы — только после вашего согласия.</p>
-          <span class="proof__tag">Правило сервиса</span>
-        </li>
-      </ul>
+      <div class="proofs">
+        <figure class="proof-photo reveal">
+          <picture>
+            <source type="image/avif" srcset="assets/img/abs-facade-480.avif 480w, assets/img/abs-facade-768.avif 768w, assets/img/abs-facade-1200.avif 1200w" sizes="(max-width: 899px) 92vw, 46vw">
+            <img src="assets/img/abs-facade-1200.webp"
+                 srcset="assets/img/abs-facade-480.webp 480w, assets/img/abs-facade-768.webp 768w, assets/img/abs-facade-1200.webp 1200w"
+                 sizes="(max-width: 899px) 92vw, 46vw" width="1524" height="1032"
+                 alt="Фасад АБС-Автосервиса на Полоненко, 15Б: открытый бокс и машина внутри"
+                 loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Наш сервис на Полоненко, 15Б.</figcaption>
+        </figure>
 
-    </div>
+        <ul class="proofs__list">
+          <li class="proof reveal" style="--i:0">
+            <span class="proof__n" aria-hidden="true">01</span>
+            <h3>4,8 на Яндекс Картах</h3>
+            <p>503 оценки и 249 отзывов, снимок 16.11.2026. Ссылка на все отзывы — ниже.</p>
+            <span class="proof__tag">Яндекс Карты</span>
+          </li>
+          <li class="proof reveal" style="--i:1">
+            <span class="proof__n" aria-hidden="true">02</span>
+            <h3>С 2009 года</h3>
+            <p>Работаем на Полоненко, 15Б с июня 2009 года. Адрес на странице совпадает с карточками Яндекса и 2ГИС.</p>
+            <span class="proof__tag">Один адрес</span>
+          </li>
+          <li class="proof reveal" style="--i:0">
+            <span class="proof__n" aria-hidden="true">03</span>
+            <h3>Сход-развал HUNTER</h3>
+            <p>3D-измерение углов установки колёс на стенде HUNTER.</p>
+            <span class="proof__tag">Оборудование</span>
+          </li>
+          <li class="proof reveal" style="--i:1">
+            <span class="proof__n" aria-hidden="true">04</span>
+            <h3>Сумма до работ</h3>
+            <p>Объём и сумму называем до начала работ. Дополнительные работы — только после вашего согласия.</p>
+            <span class="proof__tag">Правило сервиса</span>
+          </li>
+        </ul>
+      </div>
 
-    <figure class="proof-photo reveal">
-      <picture>
-        <source type="image/avif" srcset="assets/img/abs-facade-480.avif 480w, assets/img/abs-facade-768.avif 768w, assets/img/abs-facade-1200.avif 1200w" sizes="100vw">
-        <img src="assets/img/abs-facade-1200.webp"
-             srcset="assets/img/abs-facade-480.webp 480w, assets/img/abs-facade-768.webp 768w, assets/img/abs-facade-1200.webp 1200w"
-             sizes="100vw" width="1524" height="1032"
-             alt="Фасад АБС-Автосервиса на Полоненко, 15Б: открытый бокс и машина внутри"
-             loading="lazy" decoding="async">
-      </picture>
-      <figcaption>Наш сервис на Полоненко, 15Б.</figcaption>
-    </figure>
-
-    <div class="shell">
-      <p class="proofs__more reveal"><a class="link-arrow" href="#reviews">Читать отзывы <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
+      <p class="section-link reveal"><a class="link-arrow" href="#reviews">Читать отзывы <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></p>
     </div>
   </section>
 
@@ -480,8 +481,7 @@
       <div class="pg-wrap reveal">
         <p class="pg-title">Полный прайс: <b>47&nbsp;работ</b> в 9&nbsp;разделах</p>
         <p class="pg-note">Раскройте раздел: внутри — все работы и цены «от», без запчастей и расходников.</p>
-        <!-- Полный прайс собирается из prices-fallback.js: tools/prices-block.py (каталог клиента) -->
-      <!-- prices:full:start -->
+        <!-- prices:full:start -->
 <div class="pg-list" id="price-full">
         <details class="pg">
           <summary>
@@ -702,17 +702,17 @@
         <div class="kz__pair">
           <figure>
             <picture>
-              <source type="image/avif" srcset="assets/img/kuzov-before-tile.avif">
-              <img src="assets/img/kuzov-before-tile.webp" width="533" height="400" alt="УАЗ до ремонта: смяты переднее крыло, дверь и порог" loading="lazy" decoding="async">
+              <source type="image/avif" srcset="assets/img/kuzov-before-wide.avif">
+              <img src="assets/img/kuzov-before-wide.webp" width="600" height="300" alt="УАЗ до ремонта: смяты переднее крыло, дверь и порог" loading="lazy" decoding="async">
             </picture>
             <span class="kz__tag">До</span>
           </figure>
           <figure>
             <picture>
-              <source type="image/avif" srcset="assets/img/kuzov-after-tile.avif">
-              <img src="assets/img/kuzov-after-tile.webp" width="533" height="400" alt="Тот же УАЗ после правки, сварки и покраски" loading="lazy" decoding="async">
+              <source type="image/avif" srcset="assets/img/kuzov-after-wide.avif">
+              <img src="assets/img/kuzov-after-wide.webp" width="600" height="300" alt="Тот же УАЗ после правки, сварки и покраски" loading="lazy" decoding="async">
             </picture>
-            <span class="kz__tag">После</span>
+            <span class="kz__tag kz__tag--ok">После</span>
           </figure>
         </div>
         <figcaption>ДТП: удар в левый передний угол. Правка, сварка и покраска крыла, двери и порога. Фото сервиса.</figcaption>
@@ -813,23 +813,24 @@
         <div class="ct__acts">
           <a class="btn btn--main" href="#lead" data-form="contacts">Оставить заявку</a>
           <a class="btn btn--msg-ghost" href="https://t.me/abs_auto34_bot?start=src_site_contacts" data-tg="contacts" target="_blank" rel="noopener"><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.04 15.31 8.7 20.1c.48 0 .7-.2.95-.45l2.28-2.2 4.73 3.47c.87.48 1.49.23 1.72-.8l3.12-14.66c.29-1.29-.47-1.8-1.32-1.48L1.2 9.83c-1.27.5-1.26 1.2-.23 1.52l4.8 1.5L16.9 6.2c.52-.34 1-.16.6.18z"/></svg><span>Написать в Telegram</span></a>
-          <button class="btn btn--msg-ghost" type="button" data-max-stub><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg><span>MAX</span><span class="soon">скоро</span></button>        </div>
+          <button class="btn btn--msg-ghost" type="button" data-max-stub><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg><span>MAX</span><span class="soon">скоро</span></button>
+        </div>
         <p class="ct__note">Приём по записи: время согласуем заранее.</p>
       </div>
 
       <aside class="ct__side reveal" style="--i:1">
         <figure class="ct__photo">
           <picture>
-            <source type="image/avif" srcset="assets/img/abs-facade-480.avif 480w, assets/img/abs-facade-768.avif 768w" sizes="(max-width: 900px) 100vw, 380px">
+            <source type="image/avif" srcset="assets/img/abs-facade-480.avif 480w, assets/img/abs-facade-768.avif 768w" sizes="(max-width: 900px) 100vw, 460px">
             <img src="assets/img/abs-facade-480.webp" srcset="assets/img/abs-facade-480.webp 480w, assets/img/abs-facade-768.webp 768w"
-                 sizes="(max-width: 900px) 100vw, 380px" width="480" height="480"
+                 sizes="(max-width: 900px) 100vw, 460px" width="480" height="325"
                  alt="Въезд в бокс АБС-Автосервиса на Полоненко, 15Б" loading="lazy" decoding="async">
           </picture>
+          <a class="ct__route" href="https://2gis.ru/volgograd/firm/70000001019159391" target="_blank" rel="noopener">
+            <span>Как доехать</span>
+            <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+          </a>
         </figure>
-        <a class="ct__route" href="https://2gis.ru/volgograd/firm/70000001019159391" target="_blank" rel="noopener">
-          <span>Как доехать</span>
-          <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-        </a>
       </aside>
     </div>
   </section>
@@ -848,7 +849,7 @@
   <a class="btn btn--ghost" href="tel:+79370854888" data-tel="mobile">Позвонить</a>
 </div>
 
-<script src="form.js?v=10" defer></script>
-<script src="motion.js?v=9" defer></script>
+<script src="form.js?v=11" defer></script>
+<script src="motion.js?v=11" defer></script>
 </body>
 </html>
