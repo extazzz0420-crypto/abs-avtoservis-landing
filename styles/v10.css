@@ -158,7 +158,10 @@ button { font: inherit; color: inherit; }
 }
 .hero__cta { margin-top: clamp(20px, 2.2vw, 28px); }
 .hero__btn { min-height: 56px; padding: 0 26px; font-size: 15.5px; width: 100%; justify-content: space-between; }
-.hero__micro { margin-top: 10px; font-size: 12.5px; line-height: 1.45; color: var(--fg-3); max-width: 42ch; }
+.hero__micro {
+  margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--fg-2);
+  max-width: 46ch; text-wrap: pretty;
+}
 .hero__msgs {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px;
   margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--rule); max-width: 430px;
@@ -197,16 +200,20 @@ button { font: inherit; color: inherit; }
 }
 .sheet__k { font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: #c6d3e2; }
 .sheet__head b { font-family: var(--font-display); font-size: 12px; font-weight: 600; letter-spacing: .16em; color: #fff; }
-.sheet__gauge { flex: 1; display: grid; place-items: center; padding: clamp(8px, 1.4vw, 16px) 0; }
-.sheet__gauge svg { width: 100%; height: auto; max-width: 252px; display: block; overflow: visible; }
-.g-num { font-family: var(--font-display); font-size: 17px; font-weight: 600; fill: #e8eef6; font-variant-numeric: tabular-nums; }
-.g-num--side { font-size: 14px; font-weight: 500; fill: #9fb3ca; }
-.g-ax { font-family: var(--font-text); font-size: 9px; letter-spacing: .22em; fill: #93a9bf; }
+.sheet__gauge { flex: 1; display: grid; place-items: center; padding: clamp(6px, 1vw, 12px) 0; }
+.sheet__gauge svg { width: 100%; height: auto; max-width: 292px; display: block; overflow: visible; }
+.g-num { font-family: var(--font-display); font-size: 24px; font-weight: 600; fill: #eaf1f8; font-variant-numeric: tabular-nums; }
+.g-ax { font-family: var(--font-text); font-size: 12px; font-weight: 600; letter-spacing: .18em; fill: #bccbdb; }
 .g-needle { transform-origin: 240px 240px; transform: rotate(0deg); }
 
 .sheet__scale {
-  height: 13px; margin: 4px 0 12px;
-  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / .3) 0 1px, transparent 1px 13px);
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 12px;
+  font-size: 11px; font-weight: 600; letter-spacing: .02em; color: #c6d3e2;
+  font-variant-numeric: tabular-nums;
+}
+.sheet__rule {
+  flex: 1; height: 14px;
+  background-image: repeating-linear-gradient(90deg, rgb(255 255 255 / .42) 0 1px, transparent 1px 13px);
 }
 .sheet__foot { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: #b9c6d6; }
 .sheet__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--signal); flex: none; }
@@ -234,8 +241,8 @@ button { font: inherit; color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .fact__n--sm { font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); line-height: 1.15; padding-top: 4px; }
-.fact__l { margin-top: 5px; font-size: 12.5px; font-weight: 600; color: var(--fg); }
-.fact__note { font-size: 11.5px; line-height: 1.35; color: var(--fg-3); }
+.fact__l { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.fact__note { font-size: 12.5px; line-height: 1.4; color: var(--fg-2); }
 
 /* ── Секции ─────────────────────────────────────────────────────────── */
 .sec { padding-block: var(--sec); border-top: 1px solid var(--rule); }
@@ -548,16 +555,24 @@ button { font: inherit; color: inherit; }
 /* ── FAQ ────────────────────────────────────────────────────────────── */
 .faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3vw, 40px); margin-top: 20px; align-items: start; }
 .faq { border-top: 1px solid var(--rule); }
-.faq details { border-bottom: 1px solid var(--rule-soft); }
+.faq details { border-bottom: 1px solid var(--rule); }
 .faq summary {
-  display: flex; align-items: center; gap: 16px; min-height: 56px; padding: 12px 0;
-  font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--navy);
-  cursor: pointer; list-style: none;
+  display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 14px 0;
+  font-size: 16px; font-weight: 600; line-height: 1.3; color: var(--navy);
+  cursor: pointer; list-style: none; transition: color 160ms var(--ease);
 }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary span { flex: 1; }
-.faq__m { flex: none; color: var(--fg-3); transition: transform 200ms var(--ease), color 200ms var(--ease); }
-.faq details[open] .faq__m { transform: rotate(45deg); color: var(--accent); }
+/* «+» — квадрат с рамкой: строка выглядит управляемой, а не декоративной. */
+.faq__m {
+  flex: none; box-sizing: content-box; width: 20px; height: 20px; padding: 5px;
+  border: 1.5px solid var(--ctl); color: var(--navy);
+  transition: transform 200ms var(--ease), color 200ms var(--ease),
+              background-color 200ms var(--ease), border-color 200ms var(--ease);
+}
+.faq summary:hover { color: var(--accent-ink); }
+.faq summary:hover .faq__m { border-color: var(--navy); }
+.faq details[open] .faq__m { transform: rotate(45deg); color: #fff; background: var(--accent); border-color: var(--accent); }
 .faq details[open] summary { color: var(--accent-ink); }
 .faq p { padding: 0 0 16px; font-size: 14px; line-height: 1.5; color: var(--fg-2); max-width: 62ch; }
 
@@ -588,6 +603,8 @@ button { font: inherit; color: inherit; }
   margin-top: 18px; background: var(--rule); border: 1px solid var(--rule);
 }
 .ct__list > div { background: var(--base); padding: 12px 14px 14px; min-width: 0; }
+/* Ячеек три: последняя тянется на всю ширину, чтобы в сетке не осталось пустой половины. */
+.ct__list > div:last-child { grid-column: 1 / -1; }
 .ct__list dt { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--fg-3); }
 .ct__list dd { margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 1.35; color: var(--fg); }
 .ct__list dd span { display: block; margin-top: 3px; font-size: 11.5px; font-weight: 400; line-height: 1.35; color: var(--fg-3); }
@@ -611,6 +628,9 @@ button { font: inherit; color: inherit; }
 /* Якорная навигация: липкая шапка не должна наезжать на заголовок секции. */
 main, section[id], .kfinal { scroll-margin-top: 84px; }
 @media (max-width: 900px) { main, section[id], .kfinal { scroll-margin-top: 124px; } }
+
+/* Время в контактах не рвётся по дефису на узком экране. */
+dd time { white-space: nowrap; }
 
 /* Самостоятельные ссылки: минимум 24px по высоте (WCAG 2.2 target size). */
 .ct__list dd a, .ft a, .khero__note a, .kfinal__card dd a { display: inline-block; padding-block: 4px; }
@@ -666,7 +686,7 @@ body.has-mbar { padding-bottom: 76px; }
 /* ── Адаптив ────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .hd__in { flex-wrap: wrap; padding-block: 8px 0; gap: 4px 12px; }
-  .brand img { height: 32px; }
+  .brand img { height: 40px; }
   .btn--hd { margin-left: auto; min-height: 40px; padding: 0 12px; font-size: 12.5px; }
   .nav {
     order: 3; width: 100%; margin-left: 0; gap: 0;

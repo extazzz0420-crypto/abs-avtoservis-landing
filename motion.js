@@ -79,34 +79,42 @@
     revealAll();
   }
 
-  /* Мобильная панель: появляется после ухода главного действия и уступает место форме. */
+  /* Мобильная панель: появляется после ухода главного действия и уступает место форме.
+     У формы она не только уезжает transform'ом, но и становится inert: иначе скрытые
+     «Заявка/Позвонить» остаются в Tab-порядке. */
   try {
     var bar = D.getElementById('mbar') || D.getElementById('bar');
     var cta = D.getElementById('hero-cta') || D.getElementById('tg-hero');
+    var lead = D.getElementById('lead');
+    var passed = false;
+    var atLead = false;
+    var mq = window.matchMedia('(max-width: 900px)');
+    var sync = function () {
+      var on = passed && mq.matches && !atLead;
+      D.body.classList.toggle('at-lead', atLead);
+      if (!bar) return;
+      bar.classList.toggle('is-on', on);
+      D.body.classList.toggle('has-mbar', on);
+      if (on) bar.removeAttribute('inert');
+      else bar.setAttribute('inert', '');
+    };
     if (bar && cta) {
-      var mq = window.matchMedia('(max-width: 900px)');
-      var passed = false;
-      var sync = function () {
-        var on = passed && mq.matches;
-        bar.classList.toggle('is-on', on);
-        D.body.classList.toggle('has-mbar', on);
-        if (on) bar.removeAttribute('inert');
-        else bar.setAttribute('inert', '');
-      };
       if ('IntersectionObserver' in window) {
         new IntersectionObserver(function (e) { passed = !e[0].isIntersecting; sync(); }, { threshold: 0 }).observe(cta);
       }
       if (mq.addEventListener) mq.addEventListener('change', sync);
       else if (mq.addListener) mq.addListener(sync);
-      sync();
     }
 
-    /* Пока форма в кадре, панель не закрывает поля. */
-    var lead = D.getElementById('lead');
+    /* Пока форма в кадре, панель не закрывает поля и не держит фокус. */
     if (lead && 'IntersectionObserver' in window) {
       new IntersectionObserver(function (e) {
-        D.body.classList.toggle('at-lead', e[0].isIntersecting);
+        atLead = e[0].isIntersecting;
+        sync();
       }, { threshold: 0.02 }).observe(lead);
+    } else if (lead) {
+      atLead = false;
     }
+    sync();
   } catch (e) { /* панель — не критичный путь: кнопки в потоке остаются */ }
 })();
