@@ -84,7 +84,7 @@ return probeApi(b || API).then(function(ok ){ applyMode(ok ? 'api' : 'transfer',
 function track(name, extra){
 if(mode !== 'api') return;
 if(!rid) rid = newId();
-var body = { event: name, page: location.pathname.slice(0, 300), idem: rid || '' };
+var body = { type: name, page: location.pathname.slice(0, 300), idem: newId() };
 Object.assign(body, extra || {});
 try {
 fetch(base + '/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
