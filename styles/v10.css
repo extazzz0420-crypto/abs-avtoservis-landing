@@ -667,22 +667,27 @@ body.has-mbar { padding-bottom: 76px; }
               transform 520ms var(--ease) calc(var(--i, 0) * 70ms);
 }
 
-/* Вход первой сцены: один тайминг на текст, прибор и жест */
-/* H1 — только подъём, без затухания: главный текст читается с первого кадра (LCP). */
-.js .hero__eyebrow, .js .hero__lede, .js .hero__cta, .js .hero .sheet {
-  opacity: 0; transform: translateY(12px);
+/* Вход первой сцены — на чистом CSS: текст не ждёт deferred motion.js,
+   первый кадр показывает финальную геометрию без «прыжка» на 12 px.
+   Тайминги прежние: гео 360, H1 460 (+60), лид 380 (+90), CTA 380 (+150), прибор 480 (+80). */
+.hero__eyebrow { animation: hero-in-up 360ms var(--ease) both; }
+.hero__title { animation: hero-in-rise 460ms var(--ease) 60ms both; }
+.hero__lede { animation: hero-in-rise 380ms var(--ease) 90ms both; }
+.hero__cta { animation: hero-in-up 380ms var(--ease) 150ms both; }
+.hero .sheet { animation: hero-in-up 480ms var(--ease) 80ms both; }
+@keyframes hero-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
 }
-.js .hero__title { transform: translateY(12px); }
-.js.hero-ready .hero .hero__eyebrow { opacity: 1; transform: none; transition: opacity 360ms var(--ease), transform 360ms var(--ease); }
-.js.hero-ready .hero .hero__title { transform: none; transition: transform 460ms var(--ease) 60ms; }
-.js.hero-ready .hero .hero__lede { opacity: 1; transform: none; transition: opacity 380ms var(--ease) 90ms, transform 380ms var(--ease) 90ms; }
-.js.hero-ready .hero .hero__cta { opacity: 1; transform: none; transition: opacity 380ms var(--ease) 150ms, transform 380ms var(--ease) 150ms; }
-.js.hero-ready .hero .sheet { opacity: 1; transform: none; transition: opacity 480ms var(--ease) 80ms, transform 480ms var(--ease) 80ms; }
+@keyframes hero-in-rise {
+  from { transform: translateY(12px); }
+  to { transform: none; }
+}
 .js.hero-ready .hero .sheet::before { transform: scaleY(1); }
 
 @media (prefers-reduced-motion: reduce) {
   .js .reveal, .js .hero__eyebrow, .js .hero__title, .js .hero__lede,
-  .js .hero__cta, .js .hero .sheet { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .js .hero__cta, .js .hero .sheet { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
   .js .sheet.is-lit .g-needle, .js .sheet.is-lit .g-tick { animation: none !important; }
   .js .sheet::before { transform: scaleY(1) !important; transition: none !important; }
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
