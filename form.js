@@ -46,14 +46,38 @@ F.querySelector('[data-send-transfer]').hidden = mode === 'api';
 var m = D.querySelector('[data-motiv-api]');
 if(m) m.hidden = mode !== 'api';
 }
+// Конфиг говорит «api», но сам API может отсутствовать: одни и те же файлы уезжают
+// и на контур с прокси /api/abs/v1, и на статический предпросмотр. Поэтому режим
+// подтверждаем запросом без ПДн и без записи: GET /prices — публичный read-only метод
+// контракта. Любой JSON-ответ (даже 503 maintenance) значит, что API-слой отвечает;
+// HTML-404 статического хостинга — значит, его нет и форма остаётся в transfer.
+function probeApi(b ){
+var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+var timer = null;
+var opts = { method: 'GET', cache: 'no-store', headers: { accept: 'application/json' } };
+if(ctrl){ opts.signal = ctrl.signal; timer = setTimeout(function( ){ ctrl.abort(); }, 2500); }
+return fetch(b + '/prices', opts).then(function(r ){
+var ct = (r.headers && r.headers.get('content-type')) || '';
+// Тело дочитываем сразу: невычитанный ответ висит в сети и держит networkidle.
+return r.text().then(function( ){ return /application\/json/i.test(ct); },
+function( ){ return /application\/json/i.test(ct); });
+}).catch(function( ){ return false; }).then(function(ok ){
+if(timer) clearTimeout(timer);
+return ok;
+});
+}
 function initMode(){
 var forced = /(^|\.)github\.io$/i.test(location.hostname);
 var cfgUrl = (card && card.dataset.config) || F.dataset.config || 'site-config.json';
+if(forced) return applyMode('transfer');
 fetch(cfgUrl, { cache: 'no-store' })
 .then(function(r ){ return r.ok ? r.json() : null; })
 .then(function(c ){
-if(!forced && c && c.lead_mode === 'api') applyMode('api', c.api_base || '');
-else applyMode('transfer');
+if(!c || c.lead_mode !== 'api') return applyMode('transfer');
+var b = c.api_base ? String(c.api_base).replace(/\/+$/, '') : '';
+// Пока проба идёт, карточка помечена pending: ни «отправлено», ни «соберите текст».
+q('lead-card').dataset.mode = 'pending';
+return probeApi(b || API).then(function(ok ){ applyMode(ok ? 'api' : 'transfer', b); });
 })
 .catch(function( ){ applyMode('transfer'); });
 }

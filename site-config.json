@@ -10,7 +10,7 @@
   "telegram_bot": "abs_auto34_bot",
   "phone_main": "79370854888",
   "phone_text_max": 4,
-  "lead_mode": "transfer",
+  "lead_mode": "api",
   "api_base": "",
   "max_placeholder": true
 }
