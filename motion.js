@@ -81,11 +81,13 @@
 
   /* Мобильная панель: появляется после ухода главного действия и уступает место форме.
      У формы она не только уезжает transform'ом, но и становится inert: иначе скрытые
-     «Заявка/Позвонить» остаются в Tab-порядке. */
+     «Заявка/Позвонить» остаются в Tab-порядке. Следим за самой карточкой формы
+     (#lead-card), а не за всей секцией #lead: на /kuzov/ заголовок секции стоит выше
+     первого экрана, и по секции панель не включалась ни на одной прокрутке. */
   try {
     var bar = D.getElementById('mbar') || D.getElementById('bar');
     var cta = D.getElementById('hero-cta') || D.getElementById('tg-hero');
-    var lead = D.getElementById('lead');
+    var lead = D.getElementById('lead-card') || D.getElementById('lead');
     var passed = false;
     var atLead = false;
     var mq = window.matchMedia('(max-width: 900px)');
