@@ -112,6 +112,8 @@
 /* ── Заявка и подсказки ─────────────────────────────────────────────── */
 .ksec--deep .leadsec__head { border-top-color: var(--rule-deep); }
 .ksec--deep .leadsec__head h2 { color: #fff; }
+.ksec--deep .label { color: #c3d0df; }
+.ksec--deep .label::before { background: #fff; }
 .ksec--deep .leadsec__lede { color: var(--on-deep-2); }
 .ksec--deep .lead {
   border: 0; border-radius: var(--r-card); background: #fff; color: var(--fg);
@@ -299,10 +301,12 @@ body.has-mbar { padding-bottom: 76px; }
 
 @media (min-width: 901px) {
   #trust .shell {
-    display: grid; grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+    display: grid; grid-template-columns: minmax(150px, max-content) minmax(0, 1fr);
     column-gap: clamp(20px, 3vw, 44px); align-items: center;
   }
-  #trust .sec__head { align-items: start; }
+  /* У полосы доверия нет лида: без этого колонка «лида» съедает ширину,
+     и заголовок ломается на две строки в узкой колонке. */
+  #trust .sec__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
   #trust .ktrust { margin-top: 0; }
   .khero__grid { grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); }
   .khero__grid .kcase { margin-top: 0; }

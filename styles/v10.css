@@ -35,6 +35,11 @@ body {
 img, svg { max-width: 100%; }
 img { height: auto; }
 p, h1, h2, h3, ul, ol, dl, figure, blockquote { margin: 0; }
+
+/* Типографика: в прозе не оставляем одно слово на последней строке,
+   в заголовках выравниваем строки. Раскладку не меняет — только переносы. */
+p, li, dd, dt, blockquote, figcaption, summary, small { text-wrap: pretty; }
+h2, h3 { text-wrap: balance; }
 ul, ol { padding: 0; list-style: none; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
@@ -765,6 +770,12 @@ body.has-mbar { padding-bottom: 76px; }
 @media (min-width: 1201px) {
   .sits { column-gap: 64px; }
   .leadsec { align-items: start; }
+}
+
+/* Узкий телефон (360–374): H1 укладывается в три строки канона,
+   без четвёртой строки из одного слова на 360. */
+@media (max-width: 374px) {
+  .hero__title { font-size: 1.85rem; }
 }
 
 /* Мягкая посадка на коротком десктопе: CTA не уезжает под сгиб */
