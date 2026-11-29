@@ -25,7 +25,7 @@
 
   function titleOf(i) {
     var t = slides[i].querySelector(".slide__title");
-    return t ? t.textContent.replace(/\s+/g, " ").trim() : "Слайд " + (i + 1);
+    return t ? (t.innerText || t.textContent).replace(/\s+/g, " ").trim() : "Слайд " + (i + 1);
   }
 
   /* ── рейл ─────────────────────────────────────────────────────── */
@@ -231,10 +231,10 @@
 
     var specs = {
       leads: { max: 100000, integer: true, msg: "Введите число заявок" },
-      leadsPct: { max: 100, msg: "Введите процент от 0 до 100" },
+      leadsPct: { max: 100, maxMsg: "Процент — от 0 до 100", msg: "Введите процент от 0 до 100" },
       leadsCheck: { max: 10000000, msg: "Введите средний чек" },
       books: { max: 100000, integer: true, msg: "Введите число записей" },
-      booksPct: { max: 100, msg: "Введите процент от 0 до 100" },
+      booksPct: { max: 100, maxMsg: "Процент — от 0 до 100", msg: "Введите процент от 0 до 100" },
       booksCheck: { max: 10000000, msg: "Введите чек слота" }
     };
 
@@ -261,7 +261,7 @@
       }
       if (val > spec.max) {
         input.setAttribute("aria-invalid", "true");
-        errEl.textContent = "Слишком большое число";
+        errEl.textContent = spec.maxMsg || "Слишком большое число";
         return null;
       }
       if (spec.integer && val !== Math.round(val)) {
@@ -297,6 +297,10 @@
 
       partA.textContent = a === null ? "—" : money(a);
       partB.textContent = b === null ? "—" : money(b);
+
+      totalEl.classList.toggle("is-empty", !(groupA && groupB));
+      var resetBtn = document.getElementById("calcReset");
+      if (resetBtn) resetBtn.disabled = filled === 0;
 
       if (groupA && groupB) {
         var sum = a + b;
