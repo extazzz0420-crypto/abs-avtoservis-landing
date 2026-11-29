@@ -354,7 +354,7 @@ body {
   grid-template-columns: 2.6em 1fr auto;
   align-items: baseline;
   gap: 0 0.8em;
-  padding: 0.78em 0;
+  padding: 0.95em 0;
   border-right: 0;
   border-bottom: 1px solid var(--rule);
 }
@@ -363,7 +363,7 @@ body {
 .chain--v .chain__node::before { display: none; }
 .chain--v .chain__num { grid-area: auto; font-size: 0.76em; letter-spacing: 0.14em; }
 .chain--v .chain__label { font-size: 1.32em; }
-.chain--v .chain__text { font-size: 0.82em; text-align: right; }
+.chain--v .chain__text { font-size: 0.86em; text-align: right; }
 
 /* ── 01: цепочка ──────────────────────────────────────────────────── */
 
@@ -1961,4 +1961,29 @@ body {
   .badge,
   .stepper__meta,
   .calc__caveat { font-size: 0.84rem; }
+}
+
+
+/* ── набор действий на карточке заявки (канон: Взял / Позвонил / Записать / Отказ) ── */
+.ticket__acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  margin: 0.9em 0 0;
+}
+
+.ticket__acts span {
+  padding: 0.34em 0.6em;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  font-size: 0.75em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg-2);
+}
+
+.ticket__acts span:first-child {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
 }
