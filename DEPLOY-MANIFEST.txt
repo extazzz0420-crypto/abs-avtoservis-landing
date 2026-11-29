@@ -50,6 +50,7 @@ motion.js
 order.html
 order.js
 presentation/README.md
+presentation/assets/abs-presentation.pdf
 presentation/assets/favicon.svg
 presentation/assets/fonts/onest-LICENSE.txt
 presentation/assets/fonts/onest-site-var.woff2

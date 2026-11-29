@@ -192,13 +192,6 @@
     if (e.target === dialog) dialog.close();
   });
 
-  /* ── печать ───────────────────────────────────────────────────── */
-
-  document.getElementById("printBtn").addEventListener("click", function () {
-    if (dialog.open) dialog.close();
-    window.print();
-  });
-
   /* ── мобильная лента: какой слайд в кадре ─────────────────────── */
 
   if ("IntersectionObserver" in window) {

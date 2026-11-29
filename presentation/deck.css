@@ -2036,7 +2036,11 @@ body {
 
 @media (max-width: 359px) {
   .slide__title { font-size: 1.52rem; }
-  .deckbar__actions .btn { font-size: 0.72rem; padding: 0.45em 0.55em; }
+  .deckbar__actions .btn {
+    font-size: 0.68rem;
+    padding: 0.45em 0.5em;
+    white-space: nowrap;
+  }
 }
 
 /* ── печать / PDF: 12 страниц 16:9 ────────────────────────────────── */
