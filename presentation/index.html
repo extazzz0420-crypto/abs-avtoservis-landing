@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>АБС-Автосервис: контур от заявки до возврата — презентация</title>
+<meta name="description" content="Презентация для руководителя АБС-Автосервис: заявка, карточка сотрудника, подтверждённая запись, согласованные доп.работы, оценка. 12 слайдов, учебные данные.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="АБС-Автосервис: контур от заявки до возврата">
+<meta property="og:description" content="12 слайдов: что уже работает, где границы и что считаем после пилота.">
+<meta property="og:image" content="../assets/img/og-index-1200.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/unbounded-site-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/onest-site-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+
+<div class="progress" aria-hidden="true"><span class="progress__bar" id="progressBar"></span></div>
+
+<header class="deckbar">
+  <p class="deckbar__brand"><span class="deckbar__mark" aria-hidden="true"></span>АБС&nbsp;·&nbsp;Контур</p>
+  <p class="deckbar__count"><span id="curNum">01</span><span class="deckbar__of">/ 12</span></p>
+  <div class="deckbar__actions">
+    <a class="btn btn--ghost" href="/">Открыть демо</a>
+    <button class="btn btn--ghost" type="button" id="notesBtn" aria-haspopup="dialog">Заметки</button>
+    <button class="btn btn--ghost" type="button" id="printBtn">Печать / PDF</button>
+  </div>
+</header>
+
+<nav class="rail" aria-label="Слайды">
+  <ol class="rail__list" id="railList"></ol>
+</nav>
+
+<main class="deck" id="deck">
+  <h1 class="visually-hidden">Презентация: контур заявки АБС-Автосервис от сайта до возврата клиента</h1>
+
+  <!-- 01 -->
+  <article class="slide" id="s1" data-slide="1" aria-labelledby="t1" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">01</span>Что принесли</p>
+        <p class="slide__meta">АБС-Автосервис · Полоненко,&nbsp;15Б · с&nbsp;июня 2009</p>
+      </header>
+
+      <div class="split">
+        <div class="split__main">
+          <h2 class="slide__title" id="t1">Не просто сайт.<br>Контур — от&nbsp;заявки<br>до&nbsp;возврата клиента.</h2>
+          <p class="slide__lead">Сайт уже есть: 47&nbsp;работ в&nbsp;9&nbsp;разделах. Мы принесли то, что вокруг него — пять узлов, в&nbsp;которых заявка не&nbsp;теряется.</p>
+        </div>
+
+        <ol class="chain chain--v">
+          <li class="chain__node">
+            <span class="chain__num">01</span>
+            <span class="chain__label">Сайт</span>
+            <span class="chain__text">два обязательных поля</span>
+          </li>
+          <li class="chain__node">
+            <span class="chain__num">02</span>
+            <span class="chain__label">Сотрудник</span>
+            <span class="chain__text">«Взял» — есть владелец</span>
+          </li>
+          <li class="chain__node">
+            <span class="chain__num">03</span>
+            <span class="chain__label">Запись</span>
+            <span class="chain__text">подтверждена кнопкой</span>
+          </li>
+          <li class="chain__node">
+            <span class="chain__num">04</span>
+            <span class="chain__label">Заказ</span>
+            <span class="chain__text">сумма и согласие</span>
+          </li>
+          <li class="chain__node chain__node--accent">
+            <span class="chain__num">05</span>
+            <span class="chain__label">Оценка</span>
+            <span class="chain__text">5 → Яндекс Карты</span>
+          </li>
+        </ol>
+      </div>
+
+      <footer class="slide__foot">
+        <p>4,8 · 503&nbsp;оценки · 249&nbsp;отзывов — снимок 16.11.2026</p>
+        <p class="slide__foot-strong">Данные учебные: машина, учёт и&nbsp;телефон сервиса не&nbsp;затронуты.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Спасибо, что нашли время. Мы принесли не макет сайта, а рабочий контур: заявка с сайта попадает конкретному сотруднику, время подтверждается кнопкой, дополнительные работы согласуются с суммой, оценка после выдачи возвращается в Карты. Всё открыто на живом адресе, данные учебные. Ваш учёт и телефон не трогаем.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А сайт новый?</dt>
+          <dd>Сайт уже есть и работает: 47 работ в 9 разделах, кузовная страница, форма в два шага, страница заказа. Новый контур достраивается вокруг него, а не вместо него.</dd>
+          <dt>«Всё проверено?»</dt>
+          <dd>Так не говорим. Проверено то, что названо дальше на слайдах, с датами. Полный сквозной прогон на текущей сборке не запускался.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 02 -->
+  <article class="slide" id="s2" data-slide="2" aria-labelledby="t2" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">02</span>Опись</p>
+        <p class="slide__meta">Поток · Запись · Деньги</p>
+      </header>
+
+      <h2 class="slide__title" id="t2">Где теряется<br>управляемость</h2>
+      <p class="slide__sub">Шесть вопросов, на&nbsp;которые сегодня нет ответа за&nbsp;десять секунд.</p>
+
+      <div class="slide__body">
+        <div class="qgrid">
+          <section class="qcol">
+            <h3 class="qcol__head">Поток</h3>
+            <div class="q">
+              <p class="q__ask">Сколько заявок за&nbsp;неделю и&nbsp;с&nbsp;какого канала?</p>
+              <p class="q__now">отдельного счёта нет</p>
+            </div>
+            <div class="q">
+              <p class="q__ask">Кто взял конкретную и&nbsp;через сколько минут ответил?</p>
+              <p class="q__now">отвечает, кто первый увидел</p>
+            </div>
+          </section>
+          <section class="qcol">
+            <h3 class="qcol__head">Запись</h3>
+            <div class="q">
+              <p class="q__ask">Запись подтверждена клиентом?</p>
+              <p class="q__now">время согласует человек</p>
+            </div>
+            <div class="q">
+              <p class="q__ask">Кто не&nbsp;приехал?</p>
+              <p class="q__now">неявка и&nbsp;отмена слиты</p>
+            </div>
+          </section>
+          <section class="qcol">
+            <h3 class="qcol__head">Деньги</h3>
+            <div class="q">
+              <p class="q__ask">Какие доп.работы и&nbsp;на&nbsp;какую сумму согласовали?</p>
+              <p class="q__now">на&nbsp;словах и&nbsp;в&nbsp;переписке</p>
+            </div>
+            <div class="q">
+              <p class="q__ask">Что сказали недовольные до&nbsp;отзывов?</p>
+              <p class="q__now">узнаём из&nbsp;отзывов</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Это не&nbsp;претензия к&nbsp;сервису, а&nbsp;опись того, чего нет в&nbsp;данных.</p>
+        <p class="slide__foot-strong">Своих чисел о&nbsp;потерях мы не&nbsp;называем — данных о&nbsp;загрузке у&nbsp;нас нет.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Шесть вопросов. Сколько заявок за неделю и с какого канала? Кто взял конкретную и через сколько минут ответил? Подтверждена ли запись? Кто не приехал? Какие доп.работы согласовали и на какую сумму? Что сказали недовольные — до того, как это попало в отзывы? Я не знаю ваших ответов и не буду придумывать. Знаю, что в сервисе, где заявки живут в телефоне, ответа на них нет за десять секунд — не потому что плохо работают, а потому что негде.»</p>
+        <p class="notes__pause">Пауза после таблицы — самая важная в показе: дать прочитать.</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>И что, это проблема?</dt>
+          <dd>Проблема не в ответах, а в том, что их нельзя получить, не обзвонив людей. Дальше показываю, где каждый из шести ответов появляется сам.</dd>
+          <dt>Вы говорите, что мы теряем заявки?</dt>
+          <dd>Нет. У нас нет данных о вашей загрузке, поэтому ни одной суммы и ни одного процента здесь нет.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 03 -->
+  <article class="slide" id="s3" data-slide="3" aria-labelledby="t3" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">03</span>Заявка</p>
+        <p class="slide__meta">Telegram · служебная группа</p>
+      </header>
+
+      <h2 class="slide__title" id="t3">У&nbsp;каждой заявки<br>есть владелец</h2>
+
+      <div class="slide__body">
+        <div class="ticketwrap">
+          <figure class="ticket">
+            <figcaption class="cap">схема карточки · A-1080</figcaption>
+            <p class="ticket__no">Заявка <b>A-1080</b></p>
+            <dl class="ticket__rows">
+              <div class="ticket__row"><dt>Услуга</dt><dd>Кузовной после ДТП</dd></div>
+              <div class="ticket__row"><dt>Телефон</dt><dd>+7 ··· ··· 88</dd></div>
+              <div class="ticket__row"><dt>Автомобиль</dt><dd>Kia Rio, 2019</dd></div>
+              <div class="ticket__row"><dt>Ситуация</dt><dd>Стук после ямы</dd></div>
+              <div class="ticket__row"><dt>Время</dt><dd>завтра, после 15:00</dd></div>
+            </dl>
+            <p class="ticket__state"><span class="dot"></span>Взял: сотрудник · 10:10</p>
+          </figure>
+
+          <ol class="states">
+            <li class="state state--done"><span class="state__name">Новая</span><span class="state__time">в базе</span></li>
+            <li class="state state--now"><span class="state__name">Взял</span><span class="state__time">10:10</span></li>
+            <li class="state"><span class="state__name">Записан</span><span class="state__time">дальше</span></li>
+          </ol>
+
+          <figure class="shot">
+            <div class="shot__frame"><img src="assets/site-hero.webp" width="1440" height="820" alt="Первый экран сайта АБС-Автосервис: заголовок «Ремонт и ТО — с суммой до начала работ», кнопка заявки, схема стенда HUNTER." decoding="async"></div>
+            <figcaption class="cap">реальный экран · главная сайта, сборка v12</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Повторная отправка второй заявки не&nbsp;создаёт.</p>
+        <p>Пустая форма, чужой код услуги, нет согласия — отказ, в&nbsp;базе ноль строк.</p>
+        <p class="slide__foot-strong">Если Telegram не&nbsp;принял сообщение, система пишет «не&nbsp;доставлено» и&nbsp;повторяет.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Клиент выбрал ситуацию, оставил телефон, нажал отправить. Заявка уже в базе — вот номер. В служебной группе появилась карточка: услуга, телефон, машина, что случилось. Сотрудник нажимает «Взял» — с этой секунды у заявки есть владелец и время. Не «кто-то увидел в чате», а конкретный человек. Повторная отправка второй заявки не создаст, а мусор не проходит: пустая форма или нет согласия — отказ, в базе ноль строк.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А если Telegram лежит?</dt>
+          <dd>Заявка уже сохранена, карточка догружается повторами — но с задержкой в десятки минут, и это честно. Устойчивость канала закрываем до боевого запуска: об этом слайд 12.</dd>
+          <dt>Откуда карточка на слайде?</dt>
+          <dd>Это схема карточки, номер A-1080 — из проверки 29.11.2026: карточка ушла в группу, «Взял» нажали в 10:10 MSK. Скриншот справа — настоящая главная сайта.</dd>
+        </dl>
+        <p class="notes__pause">Демо: отправить заявку с телефона, открыть группу, нажать «Взял».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 04 -->
+  <article class="slide" id="s4" data-slide="4" aria-labelledby="t4" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">04</span>Анкета</p>
+        <p class="slide__meta">Сайт → Telegram · одна заявка</p>
+      </header>
+
+      <h2 class="slide__title" id="t4">Клиент не&nbsp;рассказывает<br>всё заново</h2>
+
+      <div class="slide__body">
+        <div class="screens">
+          <figure class="shot shot--tall">
+            <div class="shot__frame"><img src="assets/site-form.webp" width="1400" height="670" alt="Реальный экран формы: шаг «Ситуация», шесть карточек услуг, поле свободного описания, кнопка «Далее»." decoding="async" loading="lazy"></div>
+            <figcaption class="cap">реальный экран · форма, шаг 1</figcaption>
+          </figure>
+
+          <div class="thread" aria-hidden="true">
+            <span class="thread__line"></span>
+            <span class="thread__no">A-1080</span>
+            <span class="thread__sub">та же заявка,<br>не новая</span>
+          </div>
+
+          <div class="bot">
+            <p class="cap">схема анкеты в боте</p>
+            <div class="bot__msg">
+              <p class="bot__name">Кузовной после ДТП · Kia Rio</p>
+              <p class="bot__line"><span>Время</span> завтра, после 15:00</p>
+              <p class="bot__line"><span>Телефон</span> +7 ··· ··· 88</p>
+              <p class="bot__q">Всё верно?</p>
+              <div class="bot__btns">
+                <span class="btn btn--sm btn--solid">Всё верно</span>
+                <span class="btn btn--sm">Изменить</span>
+              </div>
+            </div>
+            <p class="bot__link">Ссылка: <code>site_4f2c…9a</code> — только код</p>
+          </div>
+        </div>
+
+        <ul class="facts">
+          <li><b>Два обязательных поля:</b> ситуация и&nbsp;телефон. Автомобиль, время, имя — по&nbsp;желанию.</li>
+          <li><b>В&nbsp;боте</b> клиент видит то, что уже есть: «Всё верно» или «Изменить».</li>
+          <li><b>MAX</b> — выбор канала в&nbsp;форме. Бота MAX нет, и&nbsp;мы это не&nbsp;прячем.</li>
+        </ul>
+      </div>
+
+      <footer class="slide__foot">
+        <p>В&nbsp;ссылке только случайный код: ни&nbsp;имени, ни&nbsp;телефона в&nbsp;адресе.</p>
+        <p class="slide__foot-strong">Переход по&nbsp;ссылке реальным клиентом ещё не&nbsp;проверен — закрываем его при вас.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Клиент видит «Заявка у нас» — не «мы вам перезвоним», а номер и следующий шаг. В боте он не рассказывает второй раз: бот показывает то, что уже есть, и спрашивает «Всё верно?». Дальше — время. Обратите внимание: на сайте два обязательных поля, ситуация и телефон. Машину и время можно не заполнять — за это платят конверсией, а не полнотой базы.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>Почему не спрашиваем машину сразу?</dt>
+          <dd>Потому что второе обязательное поле стоит заявок. Машина дозаполняется в боте или на осмотре — и в карточке она всё равно есть.</dd>
+          <dt>Это уже проверено на живом клиенте?</dt>
+          <dd>Нет. В учебном наборе ни один клиент не привязан к мессенджеру, поэтому шаг «старт в боте» закрывается живым кликом при вас. Говорим об этом вслух, а не продаём как проверенный контур.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 05 -->
+  <article class="slide" id="s5" data-slide="5" aria-labelledby="t5" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">05</span>Запись</p>
+        <p class="slide__meta">Предложение → подтверждение → освобождение</p>
+      </header>
+
+      <h2 class="slide__title" id="t5">Запись подтверждена,<br>а&nbsp;не&nbsp;„вроде договорились“</h2>
+
+      <div class="slide__body">
+        <ol class="slots">
+          <li class="slot">
+            <p class="slot__time">завтра · 15:00</p>
+            <p class="slot__state">предложен</p>
+            <p class="slot__text">Клиенту так и&nbsp;написано: это предложение, а&nbsp;не&nbsp;запись.</p>
+          </li>
+          <li class="slot slot--now">
+            <p class="slot__time">завтра · 15:00</p>
+            <p class="slot__state">подтверждён</p>
+            <p class="slot__text">Подтверждение уходит в&nbsp;группу готовым блоком для учёта.</p>
+          </li>
+          <li class="slot">
+            <p class="slot__time">завтра · 15:00</p>
+            <p class="slot__state">освобождён</p>
+            <p class="slot__text">Клиент отменил сам — освободился именно этот слот.</p>
+          </li>
+        </ol>
+
+        <div class="brake">
+          <p class="brake__k">Перенос в&nbsp;АвтоДилер</p>
+          <p class="brake__v">делает сотрудник вручную</p>
+          <p class="brake__note">Интеграции нет. Это граница, а&nbsp;не&nbsp;временная недоделка.</p>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>«Не&nbsp;приехал» — отдельный исход: неявка и&nbsp;отмена не&nbsp;сливаются.</p>
+        <p class="slide__foot-strong">Напоминание — по&nbsp;правилу: если до&nbsp;визита меньше 30&nbsp;минут, оно не&nbsp;создаётся.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«До нажатия «Подтвердить» это предложение, а не запись. После — подтверждение уходит в группу готовым блоком для АвтоДилера. Честно: переносит его сотрудник, интеграции с АвтоДилером нет. Зато клиент управляет записью сам: «Не смогу приехать», «Отменить» — освобождается именно этот слот, вторая его заявка не страдает. А «не приехал» — отдельная кнопка: иначе вы не узнаете, сколько слотов сгорело.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>Почему не пишете сразу в АвтоДилер?</dt>
+          <dd>Потому что интеграции нет, и мы не назовём её срок без доступа и согласованного формата обмена. Сначала считаем, сколько времени сотрудник тратит на перенос, — с этой цифрой разговор предметный.</dd>
+          <dt>Отмена точно не заденет вторую запись?</dt>
+          <dd>Проверено SQL-набором: отмена выбранной заявки не трогает её вторую запись, визит, оффер и напоминание. Освобождается слот в учёте, а не «время в АвтоДилере».</dd>
+        </dl>
+        <p class="notes__pause">Ограничение, которое говорим вслух: напоминание не создаётся за 30 минут до визита. Поэтому не «напомним всегда», а «по правилу».</p>
+      </div>
+    </div>
+  </article>
+
+  <!-- 06 -->
+  <article class="slide" id="s6" data-slide="6" aria-labelledby="t6" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">06</span>Заказ</p>
+        <p class="slide__meta">Сумма · согласие · история</p>
+      </header>
+
+      <h2 class="slide__title" id="t6">Допработы: сумма и&nbsp;решение<br>остаются в&nbsp;заказе</h2>
+
+      <div class="slide__body">
+        <div class="order">
+          <figure class="order__screen">
+            <figcaption class="cap">схема сценария · страница заказа</figcaption>
+            <div class="order__inner">
+              <ol class="order__stages">
+                <li class="order__stage order__stage--done">Диагностика</li>
+                <li class="order__stage order__stage--now">Согласование</li>
+                <li class="order__stage">Работы</li>
+                <li class="order__stage">Выдача</li>
+              </ol>
+              <div class="order__panel">
+                <p class="order__tag">Нашли ещё работу</p>
+                <p class="order__job">Замена опоры двигателя</p>
+                <p class="sum"><s>4&nbsp;200&nbsp;₽</s> <b>6&nbsp;000&nbsp;₽</b></p>
+                <div class="order__btns">
+                  <span class="btn btn--sm btn--solid">Согласовать</span>
+                  <span class="btn btn--sm">Отказаться</span>
+                </div>
+                <p class="order__hint">Отказ ничего не&nbsp;меняет в&nbsp;заказе.</p>
+              </div>
+            </div>
+          </figure>
+
+          <ul class="facts facts--tight">
+            <li><b>Сумма считается на&nbsp;сервере,</b> а&nbsp;не&nbsp;в&nbsp;тексте сообщения: подменить цифру в&nbsp;чате нельзя.</li>
+            <li><b>В&nbsp;заказе</b> остаются статусы, этапы и&nbsp;история решений: кто, когда, что согласовал.</li>
+            <li><b>AI не&nbsp;меняет заказ и&nbsp;сумму.</b> Это правило в&nbsp;коде, а&nbsp;не обещание.</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Доп.работу предлагает сотрудник — не&nbsp;система.</p>
+        <p class="slide__foot-strong">Фото по&nbsp;заказу в&nbsp;демо — заглушка: «фото придут всегда» не&nbsp;обещаем.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Страница заказа — то, из-за чего чаще всего спорят. Нашли ещё работу: клиенту приходит сумма и кнопки, отказ ничего не меняет. Сумма считается на сервере, а не в тексте сообщения — подменить её в чате нельзя. Все решения в истории заказа. Через месяц не нужно вспоминать, кто что сказал: есть ссылка.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А если клиент откажется?</dt>
+          <dd>Отказ фиксируется отдельным событием, сумма возвращается к согласованной, руководитель получает сигнал. Молча ничего не «доисполняется».</dd>
+          <dt>4 200 и 6 000 — это чей заказ?</dt>
+          <dd>Ничей. Это проверка пересчёта суммы сервером на демо-данных: 4 200 → 6 000 ₽ без перезагрузки. Экран на слайде — схема, а не скриншот клиентского заказа.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 07 -->
+  <article class="slide" id="s7" data-slide="7" aria-labelledby="t7" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">07</span>Оценка</p>
+        <p class="slide__meta">После выдачи, на&nbsp;следующий рабочий день</p>
+      </header>
+
+      <h2 class="slide__title" id="t7">После выдачи —<br>оценка и&nbsp;разбор</h2>
+
+      <div class="slide__body">
+        <div class="fork">
+          <div class="fork__start">
+            <p class="fork__label">Клиент оценил заказ</p>
+            <p class="fork__scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span class="is-five">5</span></p>
+          </div>
+          <div class="fork__branch fork__branch--up">
+            <p class="fork__cond">5 из&nbsp;5</p>
+            <p class="fork__out">Ссылка на&nbsp;Яндекс Карты — оставить отзыв</p>
+          </div>
+          <div class="fork__branch">
+            <p class="fork__cond">1–4</p>
+            <p class="fork__out">Карточка сотрудникам и&nbsp;сигнал руководителю</p>
+            <p class="fork__note">Публичной ссылки клиент не&nbsp;получает</p>
+          </div>
+        </div>
+
+        <ul class="facts facts--tight">
+          <li>Оценка запрашивается после выдачи, а&nbsp;не&nbsp;в&nbsp;момент оплаты.</li>
+          <li>Автопубликации отзывов и&nbsp;автозвонков нет: с&nbsp;недовольным говорит человек.</li>
+          <li>4,8 и&nbsp;249&nbsp;отзывов — актив. Задача не&nbsp;«поднять рейтинг», а&nbsp;перестать собирать его случайно.</li>
+        </ul>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Низкая оценка приходит внутрь в&nbsp;тот&nbsp;же день, а&nbsp;не&nbsp;в&nbsp;публичную ветку через неделю.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«После выдачи — оценка, на следующий рабочий день, не в момент оплаты. Пять — предложение оставить отзыв на Картах. Один-четыре — карточка сотрудникам и сигнал вам, публичной ссылки клиент не получает. Не потому что боимся плохих отзывов, а потому что недовольного должен разобрать человек. Ваши 4,8 и 249 отзывов — актив; задача перестать собирать его случайно.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>Это фильтр отзывов?</dt>
+          <dd>Нет. Мы не скрываем недовольных: приводим их к сотруднику в тот же день, а не через неделю в публичной ветке. Пять из пяти — по-прежнему открытая ссылка на Карты, где видно всё. Спор на эту тему в презентацию не выносим.</dd>
+          <dt>Запрос оценки уже отправляется клиенту?</dt>
+          <dd>Запрос ставится после выдачи. Отправку в Telegram на живом клиенте не проверяли: в учебном наборе нет привязанного мессенджера — так и говорим.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 08 -->
+  <article class="slide" id="s8" data-slide="8" aria-labelledby="t8" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">08</span>День</p>
+        <p class="slide__meta">Одна база · две роли</p>
+      </header>
+
+      <h2 class="slide__title" id="t8">Руководитель видит день<br>без обзвона</h2>
+
+      <div class="slide__body">
+        <div class="panels">
+          <section class="panel">
+            <p class="cap">схема панели · утро</p>
+            <h3 class="panel__head">Руководитель</h3>
+            <ul class="panel__list">
+              <li>Сводка: сегодня / вчера / неделя / месяц</li>
+              <li>Активные заказы и&nbsp;причины отказов</li>
+              <li>Жалобы с&nbsp;контролем срока ответа</li>
+              <li>Клиенты и&nbsp;прайс с&nbsp;историей</li>
+            </ul>
+            <p class="panel__note">Цена не&nbsp;меняется молча: у&nbsp;каждой правки видно, кто и&nbsp;когда.</p>
+          </section>
+
+          <section class="panel panel--accent">
+            <p class="cap">схема доски · день</p>
+            <h3 class="panel__head">Сотрудник</h3>
+            <ul class="panel__list">
+              <li>Заявки и&nbsp;записи на&nbsp;сегодня</li>
+              <li>Доп.работы и&nbsp;задача на&nbsp;смену</li>
+              <li>Запись по&nbsp;звонку: телефон, услуга, дата</li>
+            </ul>
+            <p class="panel__note">Без времени запись создаётся — время уточним в&nbsp;группе.</p>
+          </section>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Сотрудник заполняет только то, что и&nbsp;так говорит по&nbsp;телефону: кто взял, что сделали, что согласовали.</p>
+        <p class="slide__foot-strong">Вход в&nbsp;панель под реальной сессией ещё не&nbsp;проверен — открываем из&nbsp;бота при вас.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Панель: вот что вы смотрите утром вместо обзвона. Заявки, записи, деньги, сигналы, причины отказов. Клиент с согласием на напоминания, пробег, история. Прайс правится с историей — цена не меняется молча. Доска сотрудника — то же с другой стороны, плюс запись по звонку: телефон, услуга, дата. Если время неизвестно — запись создаётся, время уточним в группе. Это то, что сегодня пишут на бумажке.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>Сотрудники будут это заполнять?</dt>
+          <dd>Только то, что они и так говорят по телефону: кто взял, что сделали, что согласовали. Запись по звонку — три поля. Остальное появляется само из заявки и заказа.</dd>
+          <dt>Панель точно открывается?</dt>
+          <dd>Страницы открываются на стенде и проверены чтением разделов. Вход под реальной сессией не проверен: подтверждён только корректный отказ без токена. Если не откроется — показываем доску и страницу заказа, панель отдаём позже.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 09 -->
+  <article class="slide" id="s9" data-slide="9" aria-labelledby="t9" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">09</span>Возврат</p>
+        <p class="slide__meta">Только с&nbsp;согласия клиента</p>
+      </header>
+
+      <h2 class="slide__title" id="t9">Второй визит —<br>не&nbsp;случайность</h2>
+
+      <div class="slide__body">
+        <div class="clientwrap">
+          <figure class="client">
+            <figcaption class="cap">схема карточки клиента</figcaption>
+            <div class="client__card">
+              <p class="client__name">Kia Rio · 2019</p>
+              <p class="client__own">клиент с&nbsp;мая 2024</p>
+              <div class="client__row">
+                <span class="client__k">Напоминать о&nbsp;ТО</span>
+                <span class="switch" role="img" aria-label="Согласие клиента включено"><span class="switch__knob"></span></span>
+              </div>
+              <div class="client__row">
+                <span class="client__k">Пробег базовый</span>
+                <span class="client__v">78&nbsp;400&nbsp;км</span>
+              </div>
+              <div class="client__row">
+                <span class="client__k">Следующее ТО</span>
+                <span class="client__v">6&nbsp;мес. или 10&nbsp;000&nbsp;км</span>
+              </div>
+              <div class="bot__btns">
+                <span class="btn btn--sm btn--solid">Записаться</span>
+                <span class="btn btn--sm">Не напоминать</span>
+              </div>
+            </div>
+          </figure>
+
+          <div class="client__side">
+            <p class="badge">Опция после пилота · живых отправок ещё не&nbsp;было</p>
+            <ul class="facts facts--tight">
+              <li>Два повода: календарь (6&nbsp;месяцев) и&nbsp;пробег (10&nbsp;000&nbsp;км от&nbsp;базового замера).</li>
+              <li>Без базового пробега система не&nbsp;выдумывает износ.</li>
+              <li>Между кампаниями интервал, отправка — только в&nbsp;рабочие часы. Сезонная кампания выключена.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>В&nbsp;сообщении две кнопки: «Записаться» и&nbsp;«Не&nbsp;напоминать».</p>
+        <p class="slide__foot-strong">Включаем, когда появятся согласия и&nbsp;утверждённый текст, — не&nbsp;«потому что код готов».</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Возвраты: ТО через шесть месяцев или десять тысяч километров — только по явному согласию, с кнопками «Записаться» и «Не напоминать». Продавать как работающее не буду: код есть, на живых клиентах не запускалось, отправок ноль. Включать — когда будут согласия и утверждённый текст.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А рассылку можно?</dt>
+          <dd>Можно, но только тем, кто согласился. Рассылка без согласия — жалоба и риск для репутации, а не запись. Поэтому сначала согласия, потом кампания.</dd>
+          <dt>Что мерить?</dt>
+          <dd>Долю клиентов с согласием на напоминания и сколько записей пришло из напоминания, а не из поиска. Цифр «вернём N процентов» не называем.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 10 -->
+  <article class="slide" id="s10" data-slide="10" aria-labelledby="t10" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">10</span>Деньги</p>
+        <p class="slide__meta">Считаем при вас · без готовых цифр</p>
+      </header>
+
+      <h2 class="slide__title" id="t10">Считаем деньги<br>на&nbsp;ваших числах</h2>
+
+      <div class="slide__body">
+        <div class="calc">
+          <form class="calc__form" id="calcForm" novalidate>
+            <fieldset class="calc__group">
+              <legend class="calc__legend">Заявки</legend>
+              <p class="calc__formula">заявок в&nbsp;неделю × доля без ответа × средний чек</p>
+              <div class="calc__row">
+                <label class="field">
+                  <span class="field__label">Заявок в неделю</span>
+                  <input class="field__input" id="leads" name="leads" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-leads">
+                  <span class="field__err" id="err-leads"></span>
+                </label>
+                <label class="field">
+                  <span class="field__label">Без ответа, %</span>
+                  <input class="field__input" id="leadsPct" name="leadsPct" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-leadsPct">
+                  <span class="field__err" id="err-leadsPct"></span>
+                </label>
+                <label class="field">
+                  <span class="field__label">Средний чек, ₽</span>
+                  <input class="field__input" id="leadsCheck" name="leadsCheck" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-leadsCheck">
+                  <span class="field__err" id="err-leadsCheck"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="calc__group">
+              <legend class="calc__legend">Записи</legend>
+              <p class="calc__formula">записей в&nbsp;неделю × доля неявок × чек слота</p>
+              <div class="calc__row">
+                <label class="field">
+                  <span class="field__label">Записей в неделю</span>
+                  <input class="field__input" id="books" name="books" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-books">
+                  <span class="field__err" id="err-books"></span>
+                </label>
+                <label class="field">
+                  <span class="field__label">Неявок, %</span>
+                  <input class="field__input" id="booksPct" name="booksPct" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-booksPct">
+                  <span class="field__err" id="err-booksPct"></span>
+                </label>
+                <label class="field">
+                  <span class="field__label">Чек слота, ₽</span>
+                  <input class="field__input" id="booksCheck" name="booksCheck" type="text" inputmode="numeric" autocomplete="off" aria-describedby="err-booksCheck">
+                  <span class="field__err" id="err-booksCheck"></span>
+                </label>
+              </div>
+            </fieldset>
+
+            <button class="calc__reset" type="reset" id="calcReset">Очистить</button>
+          </form>
+
+          <div class="calc__result">
+            <p class="calc__rlabel">Оборот в&nbsp;зоне риска</p>
+            <output class="calc__total" id="calcTotal" aria-live="polite" aria-atomic="true">—</output>
+            <p class="calc__unit" id="calcUnit">в&nbsp;неделю</p>
+
+            <dl class="calc__parts">
+              <div><dt>Заявки без ответа</dt><dd id="calcPartA">—</dd></div>
+              <div><dt>Сгоревшие слоты</dt><dd id="calcPartB">—</dd></div>
+            </dl>
+
+            <p class="calc__hint" id="calcHint">Заполните шесть полей — расчёт появится здесь.</p>
+            <p class="calc__caveat">Это оборот в&nbsp;зоне риска, а&nbsp;не&nbsp;потерянная прибыль и&nbsp;не&nbsp;прогноз эффекта.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Процент роста не&nbsp;называем: данных о&nbsp;загрузке постов у&nbsp;нас нет.</p>
+        <p class="slide__foot-strong">Цену и&nbsp;сроки обсуждаем после этой таблицы, а&nbsp;не&nbsp;до&nbsp;неё.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Теперь деньги. Процент роста я не назову: у меня нет ваших данных о загрузке постов, а цифра из головы дороже её отсутствия. Вот четыре величины, которые знаете вы: заявки в неделю и доля без ответа в тот же день; записи и доля неявок; доп.работы и доля без письменного согласия; клиенты за год. Впишем ваши числа здесь — и увидим, где деньги: в неотвеченных заявках, пустых слотах или спорах.»</p>
+        <p class="notes__pause">Калькулятор пустой: числа диктует владелец, мы считаем вслух. Две строки на слайде — заявки и записи; доп.работы и возврат на ТО считаем на бумаге по тем же правилам.</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>Сколько это стоит?</dt>
+          <dd>Цена зависит от объёма пилота, а объём — от того, что показали ваши числа. Называть цену до этой таблицы — продавать вслепую.</dd>
+          <dt>Откуда формула?</dt>
+          <dd>Это арифметика, а не прогноз: количество × доля × чек. Что именно считать риском, решаете вы — поэтому поля пустые.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 11 -->
+  <article class="slide" id="s11" data-slide="11" aria-labelledby="t11" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">11</span>Спрос</p>
+        <p class="slide__meta">После пилота · отдельное «да»</p>
+      </header>
+
+      <h2 class="slide__title" id="t11">Когда контур проверен —<br>добавляем спрос</h2>
+
+      <div class="slide__body">
+        <div class="growth">
+          <section class="growth__col">
+            <h3 class="growth__head">Яндекс Директ</h3>
+            <ul class="growth__list">
+              <li>Кампании по&nbsp;услугам, а&nbsp;не&nbsp;одна «автосервис»: у&nbsp;«стучит подвеска» и&nbsp;«кузовной после ДТП» разный чек.</li>
+              <li>Объявление ведёт на&nbsp;посадочную под услугу, а&nbsp;не&nbsp;на&nbsp;главную.</li>
+              <li>UTM уже пишутся в&nbsp;заявку — считаем не&nbsp;клики, а&nbsp;записи.</li>
+              <li>Цена заявки и&nbsp;записи — по&nbsp;факту, после запуска.</li>
+            </ul>
+          </section>
+          <section class="growth__col growth__col--maps">
+            <h3 class="growth__head">Яндекс Карты</h3>
+            <ul class="growth__list">
+              <li>В&nbsp;карточке — актуальные услуги, часы и&nbsp;ссылка на&nbsp;форму, а&nbsp;не&nbsp;только телефон.</li>
+              <li>Ответы на&nbsp;отзывы — вручную, по&nbsp;одному, по&nbsp;существу.</li>
+              <li>Фото и&nbsp;услуги обновляем по&nbsp;факту: сток не&nbsp;ставим.</li>
+              <li>Ссылку на&nbsp;Карты клиент получает только при&nbsp;оценке 5.</li>
+            </ul>
+          </section>
+        </div>
+
+        <div class="strip">
+          <p><b>Требует подключения:</b> рекламный кабинет и&nbsp;кампании, Метрика и&nbsp;две цели, экран источников в&nbsp;панели.</p>
+          <p><b>Не&nbsp;обещаем:</b> место в&nbsp;выдаче, стоимость заявки до&nbsp;запуска, автоматические ответы от&nbsp;лица сервиса.</p>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p class="slide__foot-strong">Реклама — отдельный этап и&nbsp;отдельное согласие. Бюджет здесь не&nbsp;называется.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Реклама покупает не заявки, а попытки. Заявка появляется там, где её принимают: короткая форма, карточка у сотрудника, подтверждённое время. Поэтому порядок такой: сначала пилот контура, потом трафик. В Директе — кампании по услугам и отдельные посадочные, UTM уже пишутся в заявку. В Картах — актуальные часы, услуги и ссылка на форму, ответы на отзывы вручную. Кабинет не подключён, кампаний нет, бюджет не тратился.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А органика?</dt>
+          <dd>Органику приносит старый сайт на автосервис-34.рф: девять страниц услуг, обновлены в июне 2026. Новый сайт не должен с ним воевать — у него другая задача. Реклама не смотрит на возраст домена, поэтому первый платный канал — Директ.</dd>
+          <dt>Когда включать?</dt>
+          <dd>Если время до «Взял» и доля подтверждённых записей не изменились, реклама не запускается. Это условие, а не оценка.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+
+  <!-- 12 -->
+  <article class="slide slide--deep" id="s12" data-slide="12" aria-labelledby="t12" tabindex="-1">
+    <div class="slide__sheet">
+      <header class="slide__head">
+        <p class="slide__eyebrow"><span class="slide__num">12</span>Дальше</p>
+        <p class="slide__meta">Без дат и&nbsp;цен до&nbsp;согласования объёма</p>
+      </header>
+
+      <h2 class="slide__title" id="t12">Сначала пилот.<br>Потом масштабирование.</h2>
+
+      <div class="slide__body">
+        <ol class="steps">
+          <li class="step">
+            <p class="step__num">01</p>
+            <h3 class="step__head">Пилот</h3>
+            <ul class="step__list">
+              <li>Отдельный VPS, домен, HTTPS</li>
+              <li>Боевые Telegram и&nbsp;служебная группа</li>
+              <li>pg_dump + проверенный restore</li>
+              <li>Внешний монитор и&nbsp;аварийный сигнал</li>
+            </ul>
+          </li>
+          <li class="step">
+            <p class="step__num">02</p>
+            <h3 class="step__head">Цифры</h3>
+            <ul class="step__list">
+              <li>Доля заявок с&nbsp;владельцем</li>
+              <li>Время до&nbsp;«Взял»</li>
+              <li>Доля подтверждённых записей</li>
+              <li>Неявки отдельной строкой</li>
+            </ul>
+          </li>
+          <li class="step step--accent">
+            <p class="step__num">03</p>
+            <h3 class="step__head">Решение</h3>
+            <ul class="step__list">
+              <li>Добавляем спрос — Директ и&nbsp;Карты</li>
+              <li>Или сначала чиним контур</li>
+            </ul>
+          </li>
+        </ol>
+
+        <div class="ask">
+          <p class="ask__k">От&nbsp;вас</p>
+          <p class="ask__v">Доступ к&nbsp;домену · служебная группа · один человек на&nbsp;приёмку · полчаса на&nbsp;разбор цифр</p>
+        </div>
+      </div>
+
+      <footer class="slide__foot">
+        <p>Учёт, телефон и&nbsp;текущая запись работают как раньше: старый сайт и&nbsp;АвтоДилер не&nbsp;трогаем.</p>
+        <p class="slide__foot-strong">Срок и&nbsp;цену называем после согласования объёма пилота.</p>
+      </footer>
+
+      <div class="notes" hidden>
+        <h3>Реплика</h3>
+        <p>«Дальше не договор, а пилот на вашем домене и вашем Telegram: заявка, карточка, запись, выдача, оценка. Объём и срок фиксируем до старта. После пилота смотрим шесть метрик и решаем: реклама или сначала чинить контур. Реклама — отдельный этап, бюджет и запуск только с вашего «да». От вас четыре вещи: домен, группа, человек на приёмку, полчаса на цифры.»</p>
+        <h3>Если спросят</h3>
+        <dl>
+          <dt>А когда реклама?</dt>
+          <dd>После пилота и по цифрам. План готов отдельным документом; включать трафик раньше, чем контур подтверждает время, — платить за то, что и так теряется.</dd>
+          <dt>Что не входит в пилот?</dt>
+          <dd>Интеграции с АвтоДилером нет — запись переносит сотрудник. MAX-бота нет: нужен верифицированный профиль ИП и модерация. Автопубликации отзывов и автозвонков нет.</dd>
+        </dl>
+      </div>
+    </div>
+  </article>
+</main>
+
+<aside class="hint" aria-hidden="true">← → пробел · Home / End · N — заметки</aside>
+
+<dialog class="notes-dialog" id="notesDialog" aria-labelledby="notesTitle">
+  <div class="notes-dialog__head">
+    <p class="notes-dialog__kicker">Заметки докладчика</p>
+    <h2 class="notes-dialog__title" id="notesTitle">Слайд 1</h2>
+    <button class="notes-dialog__close" type="button" id="notesClose" aria-label="Закрыть заметки">Закрыть</button>
+  </div>
+  <div class="notes-dialog__body" id="notesBody"></div>
+</dialog>
+
+<script src="deck.js" defer></script>
+</body>
+</html>
