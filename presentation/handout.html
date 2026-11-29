@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>АБС-Автосервис: что нужно, чтобы система заработала</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #fff; color: var(--fg); font-family: var(--font-text); }
+  body { width: 210mm; min-height: 297mm; }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    padding: 16mm 17mm 13mm;
+    display: flex;
+    flex-direction: column;
+    background: var(--base);
+  }
+  .mark { width: 8px; height: 8px; background: var(--accent); display: inline-block; margin-right: 7px; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10mm; border-bottom: 1px solid var(--rule); padding-bottom: 4mm; }
+  .brand { font-size: 8pt; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .date { font-size: 8pt; color: var(--fg-3); }
+  h1 {
+    margin: 7mm 0 0;
+    font-family: var(--font-display);
+    font-size: 24pt;
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -.02em;
+    max-width: 150mm;
+  }
+  .lead { margin: 3mm 0 0; max-width: 140mm; font-size: 10.5pt; line-height: 1.4; color: var(--fg-2); }
+  .cols { display: grid; grid-template-columns: 1fr 0.62fr; gap: 8mm; margin-top: 8mm; flex: 1; }
+  .h2 { margin: 0 0 2mm; font-size: 8pt; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--accent); }
+  .actions { display: grid; }
+  .action { display: grid; grid-template-columns: 8mm 1fr; gap: 3mm; padding: 3.2mm 0; border-top: 1px solid var(--rule); }
+  .action:last-child { border-bottom: 1px solid var(--rule); }
+  .n { font-family: var(--font-display); font-size: 8pt; color: var(--accent); padding-top: .6mm; }
+  .t { font-size: 12pt; font-weight: 600; line-height: 1.2; }
+  .d { margin-top: .7mm; font-size: 9.2pt; line-height: 1.35; color: var(--fg-2); }
+  .side { display: flex; flex-direction: column; gap: 5mm; }
+  .card { border-top: 1px solid var(--rule); padding-top: 2.6mm; }
+  .card p { font-size: 9.2pt; line-height: 1.38; color: var(--fg-2); }
+  .card strong { color: var(--fg); }
+  .free { margin-top: auto; padding: 3mm 0 0; border-top: 1px solid var(--rule); font-size: 8.5pt; line-height: 1.35; color: var(--fg-2); }
+  .free b { color: var(--fg); }
+  .nextcard { background: var(--accent-soft); border-top: 2px solid var(--accent); padding: 3mm; }
+  .nextcard p { color: var(--fg); }
+  .foot { margin-top: 6mm; padding-top: 3mm; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 8mm; font-size: 8.5pt; line-height: 1.35; color: var(--fg-3); }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="top">
+    <p class="brand"><span class="mark"></span>АБС-Автосервис · Полоненко, 15Б</p>
+    <p class="date">Ноябрь 2026</p>
+  </div>
+
+  <h1>Что нужно, чтобы система заработала.</h1>
+  <p class="lead">Пять решений. Всё оформляется на ваше имя. Настройка и запуск — на нас.</p>
+
+  <div class="cols">
+    <section>
+      <p class="h2">Пять решений</p>
+      <div class="actions">
+        <div class="action"><span class="n">01</span><div><p class="t">Утвердить сайт</p><p class="d">Одна встреча. Показываем, что видит клиент, и фиксируем правки.</p></div></div>
+        <div class="action"><span class="n">02</span><div><p class="t">Оформить домен</p><p class="d">15 минут. Ваш адрес в интернете: поиск, реклама, визитки.</p></div></div>
+        <div class="action"><span class="n">03</span><div><p class="t">Завести MAX через Госуслуги</p><p class="d">20 минут. Подтверждённый профиль компании. Поможем на каждом шаге.</p></div></div>
+        <div class="action"><span class="n">04</span><div><p class="t">Создать Telegram-канал и группу</p><p class="d">10 минут. Канал — витрина для клиентов, группа — рабочая комната для заявок.</p></div></div>
+        <div class="action"><span class="n">05</span><div><p class="t">Оплатить сервер</p><p class="d">Прямой платёж провайдеру. Сервер работает 24/7, с резервными копиями.</p></div></div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <p class="h2">Что делаем мы</p>
+        <p>Ставим сайт и автоматизацию на ваш домен и сервер. Подключаем Telegram. Заводим MAX. Настраиваем резервные копии и доступы. От вас — решения, подтверждения и доступы.</p>
+      </div>
+      <div class="card">
+        <p class="h2">Пилот · 2 недели</p>
+        <p>Меряем заявки, время до «взял», подтверждённые записи, неявки и оценки. В конце — отчёт на одной странице и решение: масштабируем или нет.</p>
+      </div>
+      <div class="card">
+        <p class="h2">Почему на ваше имя</p>
+        <p>Домен, каналы, сервер и база — ваши. Если захотите другого подрядчика, система останется у вас.</p>
+      </div>
+      <div class="card nextcard">
+        <p class="h2">Следующий шаг</p>
+        <p><strong>Встреча на 40 минут.</strong> Выбираем домен, заводим MAX и Telegram, запускаем пилот.</p>
+      </div>
+    </aside>
+  </div>
+
+  <p class="free"><b>MAX и Telegram — бесплатно.</b> Домен и сервер — прямые платежи провайдерам, не нам.</p>
+
+  <div class="foot">
+    <p>Старый сайт и АвтоДилер не трогаем.</p>
+    <p>На любом этапе можно остановиться.</p>
+  </div>
+</div>
+</body>
+</html>
