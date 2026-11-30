@@ -41,6 +41,7 @@ assets/img/kuzov-before-wide.avif
 assets/img/kuzov-before-wide.webp
 assets/img/og-index-1200.jpg
 assets/img/og-kuzov-1200.jpg
+chat-mount.js
 chat.js
 demo/index.html
 demo/qr-bot.svg
@@ -69,6 +70,7 @@ presentation/tokens.css
 prices-fallback.js
 privacy/index.html
 site-config.json
+styles/chat.css
 styles/kuzov-v10.css
 styles/kuzov.css
 styles/leadform.css

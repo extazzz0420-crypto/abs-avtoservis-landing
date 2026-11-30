@@ -20,7 +20,7 @@ const HISTORY_LIMIT = 200;
 const GREETING =
   'Здравствуйте! Напишите, что случилось с машиной или что нужно сделать — подскажу по услугам и ценам.';
 const SUBTITLE_STAFF = 'На связи сотрудник';
-const SUBTITLE_ASSISTANT = 'Отвечает онлайн-помощник, сложные вопросы передаёт мастеру';
+const SUBTITLE_ASSISTANT = 'Отвечает онлайн-помощник, сложные вопросы передаёт администратору';
 const SUBTITLE_CLOSED = 'Сервис откроется в 8:00, ответим утром';
 const SEND_ERROR = `Не удалось отправить. Позвоните: ${PHONE_DISPLAY}`;
 const CHAT_RESET_NOTICE =
