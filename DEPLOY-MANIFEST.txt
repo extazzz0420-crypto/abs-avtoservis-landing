@@ -43,6 +43,8 @@ assets/img/og-index-1200.jpg
 assets/img/og-kuzov-1200.jpg
 chat.js
 demo/index.html
+demo/qr-bot.svg
+demo/qr-site.svg
 form.js
 index.html
 kuzov.html
