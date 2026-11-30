@@ -619,6 +619,27 @@ button { font: inherit; color: inherit; }
 .ct__note { margin-top: 12px; font-size: 12.5px; color: var(--fg-3); }
 .ct__photo { position: relative; margin: 0; overflow: hidden; background: var(--base-3); }
 .ct__photo img { display: block; width: 100%; height: auto; aspect-ratio: 480 / 325; object-fit: cover; }
+
+/* Карта вместо фото: маркер вшит в подложку, кнопка идёт полосой под картой,
+   атрибуция OpenStreetMap — отдельной строкой, иначе её легко потерять. */
+.ct__map { display: grid; border: 1px solid var(--rule); }
+.ct__map-link { display: block; line-height: 0; background: var(--base-3); }
+.ct__map img { filter: saturate(.72) contrast(.99) brightness(1.01); }
+.ct__map .ct__route {
+  position: static; left: auto; bottom: auto;
+  display: flex; width: 100%;
+  justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px;
+  background: #fff; color: var(--navy); font-size: 14px;
+  box-shadow: none; border-top: 1px solid var(--rule);
+}
+.ct__map .ct__route:hover { background: var(--navy); color: #fff; }
+.ct__map-note {
+  display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px;
+  padding: 8px 12px; background: var(--base-2); border-top: 1px solid var(--rule);
+  font-size: 12px; line-height: 1.35; color: var(--fg-2);
+}
+.ct__map-credit { white-space: nowrap; color: var(--fg-2); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--rule); }
+.ct__map-credit:hover { color: var(--navy); text-decoration-color: currentColor; }
 .ct__route {
   position: absolute; left: 12px; bottom: 12px;
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;

@@ -39,6 +39,12 @@ assets/img/kuzov-before-tile.avif
 assets/img/kuzov-before-tile.webp
 assets/img/kuzov-before-wide.avif
 assets/img/kuzov-before-wide.webp
+assets/img/map-abs-480.avif
+assets/img/map-abs-480.webp
+assets/img/map-abs-768.avif
+assets/img/map-abs-768.webp
+assets/img/map-abs-960.avif
+assets/img/map-abs-960.webp
 assets/img/og-index-1200.jpg
 assets/img/og-kuzov-1200.jpg
 chat-mount.js
