@@ -42,6 +42,7 @@ assets/img/kuzov-before-wide.webp
 assets/img/og-index-1200.jpg
 assets/img/og-kuzov-1200.jpg
 chat.js
+demo/index.html
 form.js
 index.html
 kuzov.html
@@ -50,16 +51,17 @@ motion.js
 order.html
 order.js
 presentation/README.md
-presentation/assets/abs-presentation.pdf
+presentation/assets/abs-value-handout.pdf
+presentation/assets/abs-value-presentation.pdf
 presentation/assets/favicon.svg
 presentation/assets/fonts/onest-LICENSE.txt
 presentation/assets/fonts/onest-site-var.woff2
 presentation/assets/fonts/unbounded-LICENSE.txt
 presentation/assets/fonts/unbounded-site-var.woff2
 presentation/assets/site-form.webp
-presentation/assets/site-hero-crop.webp
 presentation/deck.css
 presentation/deck.js
+presentation/handout.html
 presentation/index.html
 presentation/tokens.css
 prices-fallback.js

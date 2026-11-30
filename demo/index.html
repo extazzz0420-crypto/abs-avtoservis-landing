@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Показ АБС: пульт встречи</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<style>
+  :root { --demo-max: 1080px; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--base); color: var(--fg); font-family: var(--font-text); font-size: 16px; line-height: 1.5; }
+  a { color: var(--accent-ink); }
+  .wrap { max-width: var(--demo-max); margin: 0 auto; padding: 0 24px 80px; }
+  header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--base) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--rule); }
+  .top-in { max-width: var(--demo-max); margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 15px; letter-spacing: -0.01em; }
+  .brand i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .progress { margin-left: auto; font-size: 13px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+  .bar { height: 3px; background: var(--rule-soft); }
+  .bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .3s ease; }
+  h1 { font-family: var(--font-display); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.05; letter-spacing: -0.02em; margin: 40px 0 12px; }
+  .lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--fg-2); max-width: 62ch; margin: 0 0 28px; }
+  .grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 24px; align-items: start; }
+  .card { background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 20px; }
+  .card h2 { font-family: var(--font-display); font-size: 19px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  .card p { margin: 0 0 10px; }
+  .card ul { margin: 0; padding-left: 18px; }
+  .card li { margin: 4px 0; }
+  .muted { color: var(--fg-2); }
+  .small { font-size: 14px; }
+  .check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px dashed var(--rule-soft); }
+  .check:last-child { border-bottom: 0; }
+  .check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); flex: 0 0 auto; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--base-2); color: var(--fg-2); font-size: 12px; letter-spacing: .02em; text-transform: uppercase; }
+  .pill.ok { background: #e7f2ec; color: var(--ok); }
+  .pill.bad { background: #f7e6e5; color: var(--error); }
+  .steps { counter-reset: step; margin: 28px 0 0; display: grid; gap: 14px; }
+  .step { position: relative; background: #fff; border: 1px solid var(--rule); border-radius: 14px; padding: 18px 20px 16px 64px; }
+  .step::before { counter-increment: step; content: counter(step); position: absolute; left: 20px; top: 18px; width: 30px; height: 30px; border-radius: 50%; background: var(--deep); color: var(--on-deep); font-family: var(--font-display); font-size: 14px; display: grid; place-items: center; }
+  .step h3 { margin: 0 0 6px; font-size: 18px; line-height: 1.25; }
+  .step .when { float: right; font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+  .say { margin: 10px 0; padding: 10px 12px; border-left: 3px solid var(--accent); background: var(--base-2); font-size: 15px; }
+  .expect { margin: 8px 0 10px; font-size: 14px; color: var(--fg-2); }
+  .expect b { color: var(--fg); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; color: var(--fg); text-decoration: none; font-size: 14px; cursor: pointer; }
+  .btn:hover { border-color: var(--fg-3); }
+  .btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn--primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+  .btn--ghost { background: transparent; }
+  .step .done { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); }
+  .step .done input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .step.is-done { opacity: .55; }
+  .step.is-done h3 { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .note { border-left: 3px solid var(--deep); padding: 2px 0 2px 14px; color: var(--fg-2); font-size: 15px; }
+  .danger { border-left-color: var(--error); }
+  .okline { border-left-color: var(--ok); }
+  .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--rule); color: var(--fg-3); font-size: 13px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; background: var(--base-2); padding: 1px 6px; border-radius: 6px; }
+  @media (max-width: 900px) {
+    .grid, .two { grid-template-columns: 1fr; }
+    .step { padding-left: 58px; }
+    .step .when { float: none; display: block; margin-bottom: 4px; }
+  }
+  @media print {
+    header.top, .bar, .actions, .noprint { display: none !important; }
+    body { background: #fff; font-size: 12px; }
+    .wrap { max-width: none; padding: 0; }
+    .step, .card { break-inside: avoid; border-color: #bbb; }
+    .step.is-done { opacity: 1; }
+    .step h3 { text-decoration: none; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<header class="top noprint">
+  <div class="top-in">
+    <p class="brand"><i></i>АБС · пульт встречи</p>
+    <p class="progress" id="progress">0 из 8 шагов</p>
+    <button class="btn btn--ghost" type="button" id="reset">Сбросить</button>
+    <button class="btn" type="button" onclick="window.print()">Печать</button>
+  </div>
+  <div class="bar"><span id="bar"></span></div>
+</header>
+
+<main class="wrap">
+  <h1>Показ для директора<br>за 25 минут</h1>
+  <p class="lede">Порядок один и тот же: сначала боль, потом живой путь клиента, потом рабочий день сервиса.
+  Ничего не объясняем «про технологии» — только что человек видит и что получает.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>За 10 минут до встречи</h2>
+      <div class="check"><input type="checkbox" id="pre1"><label for="pre1"><b>Стенд отвечает.</b> <span id="apiState" class="pill">проверяю…</span><br><span class="small muted">Сайт, API цен и презентация на одном адресе.</span></label></div>
+      <div class="check"><input type="checkbox" id="pre2"><label for="pre2"><b>Telegram на связи.</b> Напиши боту <code>/start</code> и дождись ответа. Если молчит — скажи мне, подниму обходной туннель.</label></div>
+      <div class="check"><input type="checkbox" id="pre3"><label for="pre3"><b>Телефон директора готов.</b> Telegram установлен, интернет есть. Он нажмёт «Старт» сам — это важно, это его бот.</label></div>
+      <div class="check"><input type="checkbox" id="pre4"><label for="pre4"><b>Презентация открыта</b> на слайде 1 в отдельной вкладке.</label></div>
+      <div class="check"><input type="checkbox" id="pre5"><label for="pre5"><b>Эта страница открыта</b> на втором экране или рядом: по ней идём.</label></div>
+    </section>
+
+    <section class="card">
+      <h2>Что нужно от директора в конце</h2>
+      <ul class="small">
+        <li><b>Telegram-бот</b> — он создаёт у себя @BotFather за 3 минуты, присылает токен.</li>
+        <li><b>MAX</b> — подтверждённый профиль через Госуслуги (шаг его, не наш).</li>
+        <li><b>Домен</b> — покупаем на его ИНН, оплата провайдеру напрямую.</li>
+        <li><b>Сервер</b> — минимальный, на его аккаунт; цена — в смете, не в презентации.</li>
+        <li><b>Цены и правила</b> — подтвердить 43 позиции и 3 правила сервиса.</li>
+      </ul>
+      <p class="small muted" style="margin-top:12px">Формулировка: «Это всё оформляется на вас. Наша цель — чтобы вы могли нас уволить».</p>
+    </section>
+  </div>
+
+  <section class="steps" id="steps">
+    <article class="step" data-step="1">
+      <span class="when">2 мин</span>
+      <h3>Рамка: клиент выбирает, когда ему удобно</h3>
+      <div class="say">«Клиент выбирает сервис, когда ему удобно. А не когда у вас открыто. Сколько заявок приходит после восьми вечера — и что с ними происходит сейчас?»</div>
+      <p class="expect"><b>Что должно произойти:</b> он называет цифру или говорит «не знаю». Это и есть боль, дальше не спорим.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/presentation/#s1" target="_blank" rel="noopener">Открыть презентацию</a>
+        <span class="done"><input type="checkbox" id="s1"><label for="s1">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="2">
+      <span class="when">3 мин</span>
+      <h3>Сайт: не макет, а рабочая витрина</h3>
+      <div class="say">«Это живой сайт. 47 работ с ценами, кузовной с фотографиями до и после, сход-развал HUNTER. Сумму называем до начала работ — это главное обещание».</div>
+      <p class="expect"><b>Показать:</b> первый экран, блок <a href="/#prices" target="_blank" rel="noopener">цен</a>, <a href="/kuzov/" target="_blank" rel="noopener">кузовной</a>, телефон в шапке. Не листать всё — три остановки.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/" target="_blank" rel="noopener">Открыть сайт</a>
+        <a class="btn" href="/kuzov/" target="_blank" rel="noopener">Кузовной</a>
+        <span class="done"><input type="checkbox" id="s2"><label for="s2">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="3">
+      <span class="when">3 мин</span>
+      <h3>Заявка: два поля и номер</h3>
+      <div class="say">«Человек выбирает ситуацию и оставляет телефон. Всё. Заявка уже в системе, у неё есть номер — A-1102. Не «форма отправила письмо», а заявка, которую видно».</div>
+      <p class="expect"><b>Что должно произойти:</b> экран «Заявка у нас», номер, кнопка «Продолжить в Telegram». <b>Телефон:</b> можно учебный +7 999 123-45-67, но лучше его — тогда заявка станет его.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/#lead" target="_blank" rel="noopener">Открыть форму</a>
+        <span class="done"><input type="checkbox" id="s3"><label for="s3">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="4">
+      <span class="when">4 мин</span>
+      <h3>Бот: продолжает уже созданную заявку</h3>
+      <div class="say">«Нажимаем «Продолжить в Telegram» — и бот уже знает, что за услуга, какая машина и какое время. Клиенту не надо заново рассказывать. Он подтверждает кнопкой».</div>
+      <p class="expect"><b>Что должно произойти:</b> на телефоне директора — приветствие по заявке, кнопки «Всё верно» и «Изменить», затем предложение времени. Он нажимает сам.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="https://t.me/abs_auto34_bot" target="_blank" rel="noopener">Открыть бота</a>
+        <span class="done"><input type="checkbox" id="s4"><label for="s4">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="5">
+      <span class="when">3 мин</span>
+      <h3>Служебная группа: у заявки есть владелец</h3>
+      <div class="say">«Заявка падает не в общий чат «кто-нибудь ответьте», а карточкой. Нажали «Взял» — у заявки появился владелец и время. Руководитель видит, кто взял и что дальше».</div>
+      <p class="expect"><b>Что должно произойти:</b> карточка с номером, услугой и телефоном; кнопки «Взял», «Записать», «Готово». После «Взял» карточка меняется.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="https://t.me/absauto34bot" target="_blank" rel="noopener">Служебный бот</a>
+        <span class="small muted">открыть в своём Telegram — группа и бот уже в нём</span>
+        <span class="done"><input type="checkbox" id="s5"><label for="s5">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="6">
+      <span class="when">4 мин</span>
+      <h3>Панель руководителя: утро без обзвона</h3>
+      <div class="say">«Вот что вы смотрите утром вместо звонков: сколько заявок, сколько записей, сколько денег в работе и что требует внимания. И вот — знания бота. Цены и правила можно менять самому, без разработчика».</div>
+      <p class="expect"><b>Что должно произойти:</b> в служебном боте кнопка «📱 Панель» открывает сводку; вкладка «Знания» показывает два документа и кнопку «Что именно видит бот».</p>
+      <div class="actions">
+        <span class="btn btn--ghost">Панель — из служебного бота, кнопка «📱 Панель»</span>
+        <span class="done"><input type="checkbox" id="s6"><label for="s6">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="7">
+      <span class="when">3 мин</span>
+      <h3>Страница заказа: доп. работы и оценка</h3>
+      <div class="say">«Клиент видит статус, а не звонит «ну что там?». Вот машина в работе, нашли воздушный фильтр — 1 800. Клиент согласует кнопкой. Отказ ничего не меняет. После выдачи — оценка; пятёрка ведёт на карты, низкая — карточка сотруднику, не публичный отзыв».</div>
+      <p class="expect"><b>Что должно произойти:</b> страница Z-1020, блок согласования 1 800 ₽, кнопки «Согласовать» / «Отказаться». Нажать «Согласовать» — сумма в итоге меняется без перезагрузки.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/order.html?t=412062018d8b43bab2bf80e6e5412c49" target="_blank" rel="noopener">Открыть заказ Z-1020</a>
+        <a class="btn" href="/order.html?t=4805302112ab4ad1940c5d142daae2d7" target="_blank" rel="noopener">Заказ «записан»</a>
+        <span class="done"><input type="checkbox" id="s7"><label for="s7">Показал</label></span>
+      </div>
+    </article>
+
+    <article class="step" data-step="8">
+      <span class="when">3 мин</span>
+      <h3>Итог: пять решений и пилот</h3>
+      <div class="say">«Чтобы это заработало на вас, нужны четыре вещи — домен, Telegram, MAX и сервер. Всё на ваше имя. Дальше две недели пилота: считаем заявки, время ответа и сколько дошло до записи. Если цифры не лучше — не продолжаем».</div>
+      <p class="expect"><b>Что должно произойти:</b> он спрашивает «сколько стоит» или «что делать». Отвечаем: сначала объём и пилот, цену называем после.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/presentation/#s7" target="_blank" rel="noopener">Слайд «четыре ключа»</a>
+        <a class="btn" href="/presentation/handout.html" target="_blank" rel="noopener">Одностраничник</a>
+        <span class="done"><input type="checkbox" id="s8"><label for="s8">Показал</label></span>
+      </div>
+    </article>
+  </section>
+
+  <div class="two">
+    <section class="card">
+      <h2>Короткая версия — 10 минут</h2>
+      <p class="small">Если встреча сжатая: <b>2 → 3 → 4 → 8</b>. Сайт, заявка, бот на его телефоне, итог. Панель и страницу заказа — только если спросит «а дальше что».</p>
+      <h2 style="margin-top:18px">Если что-то пошло не так</h2>
+      <p class="small note danger"><b>Бот молчит.</b> Скажи мне — поднимаю туннель. Пока показывай сайт, страницу заказа и панель: они работают без Telegram.</p>
+      <p class="small note"><b>Нет интернета.</b> Презентация и одностраничник есть в PDF: <code>/presentation/assets/abs-value-presentation.pdf</code>.</p>
+      <p class="small note"><b>Заявка не создаётся.</b> Нажми «Оставить ещё одну»; если и это не помогло — покажи страницу заказа и панель, форму оставь на потом.</p>
+      <p class="small note"><b>Он хочет свою заявку.</b> Дай ему телефон: пусть заполнит сам. Это сильнее любого рассказа.</p>
+    </section>
+
+    <section class="card">
+      <h2>Не обещать</h2>
+      <ul class="small">
+        <li><b>MAX-бота</b> — его ещё нет. Только профиль и верификация через Госуслуги.</li>
+        <li><b>Боевой домен и сайт</b> — это демо-стенд студии, адрес временный.</li>
+        <li><b>Финальные цены</b> — 43 из 47 позиций ждут подтверждения владельца.</li>
+        <li><b>«Всё будет автоматически»</b> — нет: спорные случаи передаются человеку, это сделано намеренно.</li>
+        <li><b>Сроки «завтра»</b> — после решений домен и сервер поднимаются за 1–2 дня, бот — за час.</li>
+      </ul>
+      <h2 style="margin-top:18px">После показа</h2>
+      <p class="small">Скажи мне «показ закончился» — я верну демо-данные в исходное состояние (согласование Z-1020 снова «ждёт»), уберу учебные заявки и пришлю короткое резюме встречи.</p>
+    </section>
+  </div>
+
+  <p class="footer">Внутренняя страница студии. Не индексируется, в меню сайта не выводится. Телефоны и заявки на стенде — учебные.</p>
+</main>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('#steps input[type=checkbox]'));
+  var key = 'abs-demo-checklist-v1';
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { saved = {}; }
+  function paint() {
+    var done = 0;
+    boxes.forEach(function (b) {
+      var step = b.closest('.step');
+      if (b.checked) done++;
+      if (step) step.classList.toggle('is-done', b.checked);
+    });
+    document.getElementById('progress').textContent = done + ' из ' + boxes.length + ' шагов';
+    document.getElementById('bar').style.width = (boxes.length ? Math.round(done / boxes.length * 100) : 0) + '%';
+  }
+  boxes.forEach(function (b) {
+    if (saved[b.id]) b.checked = true;
+    b.addEventListener('change', function () {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem(key, JSON.stringify(saved)); } catch (e) {}
+      paint();
+    });
+  });
+  paint();
+  document.getElementById('reset').addEventListener('click', function () {
+    boxes.forEach(function (b) { b.checked = false; });
+    saved = {};
+    try { localStorage.removeItem(key); } catch (e) {}
+    paint();
+  });
+
+  fetch('/api/abs/v1/prices', { cache: 'no-store', headers: { accept: 'application/json' } })
+    .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function (d) {
+      var n = 0;
+      if (Array.isArray(d.categories)) d.categories.forEach(function (c) { n += (c.items || []).length; });
+      else if (Array.isArray(d.items)) n = d.items.length;
+      var el = document.getElementById('apiState');
+      el.className = 'pill ok';
+      el.textContent = n ? 'сайт и API отвечают · ' + n + ' позиций' : 'сайт и API отвечают';
+    })
+    .catch(function () {
+      var el = document.getElementById('apiState');
+      el.className = 'pill bad';
+      el.textContent = 'API не отвечает — форма останется в transfer';
+    });
+})();
+</script>
+</body>
+</html>
