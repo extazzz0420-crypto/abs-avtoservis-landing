@@ -1,4 +1,5 @@
 qa/
+reports/
 design/
 *.zip
 .DS_Store
