@@ -67,7 +67,7 @@
     toggle.textContent = 'Открываем чат…';
 
     try {
-      if (!loading) loading = import('./chat.js');
+      if (!loading) loading = import('./chat.js?v=3');
       const { initChat } = await loading;
       initChat();
       initialized = true;

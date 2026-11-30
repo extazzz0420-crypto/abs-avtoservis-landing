@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="styles/v10.css?v=1">
 <link rel="stylesheet" href="styles/leadform.css?v=2" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="styles/leadform.css?v=2"></noscript>
-<link rel="stylesheet" href="styles/chat.css?v=1">
+<link rel="stylesheet" href="styles/chat.css?v=4">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -887,6 +887,31 @@
       aria-label="Сообщения чата"
     ></div>
 
+    <div class="chat-extra" id="chat-extra" hidden>
+      <p class="chat-extra-title">Как удобнее продолжить?</p>
+      <div class="chat-extra-chan">
+        <a class="chat-chan" id="chat-chan-tg" href="https://t.me/abs_auto34_bot" data-tg="chat" target="_blank" rel="noopener">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 3 10.5 13.5M21 3l-6.5 18-3-7.5L3 10.5 21 3Z"/></svg>
+          <span>Telegram</span>
+        </a>
+        <button class="chat-chan" type="button" id="chat-chan-max">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg>
+          <span>MAX</span>
+          <span class="chat-chan-soon" id="chat-chan-soon">скоро</span>
+        </button>
+      </div>
+      <div class="chat-when" id="chat-when">
+        <p class="chat-when-saved" id="chat-when-saved" hidden></p>
+        <button class="chat-when-open" type="button" id="chat-when-open">Указать удобное время</button>
+        <div class="chat-when-row" id="chat-when-row" hidden>
+          <label class="visually-hidden" for="chat-when-input">Когда удобно</label>
+          <input class="chat-when-input" id="chat-when-input" type="text" maxlength="80" autocomplete="off" placeholder="Например, завтра после 15:00">
+          <button class="chat-when-save" type="button" id="chat-when-save">Сохранить</button>
+        </div>
+      </div>
+      <p class="chat-extra-note" id="chat-extra-note" role="status" hidden></p>
+    </div>
+
     <div class="chat-ask-phone" id="chat-ask-phone" hidden>
       <button class="chat-ask-phone-btn" type="button" id="chat-ask-phone-btn">
         Оставить телефон для звонка
@@ -930,6 +955,6 @@
 
 <script src="form.js?v=12" defer></script>
 <script src="motion.js?v=13" defer></script>
-<script src="chat-mount.js?v=1" defer></script>
+<script src="chat-mount.js?v=3" defer></script>
 </body>
 </html>

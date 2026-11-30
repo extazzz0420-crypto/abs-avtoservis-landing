@@ -261,6 +261,145 @@
 
 .chat-ask-phone-btn:hover { border-color: var(--navy); background: #fff; }
 
+/* ── Продолжение в мессенджере и удобное время ───────────────────────────
+   Блок появляется после ответа робота, когда телефон уже оставлен (или не
+   спрашивается). Те же токены V10, острые углы, одна тень не добавляется. */
+.chat-extra {
+  padding: 10px 12px 0;
+  background: var(--panel);
+}
+
+.chat-extra[hidden] { display: none; }
+
+.chat-extra-title {
+  margin: 0 0 8px;
+  font-size: var(--fs-2);
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.chat-extra-chan {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.chat-extra-chan.is-single { grid-template-columns: 1fr; }
+
+.chat-chan {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-1);
+  background: #fff;
+  color: var(--navy);
+  font-family: var(--font-text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+
+.chat-chan:hover {
+  border-color: var(--navy);
+  background: var(--base-2);
+}
+
+.chat-chan[hidden] { display: none; }
+
+.chat-chan svg { flex: none; }
+
+.chat-chan-soon {
+  padding: 1px 4px;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--fg-3);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.chat-when { margin-top: 8px; }
+
+.chat-when-saved {
+  margin: 0 0 4px;
+  font-size: var(--fs-2);
+  color: var(--fg-2);
+}
+
+.chat-when-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.chat-when-open:hover { color: var(--accent-ink); }
+
+.chat-when-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* hidden из разметки обязан побеждать display:flex. */
+.chat-when-row[hidden] { display: none; }
+
+.chat-when-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--ctl);
+  border-radius: var(--r-1);
+  background: #fff;
+  color: var(--fg);
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+}
+
+.chat-when-input::placeholder { color: var(--fg-3); }
+
+.chat-when-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+  border-color: var(--accent);
+}
+
+.chat-when-save {
+  flex: none;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--navy);
+  border-radius: var(--r-1);
+  background: var(--navy);
+  color: #fff;
+  font-family: var(--font-text);
+  font-size: var(--fs-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat-when-save:hover { background: var(--accent); border-color: var(--accent); }
+
+.chat-extra-note {
+  margin: 8px 0 0;
+  font-size: var(--fs-2);
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+
 .chat-form {
   display: flex;
   align-items: flex-end;

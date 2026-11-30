@@ -48,7 +48,11 @@ const state = {
     askPhone: false,
     operator: false,
     workingNow: null, // null — состояние ещё неизвестно
+    askChannel: false,
+    linked: false,
+    wishTime: '',
   },
+  continue: null, // {telegram_url, max_url, max_ready} — ссылки из ответа сервера
   phoneSent: false,
 };
 
@@ -231,6 +235,23 @@ function applyFlags(data) {
     state.flags.workingNow = data.working_now;
     changed = true;
   }
+  if (typeof data.ask_channel === 'boolean' && data.ask_channel !== state.flags.askChannel) {
+    state.flags.askChannel = data.ask_channel;
+    changed = true;
+  }
+  if (typeof data.linked === 'boolean' && data.linked !== state.flags.linked) {
+    state.flags.linked = data.linked;
+    changed = true;
+  }
+  if (typeof data.channel_choice === 'string') state.flags.channelChoice = data.channel_choice;
+  if (typeof data.wish_time === 'string' && data.wish_time !== state.flags.wishTime) {
+    state.flags.wishTime = data.wish_time;
+    changed = true;
+  }
+  if (data.continue && typeof data.continue === 'object') {
+    state.continue = data.continue;
+    changed = true;
+  }
 
   if (changed) {
     storageSet(sessionStorage, KEYS.flags, JSON.stringify(state.flags));
@@ -249,6 +270,86 @@ function updateSubtitle() {
 
 function updateAskPhone() {
   ui.askPhone.hidden = !(state.flags.askPhone && !state.phoneSent);
+  updateExtra();
+}
+
+/** Блок «как удобнее продолжить»: мессенджеры и необязательное время. */
+function updateExtra() {
+  if (!ui || !ui.extra) return;
+  const canContinue = Boolean(
+    state.continue && (state.continue.telegram_url || state.continue.max_ready),
+  );
+  const show =
+    state.token !== '' &&
+    state.flags.askChannel &&
+    !state.flags.linked &&
+    (!state.flags.askPhone || state.phoneSent) &&
+    canContinue;
+  ui.extra.hidden = !show;
+  if (!show) return;
+
+  const tgUrl = state.continue.telegram_url || '';
+  ui.chanTg.hidden = tgUrl === '';
+  if (tgUrl) ui.chanTg.href = tgUrl;
+  if (ui.chanBox) ui.chanBox.classList.toggle('is-single', tgUrl === '');
+  const maxReady = Boolean(state.continue.max_ready && state.continue.max_url);
+  ui.chanMax.classList.toggle('is-ready', maxReady);
+  ui.chanSoon.hidden = maxReady;
+
+  if (state.flags.wishTime) {
+    ui.whenSaved.textContent = `🕒 Удобно: ${state.flags.wishTime}`;
+    ui.whenSaved.hidden = false;
+    ui.whenOpen.textContent = 'Изменить';
+  } else {
+    ui.whenSaved.hidden = true;
+    ui.whenOpen.textContent = 'Указать удобное время';
+  }
+}
+
+function showExtraNote(text) {
+  if (!ui || !ui.extraNote) return;
+  ui.extraNote.textContent = text;
+  ui.extraNote.hidden = false;
+}
+
+/** Запомнить выбранный канал: без сообщения, отдельным ходом API. */
+async function recordChannel(choice) {
+  if (!state.token) return;
+  try {
+    await fetch(`${API_BASE}/chat`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      keepalive: true,
+      body: JSON.stringify({ chat_token: state.token, channel_choice: choice }),
+    });
+  } catch {
+    // выбор канала — не критичный путь: переход в мессенджер уже начался
+  }
+}
+
+function openWishTime() {
+  ui.whenRow.hidden = false;
+  ui.whenOpen.hidden = true;
+  ui.whenInput.focus({ preventScroll: true });
+}
+
+function closeWishTime() {
+  ui.whenRow.hidden = true;
+  ui.whenOpen.hidden = false;
+}
+
+function submitWishTime() {
+  const value = ui.whenInput.value.replace(/\r\n/g, ' ').trim().slice(0, 80);
+  if (value === '') return;
+  if (state.sending) return;
+
+  closeWishTime();
+  state.flags.wishTime = value;
+  updateExtra();
+
+  const clientId = makeClientMessageId();
+  appendUserMessage(`Удобное время: ${value}`, clientId);
+  void sendMessage(`Удобное время: ${value}`, clientId, value);
 }
 
 function updateComposer() {
@@ -341,7 +442,7 @@ function appendUserMessage(text, clientId) {
   addMessage({ key: `local:${clientId}`, author: 'user', text, status: 'sending' });
 }
 
-async function sendMessage(text, clientId) {
+async function sendMessage(text, clientId, wishTime) {
   if (state.sending) return;
 
   state.sending = true;
@@ -355,6 +456,7 @@ async function sendMessage(text, clientId) {
     consent_version: CONSENT_VERSION,
   };
   if (state.token) body.chat_token = state.token;
+  if (typeof wishTime === 'string' && wishTime !== '') body.wish_time = wishTime;
 
   let response = null;
   let data = null;
@@ -507,6 +609,8 @@ function openPanel() {
   updateAskPhone();
   resizeInput();
   scrollLogToEnd();
+  // Свежие флаги (телефон, привязка, ссылки) — сразу, а не через 5 секунд.
+  if (state.token) void pollUpdates();
   schedulePoll();
   ui.input.focus({ preventScroll: true });
 }
@@ -633,6 +737,39 @@ function wireEvents() {
     ui.input.focus({ preventScroll: true });
   });
 
+  // Telegram: обычная ссылка открывает бота в новой вкладке, выбор канала
+  // уходит на сервер отдельным запросом и не блокирует переход.
+  if (ui.chanTg && ui.chanMax) {
+  ui.chanTg.addEventListener('click', () => {
+    if (!state.continue || !state.continue.telegram_url) return;
+    void recordChannel('telegram');
+    addSystemNotice('Открываю Telegram. Переписка перенесётся.');
+    state.flags.linked = true;
+    updateExtra();
+  });
+
+  ui.chanMax.addEventListener('click', () => {
+    void recordChannel('max');
+    const url = state.continue && state.continue.max_url;
+    if (url) {
+      window.open(url, '_blank', 'noopener');
+      addSystemNotice('Открываю MAX. Переписка перенесётся.');
+      state.flags.linked = true;
+      updateExtra();
+      return;
+    }
+    showExtraNote('MAX пока подключаем. Ответим здесь — или продолжим в Telegram.');
+  });
+
+  ui.whenOpen.addEventListener('click', openWishTime);
+  ui.whenSave.addEventListener('click', submitWishTime);
+  ui.whenInput.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    submitWishTime();
+  });
+  }
+
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && state.open) {
       event.stopPropagation();
@@ -663,6 +800,17 @@ export function initChat() {
     subtitle: byId('chat-subtitle'),
     askPhone: byId('chat-ask-phone'),
     askPhoneBtn: byId('chat-ask-phone-btn'),
+    extra: byId('chat-extra'),
+    chanBox: document.querySelector('.chat-extra-chan'),
+    chanTg: byId('chat-chan-tg'),
+    chanMax: byId('chat-chan-max'),
+    chanSoon: byId('chat-chan-soon'),
+    whenOpen: byId('chat-when-open'),
+    whenSaved: byId('chat-when-saved'),
+    whenRow: byId('chat-when-row'),
+    whenInput: byId('chat-when-input'),
+    whenSave: byId('chat-when-save'),
+    extraNote: byId('chat-extra-note'),
     form: byId('chat-form'),
     input: byId('chat-input'),
     send: byId('chat-send'),
