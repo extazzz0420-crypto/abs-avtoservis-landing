@@ -21,7 +21,7 @@
 <link rel="preload" href="assets/fonts/onest-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/unbounded-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/v10.css?v=4">
+<link rel="stylesheet" href="styles/v10.css?v=7">
 <link rel="stylesheet" href="styles/leadform.css?v=2" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="styles/leadform.css?v=2"></noscript>
 <link rel="stylesheet" href="styles/chat.css?v=4">
@@ -825,15 +825,23 @@
       </div>
 
       <aside class="ct__side reveal" style="--i:1">
-        <figure class="ct__photo ct__map">
+        <figure class="ct__photo ct__map" data-zoom="14" data-zoom-mobile="15">
           <a class="ct__map-link" href="https://yandex.ru/maps/org/abs_avtoservis/1309863484/" target="_blank" rel="noopener" aria-label="Открыть АБС-Автосервис на Яндекс Картах">
             <picture>
-              <source type="image/avif" srcset="assets/img/map-abs-480.avif 480w, assets/img/map-abs-768.avif 768w, assets/img/map-abs-960.avif 960w" sizes="(max-width: 900px) 100vw, 460px">
-              <img src="assets/img/map-abs-480.webp" srcset="assets/img/map-abs-480.webp 480w, assets/img/map-abs-768.webp 768w, assets/img/map-abs-960.webp 960w"
-                   sizes="(max-width: 900px) 100vw, 460px" width="480" height="325"
+              <source data-map="avif-mobile" type="image/avif" media="(max-width: 600px)" srcset="assets/img/map-abs-z14-360.avif">
+              <source data-map="avif-desktop" type="image/avif" srcset="assets/img/map-abs-z14-480.avif">
+              <source data-map="webp-mobile" type="image/webp" media="(max-width: 600px)" srcset="assets/img/map-abs-z14-360.webp">
+              <img id="ct-map-img" src="assets/img/map-abs-z14-480.webp" srcset="assets/img/map-abs-z14-480.webp"
+                   width="480" height="325"
                    alt="Карта: АБС-Автосервис на Полоненко, 15Б — Дзержинский район, пос. Ангарский, Волгоград" loading="lazy" decoding="async">
             </picture>
           </a>
+          <div class="ct__map-zoom" hidden>
+            <label class="ct__map-zoom-cap" for="ct-map-range">Масштаб</label>
+            <input class="ct__map-zoom-range" id="ct-map-range" type="range" min="13" max="16" step="1" value="14" list="ct-map-steps" aria-label="Масштаб карты" aria-valuetext="Кварталы">
+            <datalist id="ct-map-steps"><option value="13"></option><option value="14"></option><option value="15"></option><option value="16"></option></datalist>
+            <output class="ct__map-zoom-out" id="ct-map-zoom-out" for="ct-map-range">Кварталы</output>
+          </div>
           <a class="ct__route" href="https://yandex.ru/maps/?mode=routes&amp;rtext=~48.718512%2C44.470791&amp;rtt=auto&amp;ruri=~ymapsbm1%3A%2F%2Forg%3Foid%3D1309863484" target="_blank" rel="noopener">
             <span>Как доехать</span>
             <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
@@ -960,6 +968,7 @@
 
 <script src="form.js?v=12" defer></script>
 <script src="motion.js?v=13" defer></script>
+<script src="map-zoom.js?v=4" defer></script>
 <script src="chat-mount.js?v=3" defer></script>
 </body>
 </html>

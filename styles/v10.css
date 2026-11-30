@@ -624,7 +624,7 @@ button { font: inherit; color: inherit; }
    атрибуция OpenStreetMap — отдельной строкой, иначе её легко потерять. */
 .ct__map { display: grid; border: 1px solid var(--rule); }
 .ct__map-link { display: block; line-height: 0; background: var(--base-3); }
-.ct__map img { filter: saturate(.72) contrast(.99) brightness(1.01); }
+.ct__map img { filter: saturate(.72) contrast(1.03) brightness(1.01); }
 .ct__map .ct__route {
   position: static; left: auto; bottom: auto;
   display: flex; width: 100%;
@@ -640,6 +640,28 @@ button { font: inherit; color: inherit; }
 }
 .ct__map-credit { white-space: nowrap; color: var(--fg-2); text-decoration: underline; text-underline-offset: .2em; text-decoration-color: var(--rule); }
 .ct__map-credit:hover { color: var(--navy); text-decoration-color: currentColor; }
+
+/* Ползунок масштаба поверх карты. В разметке он hidden: без JS карта просто
+   показывает уровень по умолчанию, а управления не видно. */
+.ct__map { position: relative; }
+.ct__map-zoom {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 9px; background: rgb(255 255 255 / .95);
+  border: 1px solid var(--rule); box-shadow: 0 6px 18px rgb(4 19 38 / .16);
+  color: var(--fg-3);
+}
+.ct__map-zoom-cap { font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.ct__map-zoom-range { width: 88px; height: 24px; margin: 0; accent-color: var(--navy); cursor: pointer; }
+.ct__map-zoom-out { min-width: 5.6em; font-size: 11.5px; font-weight: 600; color: var(--navy); }
+.ct__map img { transition: opacity 140ms var(--ease); }
+.ct__map img.is-swapping { opacity: .35; }
+@media (max-width: 600px) {
+  .ct__map-zoom { left: 8px; top: 8px; gap: 7px; padding: 4px 8px; }
+  .ct__map-zoom-range { width: 74px; }
+  .ct__map-zoom-out { min-width: 4.6em; font-size: 11px; }
+}
+
 .ct__route {
   position: absolute; left: 12px; bottom: 12px;
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
