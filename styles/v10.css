@@ -500,6 +500,11 @@ button { font: inherit; color: inherit; }
 }
 .kz__lede { margin-top: 12px; font-size: 15px; line-height: 1.5; color: var(--fg-2); max-width: 48ch; }
 .kz__text { margin-top: 10px; font-size: 13.5px; line-height: 1.5; color: var(--fg-2); max-width: 50ch; }
+/* Перелинковка внутри текста: ссылка читается ссылкой, но не превращается в кнопку.
+   Цвет — navy против серого текста абзаца, подчёркивание тонкое, но не исчезающее. */
+.kz__text a, .sec__lead a { color: var(--navy); text-decoration: none; border-bottom: 1px solid var(--fg-3); }
+.kz__text a:hover, .sec__lead a:hover { border-bottom-color: var(--navy); }
+.kz__text a:focus-visible, .sec__lead a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .kz__plates {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 1px;
   margin-top: 18px; background: var(--rule); border: 1px solid var(--rule);

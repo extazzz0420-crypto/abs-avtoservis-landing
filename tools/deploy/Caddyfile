@@ -1,0 +1,183 @@
+# tools/deploy/Caddyfile — боевой вход сайта АБС: статика dist/ + прокси API в n8n.
+#
+# Правила повторяют tools/preview-server.mjs, на котором шла SEO-приёмка V16:
+#   · сжатие zstd/gzip (в Node-превью — br/gzip);
+#   · MIME для .avif/.webp/.woff2, которые внутренняя таблица Caddy может не знать;
+#   · кэш по типу: картинки/шрифты/PDF — год и immutable, css/js — неделя,
+#     html — no-cache, robots/sitemap/llms — час, /api/* — no-store;
+#   · 301 /kuzov → /kuzov/, /kuzov.html → /kuzov/, /privacy → /privacy/;
+#   · неизвестный путь — 404.html со статусом 404, а не JSON и не листинг;
+#   · X-Content-Type-Options: nosniff.
+#
+# Запуск: caddy run --config tools/deploy/Caddyfile --env ABS_SITE_ADDR=https://домен
+# Проверка: curl -sI https://домен/robots.txt | grep -i cache-control
+#
+# ВАЖНО: блок /api/abs/v1/* ниже — прокси в n8n, то есть включает automation,
+# а не дизайн. Правила скопированы из шапки worktrees/automation-v12-care/tools/dev-server.mjs
+# (и совпадают с automation/deploy/Caddyfile). Менять их здесь нельзя: единственный
+# источник — automation. Design правит только статическую часть выше этого блока.
+
+{
+	admin off
+	email {$ACME_EMAIL:admin@example.ru}
+}
+
+{$ABS_SITE_ADDR:https://localhost} {
+	encode zstd gzip
+
+	root * {$ABS_DIST:/srv/abs/dist}
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# ── MIME: типы, которых может не быть в таблице Caddy ──────────────────────
+	# header с матчером применяется после file_server, поэтому перекрывает его тип.
+	@avif path *.avif
+	header @avif Content-Type "image/avif"
+	@webp path *.webp
+	header @webp Content-Type "image/webp"
+	@woff2 path *.woff2
+	header @woff2 Content-Type "font/woff2"
+
+	# ── Кэш по типу файла ─────────────────────────────────────────────────────
+	# Хэша в имени файлов нет, год и immutable — только для того, что меняется
+	# пересборкой с новым именем: картинки, шрифты, PDF. CSS/JS живут неделю,
+	# HTML — no-cache, иначе после выката человек видит старую страницу.
+	@html path *.html
+	header @html Cache-Control "no-cache"
+
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+
+	@code path /styles/* /app.js /form.js /motion.js /chat.js /chat-mount.js /map-zoom.js /prices-fallback.js /order.js
+	header @code Cache-Control "public, max-age=604800"
+
+	@meta path /robots.txt /sitemap.xml /llms.txt
+	header @meta Cache-Control "public, max-age=3600"
+
+	# ── Редиректы старого адреса ──────────────────────────────────────────────
+	# /kuzov.html — legacy-файл с meta refresh; 301 снимает дубль до индексации.
+	redir /kuzov.html /kuzov/ 301
+	redir /kuzov /kuzov/ 301
+	redir /privacy /privacy/ 301
+
+	# ── 404: своя страница, а не JSON апстрима ────────────────────────────────
+	handle_errors {
+		@404 expression {http.error.status_code} == 404
+		handle @404 {
+			rewrite * /404.html
+			header Cache-Control "no-cache"
+			file_server
+		}
+		handle {
+			respond "{http.error.status_code} {http.error.status_text}" {http.error.status_code}
+		}
+	}
+
+	# ── API: прокси в n8n (зона automation, не дизайна) ───────────────────────
+	# /api/abs/v1/order/<token>/files/<id>    -> /webhook/abs/v1/order/file?token=…&id=…
+	# /api/abs/v1/order/<token>/feedback      -> /webhook/abs/v1/order/feedback?token=…
+	# /api/abs/v1/order/<token>/approvals/<i> -> /webhook/abs/v1/order/approval?token=…&id=…
+	# /api/abs/v1/order/<token>               -> /webhook/abs/v1/order?token=…
+	# /api/abs/v1/owner/<rest>                -> /webhook/abs/v1/owner?r=<rest>&<query>
+	# /api/abs/v1/staff/<rest>                -> /webhook/abs/v1/staff?r=<rest>&<query>
+	# /api/abs/v1/<rest>                      -> /webhook/abs/v1/<rest>
+	@order_file path_regexp order_file ^/api/abs/v1/order/([A-Za-z0-9_-]{8,64})/files/(\d{1,18})$
+	@order_feedback path_regexp order_feedback ^/api/abs/v1/order/([A-Za-z0-9_-]{8,64})/feedback$
+	@order_approval path_regexp order_approval ^/api/abs/v1/order/([A-Za-z0-9_-]{8,64})/approvals/(\d{1,18})$
+	@order path_regexp order ^/api/abs/v1/order/([A-Za-z0-9_-]{8,64})$
+	@order_invalid path /api/abs/v1/order/*
+
+	@owner_preflight {
+		path_regexp owner ^/api/abs/v1/owner/([a-z0-9/_-]{1,64})$
+		method OPTIONS
+	}
+	@owner_bad_method {
+		path_regexp owner ^/api/abs/v1/owner/([a-z0-9/_-]{1,64})$
+		not method GET POST
+	}
+	@owner path_regexp owner ^/api/abs/v1/owner/([a-z0-9/_-]{1,64})$
+	@owner_invalid path /api/abs/v1/owner/*
+
+	@staff_preflight {
+		path_regexp staff ^/api/abs/v1/staff/([a-z0-9/_-]{1,80})$
+		method OPTIONS
+	}
+	@staff_bad_method {
+		path_regexp staff ^/api/abs/v1/staff/([a-z0-9/_-]{1,80})$
+		not method GET POST
+	}
+	@staff path_regexp staff ^/api/abs/v1/staff/([a-z0-9/_-]{1,80})$
+	@staff_invalid path /api/abs/v1/staff/*
+
+	@api path_regexp api ^/api(/abs/v1/.*)$
+
+	handle @order_file {
+		rewrite * /webhook/abs/v1/order/file?token={re.order_file.1}&id={re.order_file.2}
+		header Cache-Control "private, max-age=3600"
+		reverse_proxy n8n:5678
+	}
+	handle @order_feedback {
+		rewrite * /webhook/abs/v1/order/feedback?token={re.order_feedback.1}
+		header Cache-Control "no-store"
+		reverse_proxy n8n:5678
+	}
+	handle @order_approval {
+		rewrite * /webhook/abs/v1/order/approval?token={re.order_approval.1}&id={re.order_approval.2}
+		header Cache-Control "no-store"
+		reverse_proxy n8n:5678
+	}
+	handle @order {
+		rewrite * /webhook/abs/v1/order?token={re.order.1}
+		header Cache-Control "no-store"
+		reverse_proxy n8n:5678
+	}
+	handle @order_invalid {
+		respond 404
+	}
+	handle @owner_preflight {
+		respond 405
+	}
+	handle @owner_bad_method {
+		respond 405
+	}
+	handle @owner {
+		header -Access-Control-*
+		rewrite * /webhook/abs/v1/owner?r={re.owner.1}&{query}
+		header Cache-Control "no-store"
+		reverse_proxy n8n:5678
+	}
+	handle @owner_invalid {
+		respond 404
+	}
+	handle @staff_preflight {
+		respond 405
+	}
+	handle @staff_bad_method {
+		respond 405
+	}
+	handle @staff {
+		header -Access-Control-*
+		rewrite * /webhook/abs/v1/staff?r={re.staff.1}&{query}
+		header Cache-Control "no-store"
+		reverse_proxy n8n:5678
+	}
+	handle @staff_invalid {
+		respond 404
+	}
+	handle @api {
+		header Cache-Control "no-store"
+		rewrite @api /webhook{re.api.1}
+		reverse_proxy n8n:5678
+	}
+
+	# ── Статика сайта; служебные экраны закрыты от индексации в самих файлах ──
+	handle {
+		try_files {path} {path}/index.html
+		file_server
+	}
+}

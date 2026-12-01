@@ -8,6 +8,28 @@
 /* На направлении нет навигации: телефон и запись прижимаем вправо. */
 .hd__in > .hd__tel { margin-left: auto; }
 
+/* ── Хлебные крошки: путь до страницы, а не второе меню ─────────────────
+   Одна строка под шапкой, тот же ритм, что у .eyebrow. Ссылка — только
+   «Главная»; текущая страница не кликается и помечена aria-current. */
+.crumbs { padding-top: 12px; }
+.crumbs__list {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
+  margin: 0; padding: 0; list-style: none;
+  font-size: 12.5px; line-height: 1.4; color: var(--fg-2);
+}
+.crumbs__list li { display: inline-flex; align-items: center; min-width: 0; }
+.crumbs__list li + li::before {
+  content: "/"; margin-right: 8px; color: var(--fg-3); opacity: .6;
+}
+.crumbs__list a {
+  color: var(--navy); text-decoration: none;
+  border-bottom: 1px solid var(--rule);
+  padding-block: 3px;
+}
+.crumbs__list a:hover { border-bottom-color: var(--navy); }
+.crumbs__list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.crumbs__list [aria-current="page"] { color: var(--fg-2); }
+
 /* ── Первый экран: дело, а не два сообщения из мессенджера ──────────── */
 .khero { padding-block: clamp(20px, 2.6vw, 36px) clamp(24px, 3vw, 44px); border-bottom: 1px solid var(--rule); }
 .khero__grid {

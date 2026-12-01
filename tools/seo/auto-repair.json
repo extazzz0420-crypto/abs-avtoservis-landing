@@ -1,0 +1,132 @@
+{
+  "@context": "https://schema.org",
+  "@type": "AutoRepair",
+  "@id": "{{BASE}}/#organization",
+  "name": "АБС-Автосервис",
+  "url": "{{BASE}}/",
+  "image": "{{BASE}}/assets/img/abs-facade-1200.webp",
+  "logo": "{{BASE}}/assets/img/abs-logo.png",
+  "telephone": "+7-937-085-48-88",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "ул. Полоненко, 15Б",
+    "addressLocality": "Волгоград",
+    "addressRegion": "Волгоградская область",
+    "postalCode": "400081",
+    "addressCountry": "RU"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 48.718512,
+    "longitude": 44.470791
+  },
+  "areaServed": [
+    {
+      "@type": "City",
+      "name": "Волгоград"
+    },
+    {
+      "@type": "AdministrativeArea",
+      "name": "Дзержинский район"
+    }
+  ],
+  "openingHoursSpecification": [
+    {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
+      ],
+      "opens": "08:00",
+      "closes": "20:00"
+    }
+  ],
+  "foundingDate": "2009",
+  "hasMap": "https://yandex.ru/maps/org/abs_avtoservis/1309863484/",
+  "sameAs": [
+    "https://yandex.ru/maps/org/abs_avtoservis/1309863484/"
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Услуги и цены",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "item": {
+          "@type": "Service",
+          "name": "Техобслуживание"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "item": {
+          "@type": "Service",
+          "name": "Диагностика"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "item": {
+          "@type": "Service",
+          "name": "Ходовая и тормоза"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 4,
+        "item": {
+          "@type": "Service",
+          "name": "Шиномонтаж"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 5,
+        "item": {
+          "@type": "Service",
+          "name": "Сход-развал"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 6,
+        "item": {
+          "@type": "Service",
+          "name": "Кондиционеры"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 7,
+        "item": {
+          "@type": "Service",
+          "name": "Кузовной ремонт"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 8,
+        "item": {
+          "@type": "Service",
+          "name": "Удаление вмятин"
+        }
+      },
+      {
+        "@type": "ListItem",
+        "position": 9,
+        "item": {
+          "@type": "Service",
+          "name": "Прочее"
+        }
+      }
+    ]
+  }
+}
