@@ -2063,23 +2063,6 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Кнопка чата на ≤900 — иконка 52×52, подпись остаётся только для
-   скринридера. В chat.css она спрятана 1 px боксом с overflow:hidden;
-   такой бокс отдаёт scrollWidth 114 против clientWidth 1, и «обрезанный
-   текст» ловит не только человек, но и site-visual-check. Оставляем
-   тот же невидимый результат (clip-path inset(50%)), но даём боксу
-   собственную ширину: ничего не двигается, ложная находка снимается.
-   Разметку и chat.css не трогаем. */
-@media (max-width: 900px) {
-  #chat-toggle > span {
-    width: auto;
-    height: auto;
-    overflow: visible;
-    left: auto;
-    right: 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .hero__stub li {
     animation: none !important;

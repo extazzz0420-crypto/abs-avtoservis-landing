@@ -80,6 +80,7 @@ const state = {
   },
   continue: null, // {telegram_url, max_url, max_ready} — ссылки из ответа сервера
   phoneSent: false,
+  vvBase: 0, // высота visualViewport без клавиатуры: по ней видно сжатие layout
 };
 
 const systemSeq = { value: 0 };
@@ -208,6 +209,76 @@ function buildMessageNode(item) {
 function scrollLogToEnd() {
   if (!ui) return;
   ui.log.scrollTop = ui.log.scrollHeight;
+}
+
+/* Ниже этой разницы layout и visual viewport считаем, что открыта клавиатура:
+   панель инструментов Gboard — 250–420 px, случайное сжатие от адресной
+   строки даёт десятки, и его не трогаем. */
+const KEYBOARD_MIN_INSET = 100;
+let viewportSyncRaf = 0;
+
+function scheduleViewportSync() {
+  if (viewportSyncRaf) return;
+  viewportSyncRaf = window.requestAnimationFrame(() => {
+    viewportSyncRaf = 0;
+    syncChatViewport();
+  });
+}
+
+/**
+ * Клавиатура на телефоне уменьшает visualViewport, но не layout viewport:
+ * `100dvh` остаётся высотой всего экрана, а fixed-панель — прижатой к его низу,
+ * то есть под клавиатурой. Держим панель в границах visualViewport двумя
+ * переменными: --chat-kb-inset (сколько пикселей снизу закрыто клавиатурой с
+ * учётом сдвига offsetTop) и --chat-vv-h (фактическая высота видимой области).
+ *
+ * Работает в двух режимах:
+ *  • браузер сам сжимает layout (`interactive-widget=resizes-content`): inset=0,
+ *    высоту панели уже задаёт 100dvh, а класс убирает лишний отступ мобильной
+ *    панели действий, которая тоже ушла под клавиатуру;
+ *  • layout не сжимается (iOS/Safari и старые Android): inset — высота
+ *    клавиатуры, панель поднимается и ужимается по visualViewport.
+ */
+function syncChatViewport() {
+  if (!ui || !ui.root) return;
+  const root = ui.root;
+  const vv = window.visualViewport;
+  const mobile = window.matchMedia('(max-width: 900px)').matches;
+
+  // Desktop и браузеры без visualViewport живут по прежней геометрии.
+  if (!vv || !mobile) {
+    root.classList.remove('is-kb');
+    return;
+  }
+
+  const active = document.activeElement;
+  const fieldFocused = !!active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT');
+  const inset = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+
+  // Базовая высота запоминается только без клавиатуры: иначе после первого
+  // открытия она навсегда останется «сжатой».
+  if (!fieldFocused && inset < 2 && vv.height > state.vvBase) {
+    state.vvBase = Math.round(vv.height);
+  }
+
+  const resized = state.vvBase > 0 && state.vvBase - vv.height >= KEYBOARD_MIN_INSET;
+  const keyboard = state.open && (inset >= KEYBOARD_MIN_INSET || (fieldFocused && resized));
+
+  if (!keyboard) {
+    if (!root.classList.contains('is-kb')) return;
+    root.classList.remove('is-kb');
+    scrollLogToEnd();
+    return;
+  }
+
+  root.style.setProperty('--chat-kb-inset', `${inset}px`);
+  root.style.setProperty('--chat-vv-h', `${Math.round(vv.height)}px`);
+  if (!root.classList.contains('is-kb')) root.classList.add('is-kb');
+  // Панель стала уже/ниже — пересчитываем высоту поля: иначе placeholder или
+  // набранная строка обрезаются старым значением.
+  resizeInput();
+  // Лента должна остаться на последнем сообщении: её окно только что сузилось.
+  scrollLogToEnd();
 }
 
 function saveHistory() {
@@ -773,6 +844,7 @@ function openPanel() {
   if (state.token) void pollUpdates();
   schedulePoll();
   ui.input.focus({ preventScroll: true });
+  scheduleViewportSync();
 }
 
 function closePanel() {
@@ -788,6 +860,7 @@ function closePanel() {
     state.opener && state.opener.isConnected && state.opener.offsetParent !== null ? state.opener : ui.toggle;
   target.focus({ preventScroll: true });
   state.opener = null;
+  syncChatViewport();
 }
 
 /** Все входы в чат (hero, блок, кнопка) говорят скринридеру одно состояние. */
@@ -938,6 +1011,17 @@ function wireEvents() {
   });
 
   ui.panel.addEventListener('keydown', trapFocus);
+
+  // Клавиатура меняет visualViewport (resize) и может подскроллить его (scroll);
+  // focusin/focusout ловят сжатие layout при interactive-widget=resizes-content,
+  // где сам visualViewport меняется не всегда.
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleViewportSync);
+    window.visualViewport.addEventListener('scroll', scheduleViewportSync);
+  }
+  window.addEventListener('resize', scheduleViewportSync);
+  ui.panel.addEventListener('focusin', scheduleViewportSync);
+  ui.panel.addEventListener('focusout', scheduleViewportSync);
 
   ui.close.addEventListener('click', () => {
     closePanel();

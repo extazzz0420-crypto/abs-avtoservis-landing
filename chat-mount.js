@@ -35,6 +35,11 @@
 
   let wasVisible = null;
   const reveal = () => {
+    // Пока панель открыта, кнопка скрыта через display:none и её прямоугольник
+    // нулевой: пересчёт «карточка заявки выше кнопки» по нулевому rect даёт
+    // false и закрывал бы чат на каждом остаточном кадре прокрутки — человек
+    // тапал кнопку, а панель мгновенно гасла. Видимость вернём после закрытия.
+    if (widget.classList.contains('is-open')) return;
     const pastFold = window.scrollY > window.innerHeight * 0.55;
     // Кнопка — не второй главный CTA: она появляется только после того, как
     // карточка заявки ушла выше, и не накрывает ни форму, ни строки ситуаций,
@@ -59,7 +64,7 @@
 
   const ensureChat = () => {
     if (!loading) {
-      loading = import('./chat.js?v=7').then((mod) => {
+      loading = import('./chat.js?v=9').then((mod) => {
         if (!initialized) {
           mod.initChat();
           initialized = true;

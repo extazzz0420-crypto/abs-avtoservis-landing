@@ -567,10 +567,26 @@ html.chat-focus body { overscroll-behavior: none; }
 
   body.has-mbar .chat-widget { --chat-bar: 76px; }
 
-  /* Узкий экран: кнопка становится иконкой 52×52. Широкая плашка на 390
-     накрывала строки ситуаций и перехватывала тапы по ним; квадрат в углу
-     этого не делает. Текст остаётся в разметке для скринридера и в aria-label
-     кнопки, поэтому подпись не теряется. */
+  /* Экранная клавиатура: панель держится в visualViewport, а не в layout.
+     --chat-kb-inset и --chat-vv-h ставит syncChatViewport() в chat.js.
+     Панель действий #mbar вместе с полем ввода ушла под клавиатуру, поэтому
+     её запас (--chat-bar) здесь обнуляется: иначе 76 px пропадают зря. */
+  .chat-widget.is-kb,
+  body.has-mbar .chat-widget.is-kb {
+    --chat-bar: 0px;
+    --chat-panel-bottom: calc(8px + var(--chat-kb-inset, 0px));
+  }
+
+  .chat-widget.is-kb .chat-panel {
+    height: min(560px, calc(var(--chat-vv-h, 100dvh) - 16px));
+    max-height: min(560px, calc(var(--chat-vv-h, 100dvh) - 16px));
+  }
+
+  /* Узкий экран: кнопка — круглая navy-кнопка 52×52 с белой иконкой чата.
+     Раньше здесь оставалась белая контурная плашка, а подпись из chat.css
+     пытались «спасти» обходом с overflow: visible — текст вылезал из кнопки
+     и читался обломками. Подпись есть в aria-label, поэтому в разметке она
+     скрыта честно (display: none), а не 1 px-боксом с обрезанными буквами. */
   .chat-toggle {
     right: 12px;
     width: 52px;
@@ -579,19 +595,35 @@ html.chat-focus body { overscroll-behavior: none; }
     padding: 0;
     gap: 0;
     justify-content: center;
+    border-radius: 50%;
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+    /* Светлый кант отделяет navy-круг от тёмной плашки «Не нашли ответ?»;
+       на фарфоровом фоне он совпадает с фоном и не читается. */
+    box-shadow: 0 0 0 2px var(--base), var(--shadow-float);
   }
 
-  .chat-toggle > span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+  .chat-toggle:hover {
+    background: var(--deep);
+    border-color: var(--deep);
+    color: #fff;
+  }
+
+  .chat-toggle svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .chat-toggle > span { display: none; }
+
+  .chat-form {
+    gap: 8px;
+    padding: 10px 10px 8px;
+  }
+
+  .chat-send {
+    padding: 0 12px;
   }
 
   .chat-panel {
