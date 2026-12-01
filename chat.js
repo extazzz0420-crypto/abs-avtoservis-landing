@@ -23,6 +23,10 @@ const SUBTITLE_STAFF = 'На связи сотрудник';
 const SUBTITLE_ASSISTANT = 'Отвечает онлайн-помощник, сложные вопросы передаёт администратору';
 const SUBTITLE_CLOSED = 'Сервис откроется в 8:00, ответим утром';
 const SEND_ERROR = `Не удалось отправить. Позвоните: ${PHONE_DISPLAY}`;
+/* Паузы между повторами POST /chat. Перезапуск стенда или короткий 502 не
+ * должны выглядеть для клиента как «сообщение не отправлено»: тот же
+ * client_message_id сервер считает дублем, поэтому повторы безопасны. */
+const SEND_RETRY_DELAYS = [1200, 3000, 7000];
 const CHAT_RESET_NOTICE =
   'Сессия чата обновилась. Следующее сообщение начнёт новый диалог.';
 
@@ -442,6 +446,36 @@ function appendUserMessage(text, clientId) {
   addMessage({ key: `local:${clientId}`, author: 'user', text, status: 'sending' });
 }
 
+/** Отправка сообщения с повторами на сетевых ошибках и 5xx.
+ *  Повтор идёт с тем же client_message_id — сервер вернёт исходный результат,
+ *  а не создаст вторую заявку. 422/429 не повторяем: это ответ по существу. */
+async function postChat(body) {
+  let response = null;
+  let data = null;
+
+  for (let attempt = 0; attempt <= SEND_RETRY_DELAYS.length; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, SEND_RETRY_DELAYS[attempt - 1]));
+
+    try {
+      response = await fetch(`${API_BASE}/chat`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'application/json' },
+        body: JSON.stringify(body),
+      });
+      data = await response.json().catch(() => null);
+    } catch {
+      response = null;
+      data = null;
+    }
+
+    if (response && response.ok) break;
+    const retryable = !response || response.status >= 500;
+    if (!retryable) break;
+  }
+
+  return { response, data };
+}
+
 async function sendMessage(text, clientId, wishTime) {
   if (state.sending) return;
 
@@ -458,19 +492,7 @@ async function sendMessage(text, clientId, wishTime) {
   if (state.token) body.chat_token = state.token;
   if (typeof wishTime === 'string' && wishTime !== '') body.wish_time = wishTime;
 
-  let response = null;
-  let data = null;
-  try {
-    response = await fetch(`${API_BASE}/chat`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify(body),
-    });
-    data = await response.json().catch(() => null);
-  } catch {
-    response = null;
-    data = null;
-  }
+  const { response, data } = await postChat(body);
 
   state.sending = false;
   updateComposer();
