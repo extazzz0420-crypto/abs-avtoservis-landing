@@ -162,6 +162,23 @@ button { font: inherit; color: inherit; }
   color: var(--fg-2); max-width: 54ch;
 }
 .hero__cta { margin-top: clamp(20px, 2.2vw, 28px); }
+/* Второй вход в hero (A1): пара в одну строку, высота ряда = высоте прежней
+   одной кнопки, поэтому первый экран не растёт. Вторая кнопка — контур navy:
+   алый в кадре остаётся один. */
+.hero__row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; }
+.hero__row .hero__btn { flex: 1 1 auto; min-width: 0; }
+.btn--ask {
+  display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+  flex: 0 0 auto; min-height: 56px; padding: 0 20px;
+  border: 1px solid var(--navy); border-radius: var(--r-card);
+  background: transparent; color: var(--navy);
+  font-family: var(--font-text); font-size: 15px; font-weight: 600; line-height: 1.1;
+  text-decoration: none; white-space: nowrap;
+}
+.btn--ask:hover { background: #eaf0f8; }
+.btn--ask:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+/* Иконка второй кнопки — navy, не алый: рядом стоит единственная алая кнопка. */
+.btn--ask .i { color: var(--navy); }
 .hero__btn { min-height: 56px; padding: 0 26px; font-size: 15.5px; width: 100%; justify-content: space-between; }
 .hero__micro {
   margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--fg-2);
@@ -335,6 +352,86 @@ button { font: inherit; color: inherit; }
 .sits__more:hover { color: var(--navy); }
 .sits__more .i { color: var(--accent); transition: transform 160ms var(--ease); }
 .sits__more:hover .i { transform: translateX(3px); }
+
+/* ── Разговор после ситуаций: лист на фарфоре, не второй чат ───────────
+   Слева — кто отвечает и что будет дальше, справа — одна реальная реплика
+   и три примера вопросов. Ни аватаров, ни пузырей, ни рамок сообщений:
+   разметка читается как страница, а ввод живёт только в панели #chat-panel. */
+.talk {
+  position: relative; margin-top: 24px; background: var(--panel);
+  border: 1px solid var(--rule); border-radius: var(--r-card); overflow: hidden;
+}
+.talk::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 2px;
+  background: var(--accent);
+}
+.talk__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 20px 20px 22px; }
+
+.talk__k {
+  font-size: 11px; font-weight: 600; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--fg-3);
+}
+.talk__h {
+  margin-top: 10px; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(1.25rem, .98rem + .9vw, 1.6rem); line-height: 1.18; letter-spacing: -.028em;
+  color: var(--navy); max-width: 24ch;
+}
+.talk__p { margin-top: 10px; font-size: 14.5px; line-height: 1.5; color: var(--fg-2); max-width: 44ch; }
+
+.talk__acts { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.talk__btn {
+  min-height: 52px; padding: 0 22px; border: 1px solid var(--navy);
+  background: transparent; color: var(--navy); font-weight: 600; white-space: nowrap;
+}
+.talk__btn:hover { background: #eaf0f8; }
+.talk__btn .i { color: var(--accent); }
+.talk__alt {
+  display: inline-flex; align-items: center; min-height: 44px; font-size: 13.5px;
+  color: var(--fg-2); border-bottom: 1px solid var(--rule); text-decoration: none;
+}
+.talk__alt:hover { color: var(--navy); border-bottom-color: var(--navy); }
+.talk__note { margin-top: 12px; font-size: 12.5px; line-height: 1.45; color: var(--fg-3); max-width: 44ch; }
+
+.talk__hello { font-size: 15.5px; line-height: 1.5; color: var(--navy); max-width: 40ch; }
+.talk__chips { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px; }
+.talk__chip {
+  min-height: 38px; padding: 6px 13px; border: 1px solid var(--rule); border-radius: var(--r-2);
+  background: #fff; font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--navy);
+  text-align: left; cursor: pointer; transition: border-color 160ms var(--ease), background-color 160ms var(--ease);
+}
+.talk__chip:hover { border-color: var(--navy); }
+
+@media (min-width: 901px) {
+  .talk__in {
+    grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); column-gap: 34px;
+    padding: 24px 26px; row-gap: 0; align-items: start;
+  }
+  .talk__demo { padding-left: 30px; border-left: 1px solid var(--rule-soft); }
+}
+
+/* ≤900: один столбик в порядке разговора; контейнеры растворяются, чтобы
+   кнопка стояла после примеров, а не до них. */
+@media (max-width: 900px) {
+  .talk { margin-top: 18px; }
+  .talk__in { display: flex; flex-direction: column; gap: 11px; padding: 16px 16px 18px; }
+  .talk__copy, .talk__demo { display: contents; }
+  .talk__k { order: 1; }
+  .talk__h { order: 2; margin-top: 0; font-size: 1.15rem; line-height: 1.16; }
+  .talk__p { order: 3; margin-top: 0; font-size: 14px; }
+  .talk__hello { order: 4; margin-top: 4px; font-size: 15px; line-height: 1.45; }
+  .talk__chips { order: 5; margin-top: 0; }
+  .talk__acts { order: 6; margin-top: 2px; flex-direction: column; align-items: stretch; gap: 6px; }
+  .talk__btn { width: 100%; }
+  .talk__alt { min-height: 40px; align-self: flex-start; }
+  .talk__note { order: 7; margin-top: 0; font-size: 12px; line-height: 1.4; }
+}
+
+/* 360–374: заголовок и примеры не раздувают карточку в четыре экрана. */
+@media (max-width: 374px) {
+  .talk__h { font-size: 1.05rem; }
+  .talk__chip { font-size: 12.5px; padding: 6px 11px; }
+  .btn--ask { font-size: 14px; padding: 0 16px; }
+}
 
 /* ── Заявка на тёмном ───────────────────────────────────────────────── */
 .sec--deep .leadsec__head { border-top-color: var(--rule-deep); }
@@ -763,6 +860,8 @@ body.has-mbar { padding-bottom: 76px; }
   .js .hero__cta, .js .hero .sheet { opacity: 1 !important; transform: none !important; transition: none !important; animation: none !important; }
   .js .sheet.is-lit .g-needle, .js .sheet.is-lit .g-tick { animation: none !important; }
   .js .sheet::before { transform: scaleY(1) !important; transition: none !important; }
+  /* Входы в разговор — без переходов: смена состояния мгновенная. */
+  .btn--ask, .talk__btn, .talk__chip, .talk__alt { transition: none !important; transform: none !important; }
   * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
 
@@ -783,6 +882,9 @@ body.has-mbar { padding-bottom: 76px; }
   }
   .hd__tel { display: none; }
   .hero__btn { width: 100%; }
+  /* Второй вход в hero на телефоне — в столбик, на всю ширину: 56+10+56. */
+  .hero__row { flex-direction: column; }
+  .hero__row .hero__btn, .hero__row .btn--ask { width: 100%; }
   .sheet { max-width: 430px; width: 100%; justify-self: center; }
   .leadsec__rule { display: none; }
   .pg-list { grid-template-columns: minmax(0, 1fr); }
