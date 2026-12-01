@@ -583,6 +583,9 @@ button { font: inherit; color: inherit; }
 }
 .quote:hover { border-color: var(--navy); transform: translateY(-2px); }
 .quote p { font-size: 14px; line-height: 1.5; color: var(--fg); }
+.quote p.quote__src { margin-top: 10px; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
+.quote__src a { color: var(--fg-2); text-decoration: none; border-bottom: 1px solid var(--fg-3); }
+.quote__src time { color: var(--fg-3); }
 
 /* ── FAQ ────────────────────────────────────────────────────────────── */
 .faq-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(22px, 3vw, 40px); margin-top: 20px; align-items: start; }
