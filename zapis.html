@@ -18,6 +18,7 @@
 <meta name="twitter:image" content="assets/img/og-index-1200.jpg">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/v18-visual.css?v=3">
 <style>
   /* Страница записи: один экран, три действия, ничего лишнего.
      Данные приходят из ссылки, которую отправляет бот:
@@ -109,13 +110,14 @@
   }
 </style>
 </head>
-<body>
+<body class="page-zapis">
 <div class="wrap">
-  <div class="top">
+  <header class="top">
     <div class="brand"><b>АБС</b> Автосервис</div>
     <div class="state" id="state" role="status" aria-live="polite">Детали записи</div>
-  </div>
+  </header>
 
+  <main>
   <section class="card" id="when-card" aria-labelledby="when-h">
     <h1 id="when-h" class="when"><span id="t">Ваша запись</span>
       <small id="d">Время и услуга — в сообщении от сервиса</small></h1>
@@ -152,12 +154,14 @@
   <p class="note">Планы изменились? Позвоните — перенесём на другое время:
     <a href="tel:+79370854888">8-937-085-48-88</a></p>
 
+  </main>
+
 </div>
 
-<div class="bar">
+<nav class="bar" aria-label="Быстрые действия">
   <a class="btn btn--main" href="https://yandex.ru/maps/?text=%D0%90%D0%91%D0%A1%20%D0%B0%D0%B2%D1%82%D0%BE%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%BA%D0%BE%2015%D0%91%20%D0%92%D0%BE%D0%BB%D0%B3%D0%BE%D0%B3%D1%80%D0%B0%D0%B4" target="_blank" rel="noopener">Маршрут</a>
   <a class="btn btn--ghost" href="tel:+79370854888">Позвонить</a>
-</div>
+</nav>
 
 <script>
 /* Контракт ссылки: ?d=2026-11-21&t=14%3A30&s=Услуга&k=1a2b3c4d

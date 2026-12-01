@@ -22,10 +22,11 @@
 <link rel="preload" href="assets/fonts/onest-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/unbounded-site-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/v10.css?v=9">
+<link rel="stylesheet" href="styles/v10.css?v=10">
+<link rel="stylesheet" href="styles/v18-visual.css?v=3">
 <link rel="stylesheet" href="styles/leadform.css?v=2" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="styles/leadform.css?v=2"></noscript>
-<link rel="stylesheet" href="styles/chat.css?v=4">
+<link rel="stylesheet" href="styles/chat.css?v=7">
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -52,23 +53,40 @@
     <section class="hero" aria-labelledby="hero-title">
     <div class="shell hero__grid">
       <div class="hero__copy">
-        <p class="hero__eyebrow"><span class="hero__geo">Волгоград · Полоненко, 15Б ·&nbsp;с&nbsp;2009&nbsp;года</span></p>
+        <div class="hero__meta">
+          <p class="hero__eyebrow"><span class="hero__geo">Волгоград · Полоненко, 15Б ·&nbsp;с&nbsp;2009&nbsp;года</span></p>
+          <p class="hero__hours">Ежедневно 8:00–20:00 · приём по записи</p>
+        </div>
 
-      <h1 class="hero__title" id="hero-title">Ремонт и ТО&nbsp;<span class="h1-dash">—</span><br class="h1-b1">с&nbsp;суммой<br class="h1-b2">до&nbsp;начала работ</h1>
+        <div class="hero__body">
+      <h1 class="hero__title" id="hero-title">Ремонт и ТО&nbsp;<span class="h1-dash">—</span><br class="h1-b1"> с&nbsp;суммой<br class="h1-b2"> до&nbsp;начала работ</h1>
 
         <p class="hero__lede">Диагностика, ходовая, ТО, тормоза, шиномонтаж, сход-развал HUNTER и кузовной ремонт. Смотрим машину, называем объём и сумму — начинаем только после вашего согласия.</p>
 
         <div class="hero__cta">
-          <a class="btn btn--main hero__btn" id="hero-cta" href="#lead" data-form="hero">
-            <span>Оставить заявку</span>
-            <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-          </a>
+          <div class="hero__row">
+            <a class="btn btn--main hero__btn" id="hero-cta" href="#lead" data-form="hero">
+              <span>Оставить заявку</span>
+              <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+            </a>
+            <button class="btn btn--ask" id="hero-ask" type="button" data-chat-open="hero" aria-controls="chat-panel" aria-expanded="false">
+              <svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A9 9 0 0 1 3 9a9 9 0 0 1 9-6h.5A8.5 8.5 0 0 1 21 11.5V12Z"/></svg>
+              <span>Спросить помощника</span>
+            </button>
+          </div>
           <p class="hero__micro">Два поля: ситуация и&nbsp;телефон. Канал можно изменить в форме.</p>
           <div class="hero__msgs">
             <a class="hero__tg" href="#lead" data-form="hero"><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.04 15.31 8.7 20.1c.48 0 .7-.2.95-.45l2.28-2.2 4.73 3.47c.87.48 1.49.23 1.72-.8l3.12-14.66c.29-1.29-.47-1.8-1.32-1.48L1.2 9.83c-1.27.5-1.26 1.2-.23 1.52l4.8 1.5L16.9 6.2c.52-.34 1-.16.6.18z"/></svg><span>Telegram</span></a>
             <button class="msg-max" type="button" data-max-stub><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg><span>MAX</span><span class="soon">скоро</span></button>
           </div>
         </div>
+        </div>
+
+        <ol class="hero__stub">
+          <li><b aria-hidden="true">01</b><span>Смотрим машину</span></li>
+          <li><b aria-hidden="true">02</b><span>Называем объём и сумму</span></li>
+          <li><b aria-hidden="true">03</b><span>Начинаем после согласия</span></li>
+        </ol>
       </div>
 
 <aside class="sheet" aria-label="Стенд 3D сход-развала">
@@ -177,7 +195,6 @@
         <li class="fact"><b class="fact__n">4,8</b><span class="fact__l">рейтинг на Яндекс Картах</span><span class="fact__note">504 оценки · 249 отзывов · снимок 01.12.2026</span></li>
         <li class="fact"><b class="fact__n">2009</b><span class="fact__l">год, с которого работаем</span><span class="fact__note">на Полоненко, 15Б</span></li>
         <li class="fact"><b class="fact__n fact__n--sm fact__n--time">8:00–20:00</b><span class="fact__l">ежедневно</span><span class="fact__note">приём по записи</span></li>
-        <li class="fact"><b class="fact__n fact__n--sm">HUNTER</b><span class="fact__l">3D-сход-развал</span><span class="fact__note">оборудование сервиса</span></li>
       </ul>
     </div>
   </section>
@@ -240,10 +257,31 @@
         </li>
       </ul>
 
-      <a class="sits__more reveal" href="#lead" data-form="situations" data-lead-focus="service">
-        <span>Не знаете, что именно? Опишите словами — разберёмся на осмотре.</span>
-        <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
-      </a>
+      <section class="talk reveal" id="talk" aria-labelledby="talk-title">
+        <div class="talk__in">
+          <div class="talk__copy">
+            <p class="talk__k">Онлайн-помощник</p>
+            <h2 class="talk__h" id="talk-title">Опишите словами — подскажем, с чего начать</h2>
+            <p class="talk__p">Если не знаете, что именно: помощник назовёт частые причины, ориентир по цене и что проверяют на осмотре.</p>
+            <div class="talk__acts">
+              <button class="btn talk__btn" type="button" data-chat-open="block" aria-controls="chat-panel" aria-expanded="false">
+                <svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A9 9 0 0 1 3 9a9 9 0 0 1 9-6h.5A8.5 8.5 0 0 1 21 11.5V12Z"/></svg>
+                <span>Спросить помощника</span>
+              </button>
+              <a class="talk__alt" href="#lead">Или сразу оставьте заявку</a>
+            </div>
+            <p class="talk__note">Отвечает по услугам и ценам «от», сложные вопросы передаёт сотруднику.</p>
+          </div>
+          <div class="talk__demo">
+            <p class="talk__hello">Здравствуйте! Опишите, что происходит с машиной — можно одним предложением, без терминов. Скажу, что бывает чаще всего и с чего начать.</p>
+            <div class="talk__chips" role="group" aria-label="Примеры вопросов">
+              <button class="talk__chip" type="button" data-chat-preset="hum-speed">Гудит на скорости — чем быстрее, тем громче</button>
+              <button class="talk__chip" type="button" data-chat-preset="smell-after-wash">После мойки в салоне появился запах</button>
+              <button class="talk__chip" type="button" data-chat-preset="susp-or-steer">Не пойму: стучит подвеска или руль</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -730,11 +768,15 @@
   >
     <header class="chat-head">
       <div class="chat-head-text">
-        <h2 class="chat-title" id="chat-title">Онлайн-администратор АБС</h2>
+        <h2 class="chat-title" id="chat-title">Онлайн-помощник АБС</h2>
         <p class="chat-subtitle" id="chat-subtitle">
-          Отвечает онлайн-помощник, сложные вопросы передаёт администратору
+          Отвечает по услугам и ценам «от», сложные вопросы передаёт сотруднику
         </p>
       </div>
+      <a class="chat-call" data-tel="chat" href="tel:+79370854888" aria-label="Позвонить в сервис">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6.4 3.5h3.1l1.5 4-2 1.6a12.2 12.2 0 0 0 5.9 5.9l1.6-2 4 1.5v3.1a2 2 0 0 1-2.2 2A17.4 17.4 0 0 1 4.4 5.7a2 2 0 0 1 2-2.2Z"/></svg>
+        <span>Позвонить</span>
+      </a>
       <button class="chat-close" type="button" id="chat-close" aria-label="Закрыть чат">
         <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
@@ -778,7 +820,7 @@
 
     <div class="chat-ask-phone" id="chat-ask-phone" hidden>
       <button class="chat-ask-phone-btn" type="button" id="chat-ask-phone-btn">
-        Оставить телефон для звонка
+        Оставить телефон — согласуем время
       </button>
     </div>
 
@@ -804,11 +846,12 @@
   </section>
 
   <button
-    class="btn btn--main chat-toggle"
+    class="btn btn--ghost chat-toggle"
     type="button"
     id="chat-toggle"
     aria-expanded="false"
     aria-controls="chat-panel"
+    aria-label="Задать вопрос"
   >
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
       <path d="M21 12a8 8 0 0 1-8 8H7l-4 3v-6.5A9 9 0 0 1 3 9a9 9 0 0 1 9-6h.5A8.5 8.5 0 0 1 21 11.5V12Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
@@ -820,6 +863,6 @@
 <script src="form.js?v=12" defer></script>
 <script src="motion.js?v=13" defer></script>
 <script src="map-zoom.js?v=4" defer></script>
-<script src="chat-mount.js?v=4" defer></script>
+<script src="chat-mount.js?v=7" defer></script>
 </body>
 </html>

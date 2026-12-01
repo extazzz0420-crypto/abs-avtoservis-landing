@@ -17,10 +17,28 @@ const INPUT_PLACEHOLDER = 'Напишите сообщение…';
 const POLL_INTERVAL_MS = 5000;
 const HISTORY_LIMIT = 200;
 
+/* Приветствие дословно совпадает с блоком «разговор» на главной: человек
+   прочитал его на странице и в панели видит тот же текст, без второго тона. */
 const GREETING =
-  'Здравствуйте! Напишите, что случилось с машиной или что нужно сделать — подскажу по услугам и ценам.';
+  'Здравствуйте! Опишите, что происходит с машиной — можно одним предложением, без терминов. Скажу, что бывает чаще всего и с чего начать.';
+
+/* Примеры из блока «разговор»: клик по чипу не подставляет текст в поле, а
+   сразу отправляет вопрос. Ключ — data-chat-preset в разметке, значение —
+   дословный текст кнопки. Разошедшийся текст чипа и карты виден клиенту как
+   «я нажал одно, а ушло другое», поэтому пары держим рядом. */
+const PRESETS = {
+  'hum-speed': 'Гудит на скорости — чем быстрее, тем громче',
+  'smell-after-wash': 'После мойки в салоне появился запах',
+  'susp-or-steer': 'Не пойму: стучит подвеска или руль',
+};
+
+/* События воронки разговора: тот же приёмник, что у кликов страницы
+   (app.js → POST /api/abs/v1/event), поэтому типы должны быть в белом списке
+   site_event_types (миграция 086). ПДн в теле нет: только тип, страница, метка
+   входа и idem. */
+const EVENT_URL = `${API_BASE}/event`;
 const SUBTITLE_STAFF = 'На связи сотрудник';
-const SUBTITLE_ASSISTANT = 'Отвечает онлайн-помощник, сложные вопросы передаёт администратору';
+const SUBTITLE_ASSISTANT = 'Отвечает по услугам и ценам «от», сложные вопросы передаёт сотруднику';
 const SUBTITLE_CLOSED = 'Сервис откроется в 8:00, ответим утром';
 const SEND_ERROR = `Не удалось отправить. Позвоните: ${PHONE_DISPLAY}`;
 /* Паузы между повторами POST /chat. Перезапуск стенда или короткий 502 не
@@ -42,6 +60,10 @@ let ui = null;
 
 const state = {
   open: false,
+  openSource: '', // вход, которым панель открыли: hero, block, launcher, slug чипа
+  opener: null, // элемент, на который вернуть фокус после закрытия
+  prevInert: [], // что было inert до открытия: восстановить ровно как было
+  sentPresets: new Set(), // какой чип уже отправил сообщение — второй раз не шлём
   token: '',
   lastId: '',
   messages: [],
@@ -109,6 +131,54 @@ function buildNode(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
+}
+
+// ---------------------------------------------------------------------------
+// события воронки разговора
+// ---------------------------------------------------------------------------
+
+let eventSeq = 0;
+
+/** Ключ страницы как в app.js: '/' → 'index', '/kuzov/' → 'kuzov'. */
+function pageKey() {
+  const p = window.location.pathname.replace(/\/+$/, '').replace(/^\//, '');
+  if (!p || p === 'index.html') return 'index';
+  const clean = p.replace(/\/index\.html$/, '').replace(/\.html?$/, '').replace(/\/+/g, '-');
+  return (clean.replace(/[^a-z0-9-]/gi, '') || 'index').slice(0, 16).toLowerCase();
+}
+
+/**
+ * Отправить событие в POST /api/abs/v1/event.
+ *
+ * idem уникален на каждый вызов: приёмник дедуплицирует по нему, поэтому
+ * повтор того же действия другим кликом не должен склеиваться с прошлым.
+ * Тело — только тип, страница, метка и idem (тот же алфавит, что чистит
+ * abs.site_event). Ошибка сети или 4xx не влияет на чат: сообщение уже
+ * отправлено, панель уже открыта.
+ */
+function sendEvent(type, src) {
+  try {
+    const page = pageKey();
+    const label = String(src || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9-]/g, '')
+      .slice(0, 24) || 'unknown';
+    eventSeq += 1;
+    const idem = `${page}-${label}-${Date.now().toString(36)}-${eventSeq.toString(36)}${Math.random()
+      .toString(36)
+      .slice(2, 6)}`.replace(/[^a-z0-9._-]/gi, '').slice(0, 64);
+    const payload = JSON.stringify({ type, page, src: label, idem });
+    // keepalive вместо sendBeacon: клик по чипу не уводит со страницы, а ответ
+    // приёмника (202/422) виден в консоли при разборе воронки.
+    void fetch(EVENT_URL, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: payload,
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    // событие не должно ломать чат
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -621,16 +691,84 @@ function forgetChatSession() {
 // панель
 // ---------------------------------------------------------------------------
 
+/** Всё, что можно нажать в открытой панели, — для ловушки Tab. */
+function focusableInPanel() {
+  if (!ui || !ui.panel) return [];
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), ' +
+    'select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return [...ui.panel.querySelectorAll(selector)].filter(
+    (el) => !el.hidden && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden',
+  );
+}
+
+function trapFocus(event) {
+  if (event.key !== 'Tab') return;
+  const items = focusableInPanel();
+  if (items.length < 2) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus({ preventScroll: true });
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
+/**
+ * Фокус на переписке: фон гаснет и размывается, страница становится inert,
+ * Tab ходит только по панели. На закрытии возвращаем ровно прежнее состояние.
+ */
+function setFocusMode(on) {
+  if (!ui || !ui.backdrop) return;
+  const { backdrop, panel } = ui;
+
+  if (on) {
+    state.prevInert = [];
+    for (const el of document.body.children) {
+      if (el === ui.root || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') continue;
+      state.prevInert.push([el, el.inert]);
+      el.inert = true;
+    }
+    panel.setAttribute('aria-modal', 'true');
+    document.documentElement.classList.add('chat-focus');
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      if (state.open) backdrop.classList.add('is-on');
+    });
+    return;
+  }
+
+  backdrop.classList.remove('is-on');
+  window.setTimeout(() => {
+    if (!state.open) backdrop.hidden = true;
+  }, 240);
+  panel.removeAttribute('aria-modal');
+  document.documentElement.classList.remove('chat-focus');
+  for (const [el, prev] of state.prevInert) {
+    if (el.isConnected) el.inert = prev;
+  }
+  state.prevInert = [];
+}
+
 function openPanel() {
   if (state.open) return;
   state.open = true;
+  state.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   ui.panel.hidden = false;
   ui.root.classList.add('is-open');
   ui.toggle.setAttribute('aria-expanded', 'true');
+  syncDoors(true);
+  setFocusMode(true);
   updateSubtitle();
   updateAskPhone();
   resizeInput();
   scrollLogToEnd();
+  // Открытие считается один раз за открытие: openPanel выходит на повторе,
+  // поэтому chat_open не дублируется ни вторым кликом, ни другим входом.
+  sendEvent('chat_open', state.openSource || 'launcher');
   // Свежие флаги (телефон, привязка, ссылки) — сразу, а не через 5 секунд.
   if (state.token) void pollUpdates();
   schedulePoll();
@@ -643,8 +781,73 @@ function closePanel() {
   ui.panel.hidden = true;
   ui.root.classList.remove('is-open');
   ui.toggle.setAttribute('aria-expanded', 'false');
+  syncDoors(false);
+  setFocusMode(false);
   stopPolling();
-  ui.toggle.focus({ preventScroll: true });
+  const target =
+    state.opener && state.opener.isConnected && state.opener.offsetParent !== null ? state.opener : ui.toggle;
+  target.focus({ preventScroll: true });
+  state.opener = null;
+}
+
+/** Все входы в чат (hero, блок, кнопка) говорят скринридеру одно состояние. */
+function syncDoors(expanded) {
+  const doors = document.querySelectorAll('[data-chat-open]');
+  for (const door of doors) door.setAttribute('aria-expanded', String(expanded));
+}
+
+/**
+ * Открыть чат из конкретного входа. Вызывается из chat-mount.js после первого
+ * клика по hero/блоку/чипу и из своей кнопки при обычном открытии.
+ *
+ * source — метка входа (hero, block, launcher) или slug чипа;
+ * presetSlug — ключ PRESETS, если открыли чипом.
+ *
+ * Повторный клик по тому же входу при уже открытой панели не отправляет ни
+ * события, ни сообщения: человек не должен видеть два одинаковых вопроса в
+ * ленте из-за двойного нажатия.
+ */
+export function openChatEntry(source, presetSlug) {
+  if (!ui) return;
+
+  const slug = String(presetSlug || '').trim();
+  const presetText = Object.prototype.hasOwnProperty.call(PRESETS, slug) ? PRESETS[slug] : '';
+  const src = String(source || '').split('?')[0].trim() || (presetText ? slug : 'block');
+
+  if (!state.open) {
+    state.openSource = src;
+    sendEvent('chat_entry_click', src);
+    openPanel(); // сам отправит chat_open с этим источником
+  } else if (state.openSource === src) {
+    return; // тот же вход, панель уже открыта — ничего не считаем и не шлём
+  } else {
+    // Другой вход при открытой панели: клик считаем, chat_open не повторяем.
+    sendEvent('chat_entry_click', src);
+  }
+
+  if (presetText) sendPresetOnce(slug, presetText);
+}
+
+/** Сообщение чипа уходит один раз за сессию страницы и без второго «пузыря». */
+function sendPresetOnce(slug, text) {
+  if (state.sentPresets.has(slug)) return;
+  if (!ui || !ui.input) return;
+
+  // Пока не ушёл прошлый ответ — не блокируем кнопку молча: кладём текст в поле.
+  if (state.sending) {
+    ui.input.value = text;
+    resizeInput();
+    ui.input.focus({ preventScroll: true });
+    return;
+  }
+
+  state.sentPresets.add(slug);
+  // Ситуация считается тогда, когда вопрос реально ушёл: клик по чипу при
+  // открытой панели (повтор) не должен раздувать метрику.
+  sendEvent('chat_situation', slug);
+  const clientId = makeClientMessageId();
+  appendUserMessage(text, clientId);
+  void sendMessage(text, clientId);
 }
 
 function resizeInput() {
@@ -731,8 +934,10 @@ function loadFlags() {
 function wireEvents() {
   ui.toggle.addEventListener('click', () => {
     if (state.open) closePanel();
-    else openPanel();
+    else openChatEntry('launcher');
   });
+
+  ui.panel.addEventListener('keydown', trapFocus);
 
   ui.close.addEventListener('click', () => {
     closePanel();
@@ -839,6 +1044,16 @@ export function initChat() {
     typing: null,
   };
   if (!ui.panel || !ui.toggle || !ui.log || !ui.form || !ui.input || !ui.send) return;
+
+  // Завеса создаётся здесь, а не в разметке: чат остаётся самодостаточным
+  // компонентом, страницу можно менять без правки HTML.
+  const backdrop = document.createElement('div');
+  backdrop.className = 'chat-backdrop';
+  backdrop.hidden = true;
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.addEventListener('click', closePanel);
+  root.prepend(backdrop);
+  ui.backdrop = backdrop;
 
   // Битые значения из прошлых версий не должны ломать первый запрос.
   const storedToken = storageGet(localStorage, KEYS.token) || '';
