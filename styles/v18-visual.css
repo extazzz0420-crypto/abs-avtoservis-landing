@@ -701,6 +701,1301 @@
   }
 }
 
+
+/* ────────────────────────────────────────────────────────────────────
+   5. Внутренние страницы: тот же приёмный лист
+      /ceny/ · /kuzov/ · /remont-hodovoy/ · /diagnostika/
+      Классы v10 (.khero/.ksec/.ptable/…) перекрываются порядком
+      подключения. Разметка, тексты, ссылки и JS не меняются.
+   ──────────────────────────────────────────────────────────────────── */
+
+/* 5.1 Крошки — строка колонтитула, а не второе меню. */
+.crumbs {
+  padding: 12px 0 0;
+}
+.crumbs__list {
+  gap: 0 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.crumbs__list li + li::before {
+  margin-right: 10px;
+  color: var(--fg-3);
+  opacity: 0.55;
+}
+.crumbs__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0;
+  color: var(--navy);
+  text-decoration: none;
+  border-bottom: 0;
+}
+.crumbs__list a:hover {
+  color: var(--accent-ink);
+}
+.crumbs__list a:focus-visible,
+.crumbs__list [aria-current="page"]:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+.crumbs__list [aria-current="page"] {
+  color: var(--fg-2);
+}
+
+/* 5.2 Лист-герой: колонтитул, заявление, действие, низ. */
+.khero {
+  --kstamp: 336px;
+  --kpad: clamp(18px, 2.1vw, 30px);
+  padding-block: 14px 0;
+  border-bottom: 0;
+}
+.khero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--kstamp);
+  column-gap: 0;
+  row-gap: 0;
+  align-items: stretch;
+  background: var(--v18-paper);
+  border: 1px solid var(--v18-rule);
+}
+.khero__copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 var(--kpad);
+}
+.khero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 13px 0 12px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  color: var(--fg-2);
+}
+.khero .eyebrow::before {
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+.khero h1 {
+  margin-top: clamp(18px, 1.9vw, 26px);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.95rem, 1rem + 2.65vw, 3.35rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: var(--navy);
+  max-width: 21ch;
+  text-wrap: balance;
+}
+.khero__lead {
+  margin-top: clamp(14px, 1.4vw, 18px);
+  font-size: clamp(1rem, 0.97rem + 0.3vw, 1.125rem);
+  line-height: 1.55;
+  color: var(--fg-2);
+  max-width: 52ch;
+}
+/* Плашка «цены ориентировочные» — строка документа, а не розовая карточка. */
+.khero .plate {
+  margin-top: 18px;
+  padding: 11px 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--v18-rule);
+  border-radius: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+  max-width: 52ch;
+}
+.khero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: clamp(20px, 2vw, 26px);
+}
+.khero__cta .btn {
+  min-height: 56px;
+  border-radius: var(--r-1);
+  font-size: 15px;
+  font-weight: 600;
+}
+.khero__cta .btn--main {
+  padding: 0 26px;
+}
+.khero__cta .btn--ghost {
+  padding: 0 20px;
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.khero__cta .btn--ghost:hover {
+  background: var(--navy);
+  color: #fff;
+}
+.khero__note {
+  margin-top: 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--fg-3);
+  max-width: 48ch;
+}
+.khero__note a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: rgb(11 47 95 / 0.45);
+}
+.khero__note a:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Полоса фактов внутри листа: три колонки, волосяные линейки.
+   Пунктир сверху — тот же отрывной корешок, что в герое главной. */
+.khero .kfacts {
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px dashed var(--v18-rule);
+}
+.khero .kfacts li {
+  background: transparent;
+  padding: 13px 16px 15px 0;
+  min-width: 0;
+}
+.khero .kfacts li + li {
+  padding-left: 16px;
+  border-left: 1px solid var(--v18-rule-soft);
+}
+.khero .kfacts b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+.khero .kfacts span {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--fg-2);
+}
+.khero .kfacts__meta > span:first-child {
+  display: block;
+}
+
+/* 5.3 Штамп: navy-колонка на всю высоту листа, красный шов слева. */
+.khero .phero__aside {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin: 0;
+  padding: clamp(16px, 1.6vw, 22px);
+  background: var(--navy);
+  border: 0;
+  border-left: 1px solid var(--accent);
+  border-top: 0;
+  border-radius: 0;
+}
+.khero .phero__cap {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule-deep);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: #b9c6d6;
+}
+.khero .phero__quick {
+  display: grid;
+  gap: 0;
+  border-top: 0;
+}
+.khero .phero__quick a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule-deep-soft);
+  text-decoration: none;
+}
+.khero .phero__quick span {
+  font-size: 13px;
+  line-height: 1.3;
+  color: #c6d3e2;
+}
+.khero .phero__quick b {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--on-deep);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.khero .phero__quick a:hover span,
+.khero .phero__quick a:focus-visible span {
+  color: #fff;
+}
+.khero .phero__quick a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.khero .phero__list {
+  display: grid;
+  gap: 0;
+}
+.khero .phero__list > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 0;
+  background: transparent;
+  border-bottom: 1px solid var(--rule-deep-soft);
+}
+.khero .phero__list dt {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #a7b4c0;
+}
+.khero .phero__list dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--on-deep);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.khero .phero__note {
+  margin-top: auto;
+  padding-top: 14px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #a7b4c0;
+}
+.khero .phero__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: auto;
+  padding-top: 14px;
+  border-bottom: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--on-deep);
+  text-decoration: none;
+  align-self: flex-start;
+}
+.khero .phero__link .i {
+  transition: transform var(--t-fast) var(--ease);
+}
+.khero .phero__link:hover .i {
+  transform: translateY(3px);
+}
+.khero .phero__link:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* 5.4 Кейс «до/после» — врезка в листе, а не карточка-обложка. */
+.khero .kcase {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: clamp(16px, 1.6vw, 22px);
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--v18-rule-soft);
+  border-radius: 0;
+}
+.khero .kcase .ba__pair {
+  border: 1px solid var(--v18-rule);
+}
+.khero .kcase figcaption {
+  margin: 0;
+  padding: 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+/* 5.5 Секции: глава документа, смета вместо карточек. */
+.ksec {
+  padding-block: clamp(34px, 4.2vw, 60px);
+  border-top: 1px solid var(--v18-rule);
+}
+.ksec--panel {
+  background: transparent;
+}
+.ksec--deep {
+  background-image: none;
+}
+.ksec h2,
+.phead h2,
+.sec__head h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.6rem, 1.05rem + 1.7vw, 2.35rem);
+  line-height: 1.1;
+  letter-spacing: -0.032em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+.ksec--deep h2,
+.ksec--deep .sec__head h2 {
+  color: #fff;
+}
+.phead,
+.psec__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.ksec--deep .phead {
+  border-bottom-color: var(--rule-deep-soft);
+}
+.phead .label,
+.psec__head .label {
+  margin-bottom: 0;
+}
+.phead__lead,
+.psec__lead {
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 56ch;
+}
+.ksec--deep .phead__lead {
+  color: var(--on-deep-2);
+}
+#works .phead,
+#prices .phead,
+#order .phead,
+#reviews .phead,
+#faq .phead {
+  margin-bottom: 20px;
+}
+
+/* «Как считается сумма»: три регистра на листе, номера крупные. */
+.pcalc {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 22px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--v18-rule);
+}
+.pcalc__i {
+  background: transparent;
+  padding: 20px 20px 22px 0;
+}
+.pcalc__i + .pcalc__i {
+  padding-left: 20px;
+  border-left: 1px solid var(--v18-rule-soft);
+}
+.pcalc__n {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.pcalc h3 {
+  margin-top: 10px;
+  font-size: 16.5px;
+  color: var(--navy);
+}
+.pcalc p {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+/* Список работ направления: тот же регистр, что и смета. */
+.pworks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
+  gap: 0 clamp(20px, 3vw, 40px);
+  margin-top: 22px;
+  border-top: 1px solid var(--v18-rule);
+}
+.pworks__i {
+  background: transparent;
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.pworks > li:last-child:nth-child(odd) {
+  grid-column: auto;
+}
+.pworks__n {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--fg-3);
+}
+.pworks__i h3 {
+  margin-top: 6px;
+  font-size: 16.5px;
+  color: var(--navy);
+}
+.pworks__i p {
+  margin-top: 5px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+
+/* Индекс разделов: колонка оглавления. */
+.pindex__cap {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--fg-3);
+}
+.pindex {
+  border-top: 1px solid var(--v18-rule);
+  margin-top: 10px;
+}
+.pindex__i {
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.pindex__a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 8px 0 9px;
+  text-decoration: none;
+}
+.pindex__n {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--navy);
+}
+.pindex__m {
+  font-size: 11.5px;
+  color: var(--fg-3);
+  font-variant-numeric: tabular-nums;
+}
+.pindex__a:hover .pindex__n {
+  color: var(--accent-ink);
+}
+.pindex__note {
+  margin-top: 14px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--fg-3);
+}
+
+/* Правая колонка прайса — один лист с линейками между разделами. */
+.psplit .psecs {
+  background: var(--v18-paper);
+  border: 1px solid var(--v18-rule);
+  padding-inline: clamp(16px, 2.2vw, 28px);
+}
+.psec {
+  padding-block: 26px 28px;
+  border-top: 1px solid var(--v18-rule-soft);
+}
+.psec:first-child {
+  border-top: 0;
+}
+.psec__head {
+  gap: 6px;
+}
+.psec__head h2 {
+  font-size: clamp(1.35rem, 1.05rem + 0.95vw, 1.75rem);
+  line-height: 1.15;
+}
+.psec__acts {
+  margin-top: 16px;
+  gap: 10px 22px;
+}
+.psec__btn {
+  min-height: 44px;
+  border-radius: var(--r-1);
+}
+
+/* Смета: работа слева, сумма справа, примечание — второй строкой.
+   Заголовки колонок остаются в дереве доступности, но не занимают место:
+   пустая колонка «Примечание» была мёртвой зоной на 38 строках из 47. */
+.ptable {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  table-layout: auto;
+  border-collapse: collapse;
+  background: var(--v18-paper);
+  border: 1px solid var(--v18-rule);
+  padding-inline: clamp(12px, 1.8vw, 22px);
+}
+.psecs .ptable {
+  border: 0;
+  background: transparent;
+  padding-inline: 0;
+}
+.ptable thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.ptable tbody {
+  display: block;
+}
+.ptable__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 20px;
+  align-items: baseline;
+  padding: 13px 0 14px;
+  border-bottom: 1px solid rgb(16 20 24 / 0.11);
+}
+.ptable__row:last-child {
+  border-bottom: 0;
+}
+.ptable__name {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--fg);
+  overflow-wrap: break-word;
+}
+.ptable__price {
+  grid-column: 2;
+  grid-row: 1;
+  padding: 0;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.ptable__price b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+.ptable__note {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  padding: 4px 0 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--fg-2);
+  max-width: 60ch;
+}
+.ptable__note:empty {
+  display: none;
+}
+
+/* Прайс деталей на кузовном — строки, а не плашки. */
+.kprices {
+  display: grid;
+  gap: 0;
+  margin-top: 20px;
+  border-top: 1px solid var(--v18-rule);
+  background: transparent;
+}
+.kprices li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 0 14px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+  background: transparent;
+}
+.kprices span {
+  font-size: 15px;
+  color: var(--fg);
+}
+.kprices b {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.kprices + .stamp {
+  margin-top: 16px;
+}
+
+/* Порядок: номера — регистр документа. */
+.ksteps {
+  display: grid;
+  grid-template-columns: var(--kcol);
+  gap: 0;
+  margin-top: 22px;
+  border-top: 1px solid var(--v18-rule);
+}
+.ksteps li {
+  position: static;
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  column-gap: 14px;
+  padding: 18px 0 19px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.ksteps li::before {
+  position: static;
+  content: attr(data-n);
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.ksteps b {
+  margin-top: 0;
+  font-size: 16px;
+  color: var(--navy);
+}.ksteps small {
+  margin-top: 6px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--fg-2);
+}
+/* v10 на ≥901 раскладывает шаги в четыре колонки с отбивками-разделителями;
+   здесь шаг снова строка документа, поэтому снимаем и отбивку, и линейку. */
+.ksteps li + li {
+  padding-left: 0;
+}
+.ksteps li + li::after {
+  display: none;
+}
+.ksteps li:nth-last-child(-n + 2) {
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.ksteps > li:last-child {
+  border-bottom: 0;
+}
+
+/* Доверие на navy: три регистра, волосяные линейки. */
+.ktrust {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin-top: 22px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--rule-deep);
+}
+.ktrust li {
+  display: block;
+  padding: 18px 20px 20px 0;
+  background: transparent;
+  border: 0;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--on-deep);
+}
+.ktrust li + li {
+  padding-left: 20px;
+  border-left: 1px solid var(--rule-deep-soft);
+}
+.ktrust li::before {
+  display: none;
+}
+.ksec--deep .ktrust li {
+  background: transparent;
+}
+
+/* FAQ: строка-вопрос в одну линию, ответ под ней. */
+.kfaq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 0;
+  margin-top: 20px;
+  border-top: 1px solid var(--v18-rule);
+}
+.kfaq details {
+  border-bottom: 1px solid var(--v18-rule-soft);
+}
+.kfaq summary {
+  min-height: 56px;
+  padding: 17px 44px 16px 0;
+  font-family: var(--font-text);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.kfaq details:hover summary,
+.kfaq details[open] summary {
+  color: var(--navy);
+}
+.kfaq summary::after {
+  border-color: var(--v18-rule);
+}
+.kfaq p {
+  padding: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-2);
+  max-width: 62ch;
+}
+
+/* Отзывы: цитаты как вставки в документ. */
+.orev {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
+  margin-top: 20px;
+  border-top: 1px solid var(--v18-rule);
+}
+.orev__i {
+  padding: 18px 0 20px;
+  border-bottom: 1px solid var(--v18-rule-soft);
+  background: transparent;
+}
+.orev__i blockquote {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.orev__i blockquote p {
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--fg);
+}
+.orev__src {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--fg-3);
+}
+.orev__src a {
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: currentColor;
+}
+
+/* Финал кузовной: тот же navy-штамп, что и в герое. */
+.kfinal .contacts > div,
+.kfinal .contacts dd,
+.kfinal .contacts dt {
+  border-color: var(--rule-deep);
+}
+.kfinal .kfinal__card {
+  border-radius: 0;
+}
+.kfinal .kfinal__route a {
+  min-height: 44px;
+}
+
+/* Атрибуция карты: зона нажатия 24 px без сдвига строки.
+   Ссылку 176×16 требовала правка INSET; padding и отрицательный margin
+   дают 24 px по высоте и не меняют ни одного положения на экране. */
+.ct__map-credit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 4px;
+  margin-block: -4px;
+}
+
+/* 5.6 Мобильные: лист в одну колонку, штамп — полоса под текстом. */
+@media (max-width: 900px) {
+  .khero {
+    --kstamp: 0px;
+    --kpad: 16px;
+    padding-top: 10px;
+  }
+  .khero__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .khero h1 {
+    font-size: clamp(1.45rem, 6.4vw, 2.3rem);
+    letter-spacing: -0.028em;
+    max-width: 24ch;
+  }
+  .khero .kfacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .khero .kfacts li {
+    padding: 12px 0 13px;
+  }
+  .khero .kfacts li + li {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--v18-rule-soft);
+  }
+  .khero .phero__aside {
+    border-left: 0;
+    border-top: 1px solid var(--accent);
+    padding: 14px 16px 16px;
+  }
+  .khero .phero__link {
+    margin-top: 12px;
+    padding-top: 0;
+  }
+  .khero .kcase {
+    border-left: 0;
+    border-top: 1px solid var(--v18-rule-soft);
+    padding: 14px 16px 16px;
+  }
+  .pcalc,
+  .pworks,
+  .ktrust,
+  .orev {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pcalc__i,
+  .pcalc__i + .pcalc__i,
+  .ktrust li,
+  .ktrust li + li {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--v18-rule-soft);
+  }
+  .pcalc__i:first-child,
+  .ktrust li:first-child {
+    border-top: 0;
+  }
+  .pcalc__i {
+    padding: 16px 0 18px;
+  }
+  .ktrust li {
+    padding: 14px 0 15px;
+  }
+  .ksec--deep .ktrust li + li {
+    border-top: 1px solid var(--rule-deep-soft);
+  }
+  .ksteps li {
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .psplit .psecs {
+    padding-inline: 14px;
+  }
+  .psec {
+    padding-block: 22px 24px;
+  }
+}
+
+/* Узкий телефон: сумма уходит под название. В две колонки на 320 px
+   названию остаётся 160 px, и «охлаждающей» рвётся посреди слова. */
+@media (max-width: 359px) {
+  .ptable__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+  .ptable__price {
+    grid-column: 1;
+    grid-row: 2;
+    text-align: left;
+  }
+}
+
+@media (max-width: 600px) {
+  .khero__cta .btn {
+    min-height: 54px;
+  }
+  .khero__cta .btn--main {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+  .ptable__row {
+    column-gap: 14px;
+  }
+  .ptable__name,
+  .ptable__price b {
+    font-size: 14.5px;
+  }
+  .khero .plate {
+    font-size: 13px;
+  }
+}
+
+
+/* ────────────────────────────────────────────────────────────────────
+   6. Клиентские страницы: /zapis/ и /order/ — тот же лист
+      Обе страницы самостоятельные (свои токены и разметка), поэтому
+      язык переносится точечно: бумага, волосяные линейки, дисплейный
+      кегль, один алый на действие. Логика и JS не тронуты.
+   ──────────────────────────────────────────────────────────────────── */
+
+/* 6.1 /zapis/ — бланк записи */
+.page-zapis .wrap {
+  max-width: 36rem;
+}
+.page-zapis .top {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.page-zapis .brand {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--navy);
+}
+.page-zapis .brand b {
+  background: var(--navy);
+  border-radius: var(--r-1);
+  font-size: 10px;
+}
+.page-zapis .state {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.page-zapis .card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 1px solid var(--rule);
+  border-radius: 0;
+  padding: clamp(18px, 4vw, 26px);
+  margin-top: 14px;
+}
+.page-zapis .when {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 5.6vw, 2rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--navy);
+}
+.page-zapis .when.is-time {
+  font-size: clamp(3.25rem, 16vw, 5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.page-zapis .when small {
+  margin-top: 12px;
+  font-family: var(--font-text);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--fg-2);
+}
+.page-zapis .svc {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-size: var(--fs-body);
+  color: var(--navy);
+}
+.page-zapis .svc span {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--fg-3);
+}
+.page-zapis h2 {
+  margin: 30px 0 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.5vw, 1.25rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.page-zapis .addr {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1rem + 0.8vw, 1.45rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.page-zapis .meta {
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+}
+.page-zapis .meta b {
+  color: var(--fg);
+}
+.page-zapis .btn {
+  border-radius: var(--r-1);
+  min-height: 52px;
+  font-size: var(--fs-body);
+}
+.page-zapis .btn--main {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.page-zapis .btn--main:hover {
+  background: var(--accent-ink);
+  border-color: var(--accent-ink);
+}
+.page-zapis .btn--ghost {
+  border-color: var(--navy);
+  color: var(--navy);
+}
+.page-zapis .btn--ghost:hover {
+  background: var(--navy);
+  color: #fff;
+}
+.page-zapis .btn:focus-visible,
+.page-zapis .note a:focus-visible,
+.page-zapis .top a:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+.page-zapis ol.take {
+  gap: 0;
+}
+.page-zapis ol.take li {
+  padding: 13px 0 14px;
+  border-bottom: 1px solid var(--rule-soft);
+  grid-template-columns: 1.9rem minmax(0, 1fr);
+}
+.page-zapis ol.take li::before {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.page-zapis ol.take b {
+  font-weight: 600;
+  color: var(--fg);
+}
+.page-zapis .note {
+  margin-top: 24px;
+  padding: 12px 0 0;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--rule);
+  border-left: 0;
+  font-size: var(--fs-small);
+  color: var(--fg-2);
+}
+.page-zapis .note a {
+  color: var(--navy);
+  border-bottom: 1px solid var(--rule);
+  font-weight: 600;
+}
+.page-zapis .status-note {
+  border-radius: 0;
+  border-left: 2px solid var(--accent);
+  border-color: var(--rule);
+  border-left-color: var(--accent);
+  background: var(--paper);
+}
+.page-zapis .bar {
+  border-radius: 0;
+}
+.page-zapis .bar .btn {
+  border-radius: var(--r-1);
+}
+
+/* 6.2 /order/ — статус заказа как документ */
+.order-page .order-main {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: clamp(16px, 2vw, 30px);
+  /* Без minmax(0,1fr) длинная строка услуги задаёт колонку по min-content
+     и выносит карточку за экран на 320 px. */
+  grid-template-columns: minmax(0, 1fr);
+}
+.order-page .order-main > * {
+  min-width: 0;
+}
+.order-page .order-meta span {
+  white-space: normal;
+}
+.order-page .order-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+.order-page .order-head .eyebrow {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+}
+.order-page .order-head__status {
+  font-size: clamp(1.9rem, 1.1rem + 3vw, 3.25rem);
+  letter-spacing: -0.035em;
+  color: var(--navy);
+}
+.order-page .order-section {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.order-page .order-section__title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.order-page .order-sr-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.order-page .order-state {
+  background: var(--paper);
+  border-radius: 0;
+  border-left: 2px solid var(--accent);
+}
+.order-page .order-state h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.order-page .order-skeleton {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  padding: clamp(16px, 2vw, 30px);
+}
+.order-page .money {
+  background: var(--navy);
+  border-radius: 0;
+}
+.order-page .money__total {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.order-page .order-contacts,
+.order-page .referral {
+  border-radius: 0;
+}
+.order-page .btn {
+  border-radius: var(--r-1);
+}
+.order-page .btn--main {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.order-page a:focus-visible,
+.order-page button:focus-visible,
+.order-page summary:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+.order-page .order-foot {
+  border-top: 1px solid var(--rule);
+}
+/* Ссылка «Позвонить» в шапке — 20 px по тексту; зона нажатия 44. */
+.order-page .header__phone {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 2px;
+}
+
+/* 6.3 /privacy/ — документ: главы на линейках */
+.page-privacy .wrap {
+  max-width: 46rem;
+}
+.page-privacy .top {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 16px;
+}
+.page-privacy .top__back {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-3);
+  text-decoration: none;
+}
+.page-privacy .top__back:hover {
+  color: var(--navy);
+}
+.page-privacy h1 {
+  margin: 30px 0 16px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--navy);
+  text-wrap: balance;
+}
+.page-privacy .lede {
+  font-size: var(--fs-4);
+  line-height: 1.55;
+  color: var(--fg-2);
+}
+.page-privacy h2 {
+  margin: 34px 0 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 0.95rem + 0.55vw, 1.28rem);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--navy);
+}
+.page-privacy .card {
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-left: 2px solid var(--navy);
+  padding: 14px 16px;
+}
+.page-privacy .facts li {
+  border-bottom: 1px solid var(--rule-soft);
+}
+.page-privacy .facts b {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.page-privacy a {
+  color: var(--navy);
+}
+.page-privacy a:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 3px;
+}
+
 /* ────────────────────────────────────────────────────────────────────
    4. Движение: те же длительности, что в v10, и полный покой при reduce
    ──────────────────────────────────────────────────────────────────── */
