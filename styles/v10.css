@@ -124,7 +124,7 @@ button { font: inherit; color: inherit; }
 .link-arrow {
   display: inline-flex; align-items: center; gap: 8px;
   font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: none;
-  border-bottom: 1px solid var(--rule); padding-bottom: 3px; min-height: 32px;
+  border-bottom: 1px solid var(--fg-3); padding-bottom: 3px; min-height: 32px;
 }
 .link-arrow:hover { border-bottom-color: var(--navy); }
 .link-arrow .i { transition: transform 160ms var(--ease); }
@@ -246,6 +246,15 @@ button { font: inherit; color: inherit; }
   font-variant-numeric: tabular-nums;
 }
 .fact__n--sm { font-size: clamp(1.05rem, .95rem + .35vw, 1.3rem); line-height: 1.15; padding-top: 4px; }
+/* Часы — такое же число, как «4,8» и «2009»: в одной полосе один масштаб.
+   «HUNTER» остаётся подписью (--sm), это не число. */
+.fact__n--time {
+  font-size: clamp(1.5rem, 1.2rem + .9vw, 2rem); line-height: 1; padding-top: 0;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .fact__n--time { font-size: 21px; }
+}
 .fact__l { margin-top: 5px; font-size: 13px; font-weight: 600; color: var(--fg); }
 .fact__note { font-size: 12.5px; line-height: 1.4; color: var(--fg-2); }
 
@@ -420,7 +429,7 @@ button { font: inherit; color: inherit; }
 .price__n { font-size: 15px; line-height: 1.3; color: var(--fg); }
 .price__v { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
 .price__v b {
-  font-family: var(--font-display); font-size: 14.5px; font-weight: 500; color: var(--navy);
+  font-family: var(--font-display); font-size: 17px; font-weight: 500; color: var(--navy);
   white-space: nowrap; font-variant-numeric: tabular-nums;
 }
 .price__v i { font-style: normal; font-size: 11.5px; line-height: 1.3; color: var(--fg-3); }

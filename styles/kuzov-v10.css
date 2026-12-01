@@ -11,11 +11,11 @@
 /* ── Хлебные крошки: путь до страницы, а не второе меню ─────────────────
    Одна строка под шапкой, тот же ритм, что у .eyebrow. Ссылка — только
    «Главная»; текущая страница не кликается и помечена aria-current. */
-.crumbs { padding-top: 12px; }
+.crumbs { padding-top: 12px; padding-bottom: 8px; }
 .crumbs__list {
   display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px;
   margin: 0; padding: 0; list-style: none;
-  font-size: 12.5px; line-height: 1.4; color: var(--fg-2);
+  font-size: 13px; line-height: 1.4; color: var(--fg-2);
 }
 .crumbs__list li { display: inline-flex; align-items: center; min-width: 0; }
 .crumbs__list li + li::before {
@@ -23,8 +23,8 @@
 }
 .crumbs__list a {
   color: var(--navy); text-decoration: none;
-  border-bottom: 1px solid var(--rule);
-  padding-block: 3px;
+  border-bottom: 1px solid var(--fg-3);
+  padding-block: 4px;
 }
 .crumbs__list a:hover { border-bottom-color: var(--navy); }
 .crumbs__list a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
