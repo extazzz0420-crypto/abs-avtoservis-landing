@@ -1,0 +1,24 @@
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Ремонт ходовой и тормозов",
+  "serviceType": "Ремонт ходовой части и тормозной системы",
+  "url": "{{BASE}}/remont-hodovoy/",
+  "areaServed": {
+    "@type": "City",
+    "name": "Волгоград"
+  },
+  "provider": {
+    "@type": "AutoRepair",
+    "name": "АБС-Автосервис",
+    "telephone": "+7-937-085-48-88",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "ул. Полоненко, 15Б",
+      "addressLocality": "Волгоград",
+      "addressRegion": "Волгоградская область",
+      "postalCode": "400081",
+      "addressCountry": "RU"
+    }
+  }
+}

@@ -3,7 +3,7 @@
   "base_url": "",
   "index_allowed": false,
   "site_name": "АБС-Автосервис",
-  "index_pages": ["index.html", "kuzov/index.html", "privacy/index.html"],
+  "index_pages": ["index.html", "ceny/index.html", "kuzov/index.html", "remont-hodovoy/index.html", "diagnostika/index.html", "privacy/index.html"],
   "default_og_image": "/assets/img/og-index-1200.jpg",
   "max_enabled": false,
   "max_ready": false,

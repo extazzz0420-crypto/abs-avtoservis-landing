@@ -26,6 +26,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync } from 'node:fs';
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { renderPrices } from './prices-render.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -124,7 +125,10 @@ const applyRobots = (html, rel) => {
 // без домена (боевая демо-сборка) URL/@id заполнить нечем, и блок не вставляется.
 const JSONLD = {
   'index.html': ['auto-repair.json'],
+  'ceny/index.html': ['breadcrumbs-ceny.json'],
   'kuzov/index.html': ['service-kuzov.json', 'breadcrumbs-kuzov.json'],
+  'remont-hodovoy/index.html': ['service-hodovaya.json', 'breadcrumbs-hodovaya.json'],
+  'diagnostika/index.html': ['service-diagnostika.json', 'breadcrumbs-diagnostika.json'],
 };
 const jsonLdFor = (rel) => {
   if (!base) return '';
@@ -156,6 +160,7 @@ for (const rel of manifest) {
   }
 
   let html = readFileSync(src, 'utf8');
+  html = renderPrices(html);
   const pagePath = publicPath(rel);
   const absPage = base ? base + pagePath : null;
 
@@ -259,7 +264,13 @@ if (base) {
   const desc = (indexHtml.match(/<meta\b[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i) || [])[1] || '';
   const links = indexPages.map((rel) => {
     const label = rel === 'index.html' ? 'Главная' : basename(dirname(rel));
-    const name = { kuzov: 'Кузовной ремонт', privacy: 'Обработка персональных данных' }[label] || label;
+    const name = {
+      kuzov: 'Кузовной ремонт',
+      ceny: 'Цены на ремонт и ТО',
+      'remont-hodovoy': 'Ремонт ходовой и тормозов',
+      diagnostika: 'Диагностика автомобиля',
+      privacy: 'Обработка персональных данных',
+    }[label] || label;
     return `- [${name}](${base}${publicPath(rel)})`;
   }).join('\n');
   writeFileSync(join(dist, 'llms.txt'),
