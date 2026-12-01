@@ -101,6 +101,7 @@ styles/order.css
 styles/site.css
 styles/tokens.css
 styles/v10.css
+styles/v18-visual.css
 styles/v6.css
 styles/v7.css
 styles/v8.css
