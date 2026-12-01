@@ -59,7 +59,7 @@
 
   const ensureChat = () => {
     if (!loading) {
-      loading = import('./chat.js?v=6').then((mod) => {
+      loading = import('./chat.js?v=7').then((mod) => {
         if (!initialized) {
           mod.initChat();
           initialized = true;
