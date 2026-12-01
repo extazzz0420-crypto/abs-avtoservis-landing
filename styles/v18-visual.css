@@ -751,7 +751,8 @@
 .khero {
   --kstamp: 336px;
   --kpad: clamp(18px, 2.1vw, 30px);
-  padding-block: 14px 0;
+  /* Отбивка от строки крошек: лист не должен прилипать к колонтитулу. */
+  padding-block: clamp(16px, 1.4vw, 20px) 0;
   border-bottom: 0;
 }
 .khero__grid {
@@ -1541,7 +1542,7 @@
   .khero {
     --kstamp: 0px;
     --kpad: 16px;
-    padding-top: 10px;
+    padding-top: 20px;
   }
   .khero__grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1649,6 +1650,44 @@
   }
 }
 
+
+/* 5.7 Якоря: шапка липкая, её высота меняется с шириной экрана —
+   67 px на ≥901, 100 px на 360–900, 140 px на 320–359 (замер по факту).
+   Цель перехода должна вставать целиком под шапкой с запасом 12 px,
+   иначе заголовок «РАЗДЕЛЫ ПРАЙСА» и разделы прайса уходят под неё. */
+.khero [id],
+.ksec[id],
+.ksec [id],
+.psec[id],
+.psec [id],
+.pindex-rail [id],
+.ksec ~ .sec[id] {
+  scroll-margin-top: 79px;
+}
+
+@media (max-width: 900px) {
+  .khero [id],
+  .ksec[id],
+  .ksec [id],
+  .psec[id],
+  .psec [id],
+  .pindex-rail [id],
+  .ksec ~ .sec[id] {
+    scroll-margin-top: 112px;
+  }
+}
+
+@media (max-width: 359px) {
+  .khero [id],
+  .ksec[id],
+  .ksec [id],
+  .psec[id],
+  .psec [id],
+  .pindex-rail [id],
+  .ksec ~ .sec[id] {
+    scroll-margin-top: 152px;
+  }
+}
 
 /* ────────────────────────────────────────────────────────────────────
    6. Клиентские страницы: /zapis/ и /order/ — тот же лист
@@ -1945,6 +1984,16 @@
   text-transform: uppercase;
   color: var(--fg-3);
   text-decoration: none;
+}
+/* Ссылки документа: текст 17–21 px по высоте, зона нажатия 24 px.
+   Padding расширяет бокс, отрицательный margin возвращает строку на место —
+   ни одно положение на экране не меняется. */
+.page-privacy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding-block: 4px;
+  margin-block: -4px;
 }
 .page-privacy .top__back:hover {
   color: var(--navy);
