@@ -363,3 +363,9 @@ body.has-mbar { padding-bottom: 76px; }
 @media (min-width: 901px) and (max-width: 1100px) {
   .kfacts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Заголовок заявки на кузовной не sticky: под ним сразу идут подсказки,
+   и при прокрутке заголовок наезжал на их текст. Оставляем в потоке. */
+@media (min-width: 901px) {
+  .ksec--deep .leadsec__head { position: static; }
+}
