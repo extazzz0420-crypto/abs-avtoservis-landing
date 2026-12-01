@@ -96,11 +96,92 @@ export function indexLinks() {
     `</a></li>`).join('\n');
 }
 
+const ICONS = {
+  tehobsluzhivanie: '<path d="M12 3c3 3.6 6 7 6 10.2A6 6 0 0 1 6 13.2C6 10 9 6.6 12 3z"/><path d="M9.5 14.2a2.7 2.7 0 0 0 2.5 2.6"/>',
+  diagnostika: '<path d="M3 12h3.4l2.2-5.6 3 11.2 2.4-7 1.6 3.4H21"/>',
+  hodovaya: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>',
+  shinomontazh: '<circle cx="12" cy="12" r="8.2"/><path d="M12 6.4v2.2M12 15.4v2.2M6.4 12h2.2M15.4 12h2.2"/><circle cx="12" cy="12" r="2.2"/>',
+  'shod-razval': '<circle cx="12" cy="12" r="8.2"/><path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2"/><circle cx="12" cy="12" r="1.2"/>',
+  kondicionery: '<path d="M12 2.8v18.4M4 7.2l16 9.6M20 7.2 4 16.8"/><path d="M9.4 4.6 12 7.2l2.6-2.6M9.4 19.4 12 16.8l2.6 2.6"/>',
+  kuzov: '<path d="M3.4 15.4v-2.1c0-.5.2-1 .6-1.3l1.7-1.4 2.4-3.1c.3-.4.8-.6 1.2-.6h4.3c.5 0 .9.2 1.2.6l2.4 3.1 1.7 1.4c.4.3.6.8.6 1.3v2.1"/><path d="M3.4 15.4h17.2"/><circle cx="7.3" cy="16.6" r="1.7"/><circle cx="16.7" cy="16.6" r="1.7"/>',
+  vmjatiny: '<path d="M4 20l5.2-5.2M14.8 4.6l4.6 4.6-2.4 2.4-4.6-4.6z"/><path d="M11.2 9.4l3.4 3.4M7.6 16.4a3.4 3.4 0 0 1 4.8 4.8"/>',
+  prochee: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/>',
+};
+
+// Полный прайс на главной: те же данные, что на /ceny/, в аккордеонах.
+// Иначе владелец меняет цену в боте, /ceny/ обновляется, а главная остаётся старой.
+export function fullBlock() {
+  ensure();
+  const items = PRICE_SECTIONS.map((s) => {
+    const rows = s.items.map((i) => {
+      const note = i.note ? `<i>${esc(i.note)}</i>` : '';
+      return `<li class="pg__row"><span class="pg__t">${esc(i.title)}${note}</span><span class="pg__v">${money(i.price)}</span></li>`;
+    }).join('\n            ');
+    return `        <details class="pg">
+          <summary>
+            <span class="pg__i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.slug] || ''}</svg></span>
+            <span class="pg__name">${esc(s.title)}</span>
+            <span class="pg__count">${s.items.length}&nbsp;${workWord(s.items.length)}</span>
+            <span class="pg__from">${money(s.from)}</span>
+            <span class="pg__chev" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
+          </summary>
+          <ul class="pg__body">
+            ${rows}
+          </ul>
+        </details>`;
+  }).join('\n');
+  return `<div class="pg-list" id="price-full">\n${items}\n      </div>`;
+}
+
+const SHOWCASE = [
+  { code: 'diag_suspension' },
+  { code: 'to_engine_oil' },
+  { code: 'tire_set_complect' },
+  { code: 'ac_refill', note: 'плюс фреон' },
+  { code: 'body_wing_repair_paint' },
+  { code: 'dent_removal_up_to_3cm', note: 'до 3 см' },
+];
+
+const findItem = (code) => {
+  ensure();
+  for (const s of PRICE_SECTIONS) {
+    const it = s.items.find((i) => i.code === code);
+    if (it) return it;
+  }
+  throw new Error(`prices-render: нет позиции «${code}»`);
+};
+
+export function showcaseBlock() {
+  return SHOWCASE.map(({ code, note }) => {
+    const it = findItem(code);
+    const n = note ?? it.note;
+    return `<li class="price"><span class="price__n">${esc(it.title)}</span><span class="price__v"><b>${money(it.price)}</b>${n ? `<i>${esc(n)}</i>` : ''}</span></li>`;
+  }).join('\n');
+}
+
+export function listItems(slug) {
+  const s = section(slug);
+  return s.items.map((i) => `<li><span>${esc(i.title)}</span><b>${money(i.price)}</b></li>`).join('\n');
+}
+
+const itemLi = (code) => {
+  const it = findItem(code);
+  return `<li><span>${esc(it.title)}</span><b>${money(it.price)}</b></li>`;
+};
+
 export function renderPrices(html) {
+  html = html.replace(/(<!--\s*prices:full:start\s*-->)[\s\S]*?(<!--\s*prices:full:end\s*-->)/i,
+    (_, a, b) => `${a}\n${fullBlock()}\n      ${b}`);
   html = html.replace(/<!--\s*PRICES:ROWS:([a-z0-9-]+)\s*-->/g, (_, slug) => rowsFor(slug));
+  html = html.replace(/<!--\s*PRICES:LIST:([a-z0-9-]+)\s*-->/g, (_, slug) => listItems(slug));
+  html = html.replace(/<!--\s*PRICES:ITEM_LI:([a-z0-9_-]+)\s*-->/g, (_, code) => itemLi(code));
+  html = html.replace(/<!--\s*PRICES:ITEM:([a-z0-9_-]+)\s*-->/g, (_, code) => money(findItem(code).price));
+  html = html.replace(/<!--\s*PRICES:SHOWCASE\s*-->/g, () => showcaseBlock());
   html = html.replace(/<!--\s*PRICES:COUNT:([a-z0-9-]+)\s*-->/g, (_, slug) => String(section(slug).items.length));
   html = html.replace(/<!--\s*PRICES:FROM:([a-z0-9-]+)\s*-->/g, (_, slug) => money(section(slug).from));
   html = html.replace(/<!--\s*PRICES:MIN:([a-z0-9-]+)\s*-->/g, (_, slug) => money(section(slug).min));
+  html = html.replace(/<!--\s*PRICES:TOTAL\s*-->/g, () => String(PRICE_SECTIONS.reduce((n, s) => n + s.items.length, 0)));
+  html = html.replace(/<!--\s*PRICES:SECTIONS\s*-->/g, () => String(PRICE_SECTIONS.length));
   html = html.replace(/<!--\s*PRICES:INDEX\s*-->/g, () => indexLinks());
   const left = html.match(/<!--\s*PRICES:[^>]*-->/);
   if (left) throw new Error(`prices-render: не заменён маркер ${left[0]}`);
