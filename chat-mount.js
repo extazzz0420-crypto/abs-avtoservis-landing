@@ -18,8 +18,10 @@
   if (!widget || !toggle) return;
 
   /* ── 1. Появление ─────────────────────────────────────────────────────
-     Показываем после 55 % первого экрана и прячем над формами: у формы
-     главное действие — заявка, а не переписка. Правило не менялось. */
+     Показываем после 55 % первого экрана и только когда форма заявки осталась
+     выше: у формы главное действие — заявка, а не переписка. Вход в разговор
+     на первом экране и в блоке «Что случилось?» живёт отдельно и от этой
+     кнопки не зависит. */
   const formCards = ['lead-card', 'estimate']
     .map((id) => document.getElementById(id))
     .filter(Boolean);
@@ -34,11 +36,12 @@
   let wasVisible = null;
   const reveal = () => {
     const pastFold = window.scrollY > window.innerHeight * 0.55;
-    const overForm = formCards.some((node) => {
-      const rect = node.getBoundingClientRect();
-      return rect.top < window.innerHeight * 0.85 && rect.bottom > window.innerHeight * 0.15;
-    });
-    const next = pastFold && !overForm;
+    // Кнопка — не второй главный CTA: она появляется только после того, как
+    // карточка заявки ушла выше, и не накрывает ни форму, ни строки ситуаций,
+    // ни блок «разговор». До формы в чат ведут hero и блок.
+    const toggleRect = toggle.getBoundingClientRect();
+    const pastForm = formCards.every((node) => node.getBoundingClientRect().bottom < toggleRect.top);
+    const next = pastFold && pastForm;
     if (next === wasVisible) return;
     wasVisible = next;
     setVisible(next);
