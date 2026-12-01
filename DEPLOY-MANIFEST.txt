@@ -57,11 +57,14 @@ assets/img/map-abs-z16-480.avif
 assets/img/map-abs-z16-480.webp
 assets/img/og-index-1200.jpg
 assets/img/og-kuzov-1200.jpg
+ceny/index.html
 chat-mount.js
 chat.js
+data/prices.json
 demo/index.html
 demo/qr-bot.svg
 demo/qr-site.svg
+diagnostika/index.html
 form.js
 index.html
 kuzov.html
@@ -86,7 +89,9 @@ presentation/index.html
 presentation/tokens.css
 prices-fallback.js
 privacy/index.html
+remont-hodovoy/index.html
 site-config.json
+styles/ceny-v10.css
 styles/chat.css
 styles/kuzov-v10.css
 styles/kuzov.css
