@@ -1,0 +1,439 @@
+{
+  "_comment": "Снимок прайса из API. Менять цены здесь нельзя: источник — abs.price_items, правка через меню владельца/бота, затем node tools/prices-pull.mjs.",
+  "source": "http://127.0.0.1:8088/api/abs/v1/prices",
+  "pulled_at": "2026-12-01T05:26:51.556Z",
+  "api_updated_at": "2026-12-01T04:50:26.394906+00:00",
+  "currency": "RUB",
+  "draft": true,
+  "anchors": {
+    "Шиномонтаж": "tire_set_complect",
+    "Диагностика": "diag_suspension",
+    "Кондиционеры": "ac_refill",
+    "Кузовной ремонт": "body_wing_repair_paint",
+    "Удаление вмятин": "dent_removal_up_to_3cm",
+    "Техобслуживание": "to_engine_oil"
+  },
+  "categories": [
+    {
+      "items": [
+        {
+          "code": "shod_razval_one_axle_sedan",
+          "note": "одна ось, седан",
+          "price": 1800,
+          "title": "3D Сход-развал",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "shod_razval_two_axles_sedan",
+          "note": "две оси, седан",
+          "price": 2200,
+          "title": "3D Сход-развал",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Сход-развал"
+    },
+    {
+      "items": [
+        {
+          "code": "diag_error_scan",
+          "note": "",
+          "price": 1200,
+          "title": "Сканирование ошибок",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "diag_suspension",
+          "note": "",
+          "price": 600,
+          "title": "Диагностика подвески",
+          "anchor": true,
+          "price_from": true
+        },
+        {
+          "code": "diag_pre_purchase",
+          "note": "",
+          "price": 2600,
+          "title": "Проверка перед покупкой",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "diag_body_defects",
+          "note": "",
+          "price": 600,
+          "title": "Проверка дефектов кузова",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Диагностика"
+    },
+    {
+      "items": [
+        {
+          "code": "body_wing_repair_paint",
+          "note": "",
+          "price": 16000,
+          "title": "Ремонт и покраска крыла",
+          "anchor": true,
+          "price_from": true
+        },
+        {
+          "code": "body_door_repair_paint",
+          "note": "",
+          "price": 20000,
+          "title": "Ремонт и покраска двери",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "body_sill_repair_paint",
+          "note": "",
+          "price": 18000,
+          "title": "Ремонт и покраска порога",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "body_bumper_paint_install",
+          "note": "",
+          "price": 16000,
+          "title": "Покраска бампера, установка",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "body_hood_repair_paint",
+          "note": "",
+          "price": 20000,
+          "title": "Ремонт и покраска капота",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "body_roof_repair_paint",
+          "note": "",
+          "price": 26000,
+          "title": "Ремонт и покраска крыши",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "body_trunk_lid_repair_paint",
+          "note": "",
+          "price": 18000,
+          "title": "Ремонт и покраска крышки багажника",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Кузовной ремонт"
+    },
+    {
+      "items": [
+        {
+          "code": "brake_disc_turning_with_removal",
+          "note": "за 1 диск, со снятием с автомобиля",
+          "price": 2500,
+          "title": "Проточка тормозного диска (со снятием)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "brake_disc_turning_without_removal",
+          "note": "за 1 диск, без снятия с автомобиля",
+          "price": 2500,
+          "title": "Проточка тормозного диска (без снятия)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_stabilizer_bushings",
+          "note": "",
+          "price": 1600,
+          "title": "Замена втулок стабилизатора",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_stabilizer_link",
+          "note": "",
+          "price": 800,
+          "title": "Замена стойки стабилизатора",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_rear_shock_absorber",
+          "note": "",
+          "price": 1200,
+          "title": "Замена заднего амортизатора",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_front_shock_absorber",
+          "note": "",
+          "price": 2200,
+          "title": "Замена переднего амортизатора",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_brake_pads",
+          "note": "",
+          "price": 1200,
+          "title": "Замена тормозных колодок",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_rear_brake_pads_drum",
+          "note": "",
+          "price": 2600,
+          "title": "Замена задних колодок (барабан)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_brake_disc",
+          "note": "",
+          "price": 1200,
+          "title": "Замена тормозного диска",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "susp_clutch",
+          "note": "",
+          "price": 7000,
+          "title": "Замена сцепления",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Ходовая и тормоза"
+    },
+    {
+      "items": [
+        {
+          "code": "ac_cooling_radiator_remove_install",
+          "note": "",
+          "price": 4500,
+          "title": "Снять/установить радиатор охлаждения",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "ac_compressor_remove_install",
+          "note": "",
+          "price": 3500,
+          "title": "Снять/установить компрессор кондиционера",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "ac_compressor_pulley_bearing",
+          "note": "",
+          "price": 3500,
+          "title": "Замена подшипника шкива компрессора кондиционера",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "ac_refill",
+          "note": "плюс стоимость фреона",
+          "price": 2500,
+          "title": "Заправка кондиционера",
+          "anchor": true,
+          "price_from": true
+        }
+      ],
+      "category": "Кондиционеры"
+    },
+    {
+      "items": [
+        {
+          "code": "tire_set_complect",
+          "note": "снятие и установка колеса, демонтаж и монтаж шины, стендовая балансировка",
+          "price": 2000,
+          "title": "Комплект «Шиномонтаж»",
+          "anchor": true,
+          "price_from": true
+        },
+        {
+          "code": "tire_patch_on_removed_wheel",
+          "note": "",
+          "price": 300,
+          "title": "Установка латки на снятом колесе",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "tire_stand_balancing",
+          "note": "",
+          "price": 200,
+          "title": "Стендовая балансировка колеса",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "tire_side_cut_repair",
+          "note": "",
+          "price": 2000,
+          "title": "Ремонт бокового пореза",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Шиномонтаж"
+    },
+    {
+      "items": [
+        {
+          "code": "to_engine_oil",
+          "note": "",
+          "price": 1200,
+          "title": "Замена масла в ДВС",
+          "anchor": true,
+          "price_from": true
+        },
+        {
+          "code": "to_mt_oil",
+          "note": "",
+          "price": 800,
+          "title": "Замена масла в МКПП",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_at_oil",
+          "note": "",
+          "price": 1400,
+          "title": "Замена масла в АКПП",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_coolant",
+          "note": "",
+          "price": 1400,
+          "title": "Замена охлаждающей жидкости",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_power_steering_oil",
+          "note": "",
+          "price": 1400,
+          "title": "Замена масла ГУР",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_air_filter",
+          "note": "",
+          "price": 400,
+          "title": "Замена воздушного фильтра",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_cabin_filter",
+          "note": "",
+          "price": 400,
+          "title": "Замена салонного фильтра",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_fuel_filter_external",
+          "note": "",
+          "price": 600,
+          "title": "Замена топливного фильтра (выносной)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_fuel_filter_in_tank",
+          "note": "",
+          "price": 2500,
+          "title": "Замена топливного фильтра (в баке)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_at_filter_pan_removal",
+          "note": "",
+          "price": 3600,
+          "title": "Замена фильтра АКПП (снятие поддона)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_spark_plugs_set",
+          "note": "",
+          "price": 1400,
+          "title": "Замена свечей зажигания (комплект)",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "to_timing_belt",
+          "note": "",
+          "price": 5500,
+          "title": "Замена ремня ГРМ",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Техобслуживание"
+    },
+    {
+      "items": [
+        {
+          "code": "dent_removal_up_to_3cm",
+          "note": "вмятина размером до 3 см; без учёта демонтажа деталей",
+          "price": 2000,
+          "title": "Удаление вмятины без покраски",
+          "anchor": true,
+          "price_from": true
+        },
+        {
+          "code": "dent_removal_up_to_5cm",
+          "note": "вмятина размером до 5 см; без учёта демонтажа деталей",
+          "price": 4000,
+          "title": "Удаление вмятины без покраски",
+          "anchor": false,
+          "price_from": true
+        },
+        {
+          "code": "dent_removal_up_to_8cm",
+          "note": "вмятина размером до 8 см; без учёта демонтажа деталей",
+          "price": 6000,
+          "title": "Удаление вмятины без покраски",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Удаление вмятин"
+    },
+    {
+      "items": [
+        {
+          "code": "normohour",
+          "note": "",
+          "price": 1000,
+          "title": "Нормочас работ",
+          "anchor": false,
+          "price_from": true
+        }
+      ],
+      "category": "Прочее"
+    }
+  ]
+}
