@@ -61,6 +61,8 @@ let ui = null;
 const state = {
   open: false,
   openSource: '', // вход, которым панель открыли: hero, block, launcher, slug чипа
+  opener: null, // элемент, на который вернуть фокус после закрытия
+  prevInert: [], // что было inert до открытия: восстановить ровно как было
   sentPresets: new Set(), // какой чип уже отправил сообщение — второй раз не шлём
   token: '',
   lastId: '',
@@ -689,13 +691,77 @@ function forgetChatSession() {
 // панель
 // ---------------------------------------------------------------------------
 
+/** Всё, что можно нажать в открытой панели, — для ловушки Tab. */
+function focusableInPanel() {
+  if (!ui || !ui.panel) return [];
+  const selector =
+    'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), ' +
+    'select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return [...ui.panel.querySelectorAll(selector)].filter(
+    (el) => !el.hidden && el.offsetParent !== null && getComputedStyle(el).visibility !== 'hidden',
+  );
+}
+
+function trapFocus(event) {
+  if (event.key !== 'Tab') return;
+  const items = focusableInPanel();
+  if (items.length < 2) return;
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (event.shiftKey && document.activeElement === first) {
+    event.preventDefault();
+    last.focus({ preventScroll: true });
+  } else if (!event.shiftKey && document.activeElement === last) {
+    event.preventDefault();
+    first.focus({ preventScroll: true });
+  }
+}
+
+/**
+ * Фокус на переписке: фон гаснет и размывается, страница становится inert,
+ * Tab ходит только по панели. На закрытии возвращаем ровно прежнее состояние.
+ */
+function setFocusMode(on) {
+  if (!ui || !ui.backdrop) return;
+  const { backdrop, panel } = ui;
+
+  if (on) {
+    state.prevInert = [];
+    for (const el of document.body.children) {
+      if (el === ui.root || el.tagName === 'SCRIPT' || el.tagName === 'STYLE' || el.tagName === 'LINK') continue;
+      state.prevInert.push([el, el.inert]);
+      el.inert = true;
+    }
+    panel.setAttribute('aria-modal', 'true');
+    document.documentElement.classList.add('chat-focus');
+    backdrop.hidden = false;
+    requestAnimationFrame(() => {
+      if (state.open) backdrop.classList.add('is-on');
+    });
+    return;
+  }
+
+  backdrop.classList.remove('is-on');
+  window.setTimeout(() => {
+    if (!state.open) backdrop.hidden = true;
+  }, 240);
+  panel.removeAttribute('aria-modal');
+  document.documentElement.classList.remove('chat-focus');
+  for (const [el, prev] of state.prevInert) {
+    if (el.isConnected) el.inert = prev;
+  }
+  state.prevInert = [];
+}
+
 function openPanel() {
   if (state.open) return;
   state.open = true;
+  state.opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   ui.panel.hidden = false;
   ui.root.classList.add('is-open');
   ui.toggle.setAttribute('aria-expanded', 'true');
   syncDoors(true);
+  setFocusMode(true);
   updateSubtitle();
   updateAskPhone();
   resizeInput();
@@ -716,8 +782,12 @@ function closePanel() {
   ui.root.classList.remove('is-open');
   ui.toggle.setAttribute('aria-expanded', 'false');
   syncDoors(false);
+  setFocusMode(false);
   stopPolling();
-  ui.toggle.focus({ preventScroll: true });
+  const target =
+    state.opener && state.opener.isConnected && state.opener.offsetParent !== null ? state.opener : ui.toggle;
+  target.focus({ preventScroll: true });
+  state.opener = null;
 }
 
 /** Все входы в чат (hero, блок, кнопка) говорят скринридеру одно состояние. */
@@ -867,6 +937,8 @@ function wireEvents() {
     else openChatEntry('launcher');
   });
 
+  ui.panel.addEventListener('keydown', trapFocus);
+
   ui.close.addEventListener('click', () => {
     closePanel();
   });
@@ -972,6 +1044,16 @@ export function initChat() {
     typing: null,
   };
   if (!ui.panel || !ui.toggle || !ui.log || !ui.form || !ui.input || !ui.send) return;
+
+  // Завеса создаётся здесь, а не в разметке: чат остаётся самодостаточным
+  // компонентом, страницу можно менять без правки HTML.
+  const backdrop = document.createElement('div');
+  backdrop.className = 'chat-backdrop';
+  backdrop.hidden = true;
+  backdrop.setAttribute('aria-hidden', 'true');
+  backdrop.addEventListener('click', closePanel);
+  root.prepend(backdrop);
+  ui.backdrop = backdrop;
 
   // Битые значения из прошлых версий не должны ломать первый запрос.
   const storedToken = storageGet(localStorage, KEYS.token) || '';

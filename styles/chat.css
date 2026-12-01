@@ -59,6 +59,40 @@
 
 .chat-panel[hidden] { display: none; }
 
+/* ── Фокус на переписке ───────────────────────────────────────────────
+   Открытая панель — единственный активный слой: страница под ней гаснет
+   и размывается, клики по фону закрывают чат. Это не модальное окно
+   поверх сайта, а пауза страницы на время разговора. */
+.chat-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 53;
+  background: rgba(7, 32, 63, 0.46);
+  -webkit-backdrop-filter: blur(6px) saturate(0.9);
+  backdrop-filter: blur(6px) saturate(0.9);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 220ms var(--ease);
+}
+
+.chat-backdrop.is-on { opacity: 1; }
+.chat-backdrop[hidden] { display: none; }
+
+.chat-widget.is-open .chat-panel {
+  box-shadow: 0 28px 80px rgba(7, 32, 63, 0.38);
+  transform: none;
+}
+
+.chat-panel {
+  transform: translateY(8px) scale(0.985);
+  transition: transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+/* Пока чат открыт, страница не прокручивается под пальцем/колесом. */
+html.chat-focus,
+html.chat-focus body { overflow: hidden; }
+html.chat-focus body { overscroll-behavior: none; }
+
 .chat-head {
   display: flex;
   align-items: flex-start;
@@ -422,9 +456,9 @@
 .chat-when-input::placeholder { color: var(--fg-3); }
 
 .chat-when-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--navy);
   outline-offset: 0;
-  border-color: var(--accent);
+  border-color: var(--navy);
 }
 
 .chat-when-save {
@@ -479,9 +513,9 @@
 .chat-input::placeholder { color: var(--fg-3); }
 
 .chat-input:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--navy);
   outline-offset: 0;
-  border-color: var(--accent);
+  border-color: var(--navy);
 }
 
 .chat-send {
@@ -574,6 +608,8 @@
 @media (prefers-reduced-motion: reduce) {
   .chat-toggle,
   .chat-widget.is-visible .chat-toggle,
+  .chat-backdrop,
+  .chat-panel,
   .chat-close,
   .chat-call,
   .chat-ask-phone-btn,
