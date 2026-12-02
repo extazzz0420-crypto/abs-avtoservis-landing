@@ -1483,14 +1483,15 @@ body.v19 .hero__cta,
 body.v19 .hero__meta {
   transition: opacity 520ms var(--v19-ease-in), transform 520ms var(--v19-ease-in), clip-path 520ms var(--v19-ease-in);
 }
-/* Предсостояние живёт только под .js и только до .hero-ready. */
-.js body.v19 .hero__title,
+/* Предсостояние живёт только под .js и только до .hero-ready.
+   H1 не скрываем: иначе LCP ждёт конца анимации. Заголовок — опора
+   первого экрана, он должен быть в первом кадре. */
 .js body.v19 .hero__lede,
 .js body.v19 .hero__cta {
   opacity: 0;
   transform: translateY(14px);
 }
-.js body.v19 .hero__title { clip-path: inset(0 0 100% 0); transform: none; }
+.js body.v19 .hero__title { opacity: 1; transform: none; clip-path: none; }
 .js body.v19 .hero__meta { opacity: 0; }
 .js body.v19 .hero--main .sheet { opacity: 0; transform: scale(0.985) translateY(10px); }
 .js body.v19 .hero--main .sheet { transition: opacity 480ms var(--v19-ease-in) 80ms, transform 480ms var(--v19-ease-in) 80ms; }
@@ -1525,4 +1526,58 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
   body.v19 { --v21-sec: 56px; }
   body.v19 .hero--main .hero__title { letter-spacing: -0.04em; }
   body.v19 #situations .sit__h { font-size: 16.5px; }
+}
+
+/* ── V21.1: мобильный стенд снова со схемой, крупнее на десктопе ─────── */
+
+@media (min-width: 901px) {
+  body.v19 .hero--main .sheet__gauge svg {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 900px) {
+  body.v19 .hero--main .sheet {
+    min-height: 0;
+    padding-block: 16px 14px;
+    flex-wrap: nowrap;
+  }
+  body.v19 .hero--main .sheet__gauge {
+    display: flex;
+    flex: 0 0 auto;
+    width: 100%;
+    padding-block: 10px;
+  }
+  body.v19 .hero--main .sheet__gauge svg {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    max-height: none;
+  }
+}
+
+/* ── V21.1: пустая колонка «Примечание» не занимает треть таблицы ────── */
+
+@supports selector(:has(*)) {
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable thead th:nth-child(3),
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable td.ptable__note {
+    display: none;
+  }
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable thead th:nth-child(1) {
+    width: 72%;
+  }
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable thead th:nth-child(2) {
+    width: 28%;
+  }
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable th:nth-child(2),
+  body.v19 .psec:not(:has(.ptable__note:not(:empty))) .ptable td:nth-child(2) {
+    text-align: right;
+  }
+}
+
+/* На 320 ползунок масштаба не помещается в карту и дублирует «Как доехать»:
+   карта остаётся, управление скрываем. */
+@media (max-width: 360px) {
+  body.v19 .ct__map-zoom { display: none; }
 }
