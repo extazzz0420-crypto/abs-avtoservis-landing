@@ -1549,6 +1549,16 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
     width: 100%;
     padding-block: 10px;
   }
+  /* На телефоне номер возвращаем в шапку: звонок — самый короткий путь
+     для срочной поломки, а нижняя панель появляется только после hero. */
+  body.v19 .hd__tel {
+    display: inline-flex;
+    margin-left: auto;
+    min-height: 40px;
+    font-size: 13px;
+    color: var(--v19-ink);
+    white-space: nowrap;
+  }
   body.v19 .hero--main .sheet__gauge svg {
     width: 100%;
     max-width: 100%;
