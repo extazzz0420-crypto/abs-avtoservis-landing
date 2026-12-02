@@ -399,11 +399,17 @@
 
 /* ── 10. Ритм секций: моно-индекс 01 / 07 на десктопе ────────────────── */
 
+/* Индекс секции 01 / 07. Кузовной и контакты собраны не на .sec__head,
+   а на своих заголовках — стиль тот же, иначе нумерация обрывалась на 05. */
 @media (min-width: 901px) {
-  .v19 .sec__head[data-idx] {
+  .v19 .sec__head[data-idx],
+  .v19 .kz__copy[data-idx],
+  .v19 .ct__copy[data-idx] {
     position: relative;
   }
-  .v19 .sec__head[data-idx]::after {
+  .v19 .sec__head[data-idx]::after,
+  .v19 .kz__copy[data-idx]::after,
+  .v19 .ct__copy[data-idx]::after {
     content: attr(data-idx);
     position: absolute;
     top: 4px;
@@ -705,6 +711,38 @@
   animation: v20-wipe 460ms var(--v19-ease-in) 80ms both;
 }
 
+/* ── Строка под прайсом: примечание + ответ про свои запчасти + ссылка ── */
+
+.v19 .prices__all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+}
+.v19 .prices__part {
+  /* balance, а не pretty: две строки делятся поровну и союз «и» не висит
+     в конце первой строки на 320. Текст при этом не правится. */
+  text-wrap: balance;
+}
+.v19 .prices__sep {
+  align-self: center;
+  flex: none;
+  width: 1px;
+  height: 13px;
+  background: var(--v19-rule);
+}
+@media (max-width: 600px) {
+  .v19 .prices__all {
+    gap: 4px 0;
+  }
+  .v19 .prices__sep {
+    display: none;
+  }
+  .v19 .prices__part {
+    flex: 1 1 100%;
+  }
+}
+
 /* ── Прайс-аккордеон: 240 мс, grid-строки через ::details-content ────── */
 
 .v19 .pg-list {
@@ -750,6 +788,72 @@
   .v19 .quote {
     flex: 0 0 86%;
     scroll-snap-align: start;
+  }
+}
+
+/* ── Стенд HUNTER на телефоне: чертёж вместо пустой плашки ────────────
+   v19-orion.css на ≤900 скрывал .sheet__gauge («шильдик и шкала, без
+   чертежа»), v18 сжимал его до 74 px. Карточка превращалась в тёмный
+   прямоугольник 130 px. Схема — главная иллюстрация блока: возвращаем её
+   отдельной строкой, шкалу оставляем скрытой (на 250 px деления не читаются),
+   отступы поджимаем: на 390 карточка 325 px. */
+
+@media (max-width: 900px) {
+  .v19 .hero .sheet {
+    max-width: 480px;
+    padding: 12px 14px 10px;
+    /* gap 12 px плюс собственные margin'ы детей давали двойные зазоры. */
+    gap: 0;
+  }
+  .v19 .hero .sheet__head {
+    padding-bottom: 6px;
+  }
+  .v19 .hero .sheet__gauge {
+    display: block;
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 4px 0 6px;
+    padding: 0;
+  }
+  .v19 .hero .sheet__gauge svg {
+    max-width: 100%;
+  }
+  /* Скрытая шкала оставляла 18 px пустых полей — карточка росла впустую. */
+  .v19 .hero .sheet__scale {
+    display: none;
+    margin: 0;
+  }
+  .v19 .hero .sheet__foot {
+    padding-top: 6px;
+  }
+}
+@media (min-width: 601px) and (max-width: 900px) {
+  .v19 .hero .sheet {
+    max-width: 440px;
+  }
+  .v19 .hero .sheet__gauge svg {
+    max-width: 400px;
+    margin-inline: auto;
+  }
+}
+
+/* ── Кнопка чата на телефоне: вернуть задуманный круг ──────────────────
+   .v19 .btn--ghost (0,2,0) перебивал .chat-toggle из chat.css (0,1,0):
+   кнопка оставалась прозрачной с графитовой иконкой — на тёмном подвале
+   иконка исчезала. Правило ниже специфичнее обоих. */
+
+@media (max-width: 900px) {
+  .v19 .chat-toggle.btn--ghost {
+    background: var(--v19-ink);
+    border-color: var(--v19-ink);
+    border-radius: 50%;
+    color: var(--v19-paper);
+    box-shadow: 0 0 0 2px var(--v19-paper), 0 10px 24px rgb(30 30 28 / 0.18);
+  }
+  .v19 .chat-toggle.btn--ghost:hover {
+    background: #000;
+    border-color: #000;
+    color: var(--v19-paper);
   }
 }
 
