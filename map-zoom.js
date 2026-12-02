@@ -1,5 +1,5 @@
 /* Ползунок масштаба статической карты в блоке контактов.
-   Подложка — заранее отрендеренные PNG-уровни (map-abs-z{13..16}-{360,480}.{avif,webp}),
+   Подложка — заранее отрендеренные PNG-уровни (map-abs-z{13..16}-{360,720}.{avif,webp}),
    поэтому зум работает без внешних API, ключей и сетевых запросов к картографиям:
    меняется только src/srcset выбранного уровня. Рамка у всех уровней одна, точка
    в центре — при смене масштаба маркер остаётся на месте.
@@ -21,11 +21,11 @@
   // Под каждый слот свой файл: 360 px для телефона, 480 px для колонки на десктопе.
   // Один файл на оба не годится: подписи OSM нарисованы в пикселях плитки, и при
   // показе 480-файла в слоте 350 px они становятся мельче на треть.
-  const file = (z, kind) => `assets/img/map-abs-z${z}-${kind.includes('mobile') ? 360 : 480}.${kind.split('-')[0]}`;
+  const file = (z, kind) => `assets/img/map-abs-z${z}-${kind.includes('mobile') ? 360 : 720}.${kind.split('-')[0]}`;
   const clamp = (z) => Math.min(16, Math.max(13, z));
   // Уровни старта: на десктопе «Кварталы», на телефоне «Улицы» — на узком экране
   // район виден и так, а подписи улиц иначе слишком мелкие.
-  const startDesktop = clamp(Number(fig.dataset.zoom) || 14);
+  const startDesktop = clamp(Number(fig.dataset.zoom) || 16);
   const startMobile = clamp(Number(fig.dataset.zoomMobile) || startDesktop);
   // Chrome восстанавливает значение range после перезагрузки — берём уровень из
   // разметки, иначе ползунок может показать «Дома», а карта остаться на «Кварталах».
@@ -35,7 +35,7 @@
   const apply = (z) => {
     current = z;
     layers.forEach((s) => { s.srcset = file(z, s.dataset.map); });
-    img.src = `assets/img/map-abs-z${z}-480.webp`;
+    img.src = `assets/img/map-abs-z${z}-720.webp`;
     img.srcset = img.src;
     range.value = String(z);
     range.setAttribute('aria-valuetext', NAMES[z] || String(z));
