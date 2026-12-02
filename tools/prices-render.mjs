@@ -97,15 +97,18 @@ export function indexLinks() {
 }
 
 const ICONS = {
-  tehobsluzhivanie: '<path d="M12 3c3 3.6 6 7 6 10.2A6 6 0 0 1 6 13.2C6 10 9 6.6 12 3z"/><path d="M9.5 14.2a2.7 2.7 0 0 0 2.5 2.6"/>',
-  diagnostika: '<path d="M3 12h3.4l2.2-5.6 3 11.2 2.4-7 1.6 3.4H21"/>',
-  hodovaya: '<circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3.2"/><path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3"/>',
-  shinomontazh: '<circle cx="12" cy="12" r="8.2"/><path d="M12 6.4v2.2M12 15.4v2.2M6.4 12h2.2M15.4 12h2.2"/><circle cx="12" cy="12" r="2.2"/>',
-  'shod-razval': '<circle cx="12" cy="12" r="8.2"/><path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2"/><circle cx="12" cy="12" r="1.2"/>',
-  kondicionery: '<path d="M12 2.8v18.4M4 7.2l16 9.6M20 7.2 4 16.8"/><path d="M9.4 4.6 12 7.2l2.6-2.6M9.4 19.4 12 16.8l2.6 2.6"/>',
-  kuzov: '<path d="M3.4 15.4v-2.1c0-.5.2-1 .6-1.3l1.7-1.4 2.4-3.1c.3-.4.8-.6 1.2-.6h4.3c.5 0 .9.2 1.2.6l2.4 3.1 1.7 1.4c.4.3.6.8.6 1.3v2.1"/><path d="M3.4 15.4h17.2"/><circle cx="7.3" cy="16.6" r="1.7"/><circle cx="16.7" cy="16.6" r="1.7"/>',
-  vmjatiny: '<path d="M4 20l5.2-5.2M14.8 4.6l4.6 4.6-2.4 2.4-4.6-4.6z"/><path d="M11.2 9.4l3.4 3.4M7.6 16.4a3.4 3.4 0 0 1 4.8 4.8"/>',
-  prochee: '<circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/>',
+  // Один набор: сетка 24, stroke 1.5, currentColor, без заливок и акцентов
+  // (в прайсе акцент уже занят оранжевой кнопкой). V20: перерисованы все
+  // девять, чтобы не смешивать «каплю», «шестерню» и «кружок с делениями».
+  tehobsluzhivanie: '<path d="M12 3.2c2.9 3.6 5.8 7 5.8 10a5.8 5.8 0 0 1-11.6 0c0-3 2.9-6.4 5.8-10z"/><path d="M9.2 14.4h5.6"/>',
+  diagnostika: '<path d="M2.6 13.6h2.6l2.1-6 3.1 10.8 2.6-8.4 1.6 3.6h6.8"/>',
+  hodovaya: '<circle cx="12" cy="15.6" r="4.6"/><path d="M12 2.8v6.2M9.2 9h5.6M9.2 5.6h5.6"/>',
+  shinomontazh: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v2.2M12 17.8V20M4 12h2.2M17.8 12H20M6.3 6.3l1.6 1.6M16.1 16.1l1.6 1.6M17.7 6.3l-1.6 1.6M7.9 16.1l-1.6 1.6"/>',
+  'shod-razval': '<path d="M3.4 19h17.2M3.4 19 17 5.6"/><path d="M10.2 19a7 7 0 0 0 2-4.9"/>',
+  kondicionery: '<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>',
+  kuzov: '<path d="M3.4 15.4v-2.1c0-.5.2-1 .6-1.3l1.7-1.4 2.4-3.1c.3-.4.8-.6 1.2-.6h4.3c.5 0 .9.2 1.2.6l2.4 3.1 1.7 1.4c.4.3.6.8.6 1.3v2.1"/><path d="M3.4 15.4h17.2"/><circle cx="7.3" cy="16.6" r="1.6"/><circle cx="16.7" cy="16.6" r="1.6"/>',
+  vmjatiny: '<rect x="3" y="5" width="18" height="14"/><path d="M7.4 13.8c1.9-1.8 5.3-1.8 7.2 0"/><path d="M11 14v4.2"/>',
+  prochee: '<circle cx="12" cy="12" r="8.4"/><circle cx="8.4" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="15.6" cy="12" r="1" fill="currentColor" stroke="none"/>',
 };
 
 // Полный прайс на главной: те же данные, что на /ceny/, в аккордеонах.
@@ -119,7 +122,7 @@ export function fullBlock() {
     }).join('\n            ');
     return `        <details class="pg">
           <summary>
-            <span class="pg__i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.slug] || ''}</svg></span>
+            <span class="pg__i" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[s.slug] || ''}</svg></span>
             <span class="pg__name">${esc(s.title)}</span>
             <span class="pg__count">${s.items.length}&nbsp;${workWord(s.items.length)}</span>
             <span class="pg__from">${money(s.from)}</span>

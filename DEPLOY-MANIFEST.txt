@@ -127,6 +127,7 @@ styles/v10.css
 styles/v18-visual.css
 styles/v19-orion.css
 styles/v19-pages.css
+styles/v20-polish.css
 styles/v6.css
 styles/v7.css
 styles/v8.css
