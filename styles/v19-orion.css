@@ -449,43 +449,6 @@ body.v19 {
   color: var(--v19-ink);
 }
 
-/* Корешок: три шага приёма, а не список обещаний */
-.v19 .hero__stub {
-  margin: auto 0 0;
-  padding: 18px 0 0;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0;
-  border-top: 1px solid var(--v19-rule);
-}
-.v19 .hero__stub li {
-  align-items: flex-start;
-  gap: 10px;
-  padding: 0 16px 0 0;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--v19-fg-2);
-}
-.v19 .hero__stub li + li {
-  padding-left: 16px;
-  border-left: 1px solid var(--v19-rule-soft);
-}
-.v19 .hero__stub b {
-  font-family: var(--v19-mono);
-  font-size: 10.5px;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  color: var(--v19-ink);
-  padding-top: 2px;
-}
-.v19 .hero__stub b::after {
-  content: "";
-  display: block;
-  width: 14px;
-  height: 2px;
-  margin-top: 5px;
-  background: var(--v19-ink);
-}
-
 /* Панель HUNTER: шалфейный шильдик, чертёж графитом, игла — сигнал */
 .v19 .hero .sheet {
   background: var(--v19-ink);
@@ -821,126 +784,6 @@ body.v19 {
 .v19 #situations .sit:hover > .i {
   color: var(--v19-ink);
   transform: translateX(3px);
-}
-
-/* Блок помощника: шалфейный, спокойный, с одним действием */
-.v19 .talk {
-  margin-top: clamp(24px, 3vw, 36px);
-  background: var(--v19-card);
-  border: 1px solid var(--v19-ink);
-  border-radius: 0;
-  padding: 0;
-}
-.v19 .talk__in {
-  display: grid;
-  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
-  gap: clamp(20px, 3vw, 44px);
-  padding: clamp(22px, 2.6vw, 34px);
-}
-.v19 .talk__k {
-  font-family: var(--v19-mono);
-  font-size: 10.5px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--v19-fg-2);
-}
-.v19 .talk__h {
-  margin-top: 12px;
-  font-family: var(--v19-display);
-  font-weight: 800;
-  font-size: clamp(1.35rem, 1rem + 1.15vw, 1.85rem);
-  line-height: 1.1;
-  letter-spacing: -0.03em;
-  color: var(--v19-ink);
-  max-width: 20ch;
-}
-.v19 .talk__p {
-  margin-top: 12px;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: var(--v19-fg-2);
-  max-width: 44ch;
-}
-.v19 .talk__acts {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 18px;
-  margin-top: 20px;
-}
-.v19 .talk__btn {
-  background: var(--v19-ink);
-  border: 1px solid var(--v19-ink);
-  color: var(--v19-paper);
-  border-radius: var(--v19-r-ctl);
-}
-.v19 .talk__btn:hover {
-  background: #000;
-  color: var(--v19-paper);
-}
-.v19 .talk__alt {
-  font-size: 13.5px;
-  color: var(--v19-ink);
-  border-bottom: 1px solid rgb(30 30 28 / 0.4);
-  text-decoration: none;
-}
-.v19 .talk__alt:hover {
-  border-bottom-color: var(--v19-ink);
-}
-.v19 .talk__note {
-  margin-top: 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #4f5b4b;
-  max-width: 42ch;
-}
-.v19 .talk__demo {
-  background: var(--v19-card);
-  border: 1px solid rgb(30 30 28 / 0.16);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-self: start;
-}
-.v19 .talk__hello {
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--v19-fg-2);
-}
-.v19 .talk__chips {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.v19 .talk__chip {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  text-align: left;
-  padding: 9px 0;
-  border: 0;
-  border-top: 1px solid var(--v19-rule);
-  background: none;
-  font-size: 13px;
-  line-height: 1.4;
-  color: var(--v19-ink);
-  border-radius: 0;
-  cursor: pointer;
-}
-.v19 .talk__chip::before {
-  content: "+";
-  font-family: var(--v19-mono);
-  font-size: 12px;
-  color: var(--v19-ink);
-  flex: none;
-}
-.v19 .talk__chip:last-child {
-  border-bottom: 1px solid var(--v19-rule);
-}
-.v19 .talk__chip:hover {
-  background: var(--v19-sage-3);
-  color: var(--v19-ink);
 }
 
 /* ── Заявка: тёмная секция, светлый лист формы ──────────────────────── */
@@ -1345,111 +1188,11 @@ body.v19 {
   border-bottom-color: var(--v19-ink);
   color: var(--v19-ink);
 }
-.v19 .pg-wrap {
-  margin-top: 26px;
-  border-top: 1px solid rgb(30 30 28 / 0.24);
-  padding-top: 16px;
-}
-.v19 .pg-title {
-  font-family: var(--v19-mono);
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--v19-fg-2);
-}
-.v19 #prices .pg__count,
-.v19 #prices .pg__note,
-.v19 #prices .prices__all {
-  color: var(--v19-fg-2);
-}
-.v19 #prices .pg__row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 0;
-  border-top: 1px solid rgb(30 30 28 / 0.12);
-  font-size: 13.5px;
-  color: var(--v19-fg-2);
-}
-.v19 #prices .pg__t i {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--v19-mono);
-  font-style: normal;
-  font-size: 10.5px;
-  line-height: 1.4;
-  color: #4f5b4b;
-}
-.v19 #prices .pg__v {
-  font-family: var(--v19-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--v19-ink);
-  white-space: nowrap;
-}
 .v19 #prices .price__v i {
   color: var(--v19-fg-2);
 }
-.v19 .pg-title b {
-  font-family: var(--v19-display);
-  font-size: 15px;
-  letter-spacing: 0;
-  color: var(--v19-ink);
-}
-.v19 .pg-note {
-  margin-top: 6px;
-  font-size: 12.5px;
-  color: #4f5b4b;
-}
 .v19 .pg {
   border-bottom: 1px solid rgb(30 30 28 / 0.2);
-}
-.v19 .pg summary {
-  grid-template-columns: 18px minmax(0, 1fr) auto;
-  column-gap: 12px;
-  padding: 14px 0;
-  font-family: var(--v19-display);
-  cursor: pointer;
-  list-style: none;
-}
-.v19 .pg summary::-webkit-details-marker {
-  display: none;
-}
-.v19 .pg__name {
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--v19-ink);
-}
-.v19 .pg__i {
-  color: var(--v19-fg-2);
-}
-.v19 .pg__from {
-  font-family: var(--v19-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--v19-ink);
-}
-.v19 .pg__chev {
-  color: var(--v19-ink);
-}
-.v19 .pg__list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 9px 0;
-  border-top: 1px solid rgb(30 30 28 / 0.12);
-  font-size: 13.5px;
-  color: var(--v19-fg-2);
-}
-.v19 .pg__list b {
-  font-family: var(--v19-mono);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--v19-ink);
-  white-space: nowrap;
 }
 .v19 .prices__foot {
   margin-top: 28px;
@@ -2137,15 +1880,6 @@ body.v19 {
   .v19 .nav a {
     font-size: 10.5px;
   }
-  .v19 .proofs,
-  .v19 .rev,
-  .v19 .faq-wrap,
-  .v19 .talk__in,
-  .v19 #kuzov .kz,
-  .v19 .ct,
-  .v19 .leadsec {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .v19 .proofs {
     gap: 28px;
   }
@@ -2213,22 +1947,6 @@ body.v19 {
     font-size: clamp(2rem, 0.9rem + 5.2vw, 2.9rem);
     letter-spacing: -0.04em;
     max-width: 15ch;
-  }
-  .v19 .hero__stub {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0;
-  }
-  .v19 .hero__stub li {
-    display: block;
-    padding: 0 8px 0 0;
-    font-size: 11.5px;
-  }
-  .v19 .hero__stub li + li {
-    padding-left: 8px;
-  }
-  .v19 .hero__stub b {
-    display: block;
-    margin-bottom: 4px;
   }
   .v19 .hero .sheet {
     max-width: none;
@@ -2356,30 +2074,6 @@ body.v19 {
   .v19 .hd__tel {
     font-size: 14px;
   }
-  /* Первый экран на 360–390: протокол приёма в три колонки и плотнее ритм,
-     чтобы CTA и хотя бы начало паспорта оставались в кадре. */
-  .v19 .hero__stub {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    padding-top: 14px;
-  }
-  .v19 .hero__stub li {
-    display: block;
-    padding: 0 8px 0 0;
-    font-size: 13px;
-    line-height: 1.35;
-  }
-  .v19 .hero__stub li + li {
-    padding-left: 8px;
-    border-left: 1px solid var(--v19-rule-soft);
-    border-top: 0;
-  }
-  .v19 .hero__stub b {
-    display: block;
-    margin-bottom: 4px;
-  }
-  .v19 .hero__stub b::after {
-    display: none;
-  }
   .v19 .hero .hero__title {
     max-width: 100%;
   }
@@ -2471,36 +2165,6 @@ body.v19 {
   }
 }
 
-/* ────────────────────────────────────────────────────────────────────
-   Финишный раунд: типографика по маркетинговому фильтру (§5.2, §7.7–7.8)
-   • моно — только там, где содержание цифровое (телефон, суммы, время,
-     счётчики прайса); в метках, навигации и подписях — обычный гротеск
-     капсом с разрядкой (никогда моно + капс + разрядка в одной строке);
-   • служебные подписи на мобиле не мельче 13 px, основной текст — 16 px;
-   • H1 на 390 не слабее V18 (33,6 px) — 40 px.
-   ──────────────────────────────────────────────────────────────────── */
-
-.v19 .label,
-.v19 .hero .hero__eyebrow,
-.v19 .hero__hours,
-.v19 .fact__l,
-.v19 .proof__tag,
-.v19 .quote__src,
-.v19 #kuzov .kz__plates b,
-.v19 .ct__list dt,
-.v19 .lead__meta,
-.v19 .lead__steps,
-.v19 .rev__cap,
-.v19 .sheet__k,
-.v19 .hero .sheet__head b,
-.v19 .talk__k,
-.v19 .plate,
-.v19 .ft__in,
-.v19 .nav a {
-  font-family: var(--v19-text);
-  font-variant-numeric: tabular-nums;
-}
-
 .v19 .label {
   font-size: 12px;
   font-weight: 600;
@@ -2581,10 +2245,6 @@ body.v19 {
   font-weight: 800;
   letter-spacing: 0.08em;
 }
-.v19 .talk__k {
-  font-size: 12px;
-  font-weight: 600;
-}
 .v19 .plate {
   font-size: 12px;
   font-weight: 600;
@@ -2612,31 +2272,12 @@ body.v19 {
 .v19 .prices__more {
   font-size: 14px;
 }
-
-/* Моно — только цифры и суммы */
-.v19 .hd__tel,
-.v19 .ct__list dd a,
-.v19 .lead__no,
-.v19 .prices .price__v b,
-.v19 .pg__v,
-.v19 .pg__from,
-.v19 .pg__count,
-.v19 .hero .sheet__scale,
-.v19 .rev__num::after,
-.v19 .kz__price b,
-.v19 .hero .fact__n--time {
-  font-family: var(--v19-mono);
-  font-variant-numeric: tabular-nums;
-}
 .v19 .hero .fact__n--time {
   letter-spacing: -0.02em;
 }
 .v19 .prices .price__v b {
   font-size: 18px;
   font-weight: 500;
-}
-.v19 .pg__count {
-  font-size: 12px;
 }
 
 /* Мобильный: крупнее служебное, тело не мельче 16 */
@@ -2674,7 +2315,6 @@ body.v19 {
   .v19 #situations .sit__p,
   .v19 .proof p,
   .v19 .step p,
-  .v19 .talk__p,
   .v19 .prices__all,
   .v19 .prices__note {
     font-size: 15px;
@@ -2692,7 +2332,6 @@ body.v19 {
   }
   .v19 .lead__hint,
   .v19 .lead__alt,
-  .v19 .talk__chip,
   .v19 .privacy,
   .v19 .lead__status {
     font-size: 14px;
@@ -2717,7 +2356,6 @@ body.v19 {
   .v19 .kz__tag,
   .v19 .ct__map-zoom-cap,
   .v19 .ct__map-zoom-out,
-  .v19 .talk__k,
   .v19 .rev__cap,
   .v19 .label,
   .v19 .eyebrow { font-size: 12.5px !important; }

@@ -304,42 +304,6 @@
   width: 40px;
   height: 40px;
 }
-@media (min-width: 901px) {
-  /* Волосяная линия становится размерной: пунктир, который прорисовывается
-     сверху вниз при входе секции, и засечки на концах. */
-  .v19 .step {
-    border-right: 0;
-  }
-  .v19 .step:not(:last-child)::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: -4px;
-    width: 9px;
-    background:
-      linear-gradient(var(--v19-ink), var(--v19-ink)) 50% 0 / 11px 1px no-repeat,
-      linear-gradient(var(--v19-ink), var(--v19-ink)) 50% 100% / 11px 1px no-repeat;
-    opacity: 0.38;
-  }
-  .v19 .step:not(:last-child)::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: 0;
-    width: 1px;
-    background: repeating-linear-gradient(to bottom, rgb(30 30 28 / 0.3) 0 5px, transparent 5px 10px);
-    transform-origin: 50% 0;
-    transition: transform 700ms var(--v19-ease-in);
-  }
-  .js .v19 .step:not(:last-child)::after {
-    transform: scaleY(0);
-  }
-  .js .v19 .step.is-in:not(:last-child)::after {
-    transform: scaleY(1);
-  }
-}
 @media (max-width: 900px) {
   .v19 .step,
   .v19 .step:not(:first-child) {
@@ -395,30 +359,6 @@
 }
 .v19 .rev__cap {
   margin-top: 12px;
-}
-
-/* ── 10. Ритм секций: моно-индекс 01 / 07 на десктопе ────────────────── */
-
-/* Индекс секции 01 / 07. Кузовной и контакты собраны не на .sec__head,
-   а на своих заголовках — стиль тот же, иначе нумерация обрывалась на 05. */
-@media (min-width: 901px) {
-  .v19 .sec__head[data-idx],
-  .v19 .kz__copy[data-idx],
-  .v19 .ct__copy[data-idx] {
-    position: relative;
-  }
-  .v19 .sec__head[data-idx]::after,
-  .v19 .kz__copy[data-idx]::after,
-  .v19 .ct__copy[data-idx]::after {
-    content: attr(data-idx);
-    position: absolute;
-    top: 4px;
-    right: 0;
-    font-family: var(--v19-mono);
-    font-size: 10px;
-    letter-spacing: 0.16em;
-    color: var(--v19-fg-3);
-  }
 }
 
 /* ── 11. Фон: чертёжная сетка 24 px только в трёх местах ─────────────── */
@@ -513,203 +453,8 @@
   view-transition-name: abs-brand;
 }
 
-/* ── Полоса прогресса чтения: animation-timeline, без обработчиков ───── */
-
-@supports (animation-timeline: scroll()) {
-  @keyframes v20-progress {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
-    }
-  }
-  .v19::before {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: 2px;
-    z-index: 61;
-    background: var(--v19-signal-ink);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    pointer-events: none;
-    animation: v20-progress linear both;
-    animation-timeline: scroll(root block);
-  }
-}
-
-/* ── Сцена №1: стенд HUNTER оживает один раз ─────────────────────────── */
-/* Триггер — .is-lit, его ставит motion.js по IntersectionObserver один раз.
-   Предсостояние живёт только под .js: без скрипта виден финальный кадр. */
-
-@keyframes v20-draw {
-  from {
-    stroke-dashoffset: 100;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes v20-soft-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes v20-wheel-in {
-  from {
-    opacity: 0.3;
-    transform: translateY(-5px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes v20-dot-pulse {
-  0% {
-    opacity: 0.35;
-    transform: scale(0.6);
-  }
-  60% {
-    opacity: 1;
-    transform: scale(1.25);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* pathLength="100" в разметке нормирует длину: один штрих на всю линию,
-   dashoffset 100 = линия ещё не нарисована (иначе dashoffset на сплошной
-   линии ничего не делает и контур виден в t=0). */
-.v19 .hero .sheet .g-body,
-.v19 .hero .sheet .g-line:not(.g-line--soft) {
-  stroke-dasharray: 100;
-}
-.js .v19 .hero .sheet:not(.is-lit) .g-body,
-.js .v19 .hero .sheet:not(.is-lit) .g-line:not(.g-line--soft) {
-  stroke-dasharray: 100;
-  stroke-dashoffset: 100;
-}
-.js .v19 .hero .sheet:not(.is-lit) .g-grid line,
-.js .v19 .hero .sheet:not(.is-lit) .g-line--soft,
-.js .v19 .hero .sheet:not(.is-lit) .g-call,
-.js .v19 .hero .sheet:not(.is-lit) .g-ax,
-.js .v19 .hero .sheet:not(.is-lit) .g-num,
-.js .v19 .hero .sheet:not(.is-lit) .g-target circle,
-.js .v19 .hero .sheet:not(.is-lit) .g-wheel {
-  opacity: 0;
-}
-.js .v19 .hero .sheet:not(.is-lit) .sheet__rule {
-  transform: scaleX(0);
-}
-
-.v19 .hero .sheet.is-lit .sheet__rule {
-  transform-origin: 0 50%;
-  transition: transform 480ms var(--v19-ease-in) 520ms;
-}
-.v19 .hero .sheet.is-lit .g-body {
-  animation: v20-draw 820ms var(--v19-ease-in) 60ms both;
-}
-.v19 .hero .sheet.is-lit .g-line {
-  animation: v20-draw 700ms var(--v19-ease-in) 180ms both;
-}
-.v19 .hero .sheet.is-lit .g-grid line:nth-child(1) {
-  animation: v20-soft-in 300ms linear 0ms both;
-}
-.v19 .hero .sheet.is-lit .g-grid line:nth-child(2) {
-  animation: v20-soft-in 300ms linear 60ms both;
-}
-.v19 .hero .sheet.is-lit .g-grid line:nth-child(n + 3) {
-  animation: v20-soft-in 300ms linear 120ms both;
-}
-.v19 .hero .sheet.is-lit .g-line--soft {
-  animation: v20-soft-in 360ms linear 240ms both;
-}
-.v19 .hero .sheet.is-lit .g-wheel {
-  animation: v20-wheel-in 600ms var(--v19-ease-in) 200ms both;
-}
-.v19 .hero .sheet.is-lit .g-target circle {
-  animation: v20-soft-in 260ms linear 520ms both;
-}
-.v19 .hero .sheet.is-lit .g-call {
-  animation: v20-soft-in 260ms linear 600ms both;
-}
-.v19 .hero .sheet.is-lit .g-ax,
-.v19 .hero .sheet.is-lit .g-num {
-  animation: v20-soft-in 320ms linear 660ms both;
-}
-/* Точка «HUNTER» пульсирует ровно один раз и остаётся. */
-.v19 .hero .sheet.is-lit .sheet__dot {
-  animation: v20-dot-pulse 240ms var(--v19-ease-in) 900ms 1 both;
-}
-
-/* ── Правило секции: волосяная линия рисуется слева направо ──────────── */
-
-.v19 .sec__head {
-  position: relative;
-  border-bottom-color: transparent;
-}
-.v19 .sec__head::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: var(--v19-rule);
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  transition: transform 280ms var(--v19-ease-in);
-}
-.js .v19 .sec__head::before {
-  transform: scaleX(0);
-}
-.js .v19 .sec__head.is-in::before,
-.v19 .sec__head.is-in::before {
-  transform: scaleX(1);
-}
-.v19 .sec--panel .sec__head::before {
-  background: rgb(30 30 28 / 0.22);
-}
-.v19 .sec--deep .sec__head::before {
-  background: var(--v19-rule-dark);
-}
-.v19 .sec__head .label::before {
-  transform-origin: 0 50%;
-  transition: transform 240ms var(--v19-ease-in) 60ms;
-}
-.js .v19 .sec__head .label::before {
-  transform: scaleX(0);
-}
-.js .v19 .sec__head.is-in .label::before {
-  transform: scaleX(1);
-}
-
-/* ── Полоса фактов: короткий вертикальный wipe при входе ─────────────── */
-
-@keyframes v20-wipe {
-  from {
-    clip-path: inset(0 0 100% 0);
-    opacity: 0.35;
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-}
-.js .v19 .hero .facts {
-  clip-path: inset(0 0 100% 0);
-  opacity: 0.35;
-}
-.js .v19 .hero-ready .hero .facts {
-  animation: v20-wipe 460ms var(--v19-ease-in) 80ms both;
-}
+/* Сцена №1 снята в V21: стенд показывается целиком, без прорисовки осей,
+   пульса и последовательных кадров. Единственный вход — hero-ready в v21.css. */
 
 /* ── Строка под прайсом: примечание + ответ про свои запчасти + ссылка ── */
 
@@ -740,32 +485,6 @@
   }
   .v19 .prices__part {
     flex: 1 1 100%;
-  }
-}
-
-/* ── Прайс-аккордеон: 240 мс, grid-строки через ::details-content ────── */
-
-.v19 .pg-list {
-  interpolate-size: allow-keywords;
-}
-.v19 details.pg .pg__chev {
-  transition: transform var(--v19-t-ui) var(--v19-ease-in);
-}
-.v19 details.pg[open] .pg__chev {
-  transform: rotate(180deg);
-}
-@media (prefers-reduced-motion: no-preference) {
-  @supports selector(::details-content) {
-    .v19 details.pg::details-content {
-      block-size: 0;
-      overflow: hidden;
-      transition:
-        block-size var(--v19-t-panel) var(--v19-ease-in),
-        content-visibility var(--v19-t-panel) allow-discrete;
-    }
-    .v19 details.pg[open]::details-content {
-      block-size: auto;
-    }
   }
 }
 
@@ -886,49 +605,9 @@
 /* ── Reduced motion: всё в финальном кадре, без сдвигов и скраба ─────── */
 
 @media (prefers-reduced-motion: reduce) {
-  .v19 .hero .sheet .g-body,
-  .v19 .hero .sheet .g-line,
-  .v19 .hero .sheet .g-grid line,
-  .v19 .hero .sheet .g-line--soft,
-  .v19 .hero .sheet .g-wheel,
-  .v19 .hero .sheet .g-target circle,
-  .v19 .hero .sheet .g-call,
-  .v19 .hero .sheet .g-ax,
-  .v19 .hero .sheet .g-num,
-  .v19 .hero .sheet .sheet__dot,
-  .js .v19 .hero .facts {
-    animation: none !important;
-    opacity: 1 !important;
-    clip-path: none !important;
-    stroke-dashoffset: 0 !important;
-    transform: none !important;
-  }
-  .js .v19 .hero .sheet .sheet__rule,
-  .v19 .hero .sheet .sheet__rule {
-    transform: none !important;
-    transition: none !important;
-  }
-  .v19 .sec__head::before,
-  .js .v19 .sec__head::before,
-  .v19 .sec__head .label::before,
-  .js .v19 .sec__head .label::before {
-    transform: none !important;
-    transition: none !important;
-  }
-  .v19 .step:not(:last-child)::after,
-  .js .v19 .step:not(:last-child)::after {
-    transform: none !important;
-    transition: none !important;
-  }
   .v19 .btn:hover,
   .v19 .btn:active {
     transform: none;
-  }
-  .v19 details.pg::details-content {
-    transition: none !important;
-  }
-  .v19::before {
-    display: none;
   }
   ::view-transition-old(root),
   ::view-transition-new(root) {
