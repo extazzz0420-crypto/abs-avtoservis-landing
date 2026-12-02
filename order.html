@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <script>document.documentElement.classList.add('js');</script>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f2f4f7">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#1e1e1c">
+  <link rel="icon" href="assets/favicon-v19.svg" type="image/svg+xml">
   <title>Ваш заказ — АБС-Автосервис</title>
   <meta name="description" content="Статус заказа, стоимость, фото работ и гарантия. Волгоград, ул. Полоненко, 15Б.">
   <meta property="og:type" content="website">
@@ -25,14 +25,16 @@
   <link rel="stylesheet" href="styles/site.css?v=17">
   <link rel="stylesheet" href="styles/order.css?v=7">
   <link rel="stylesheet" href="styles/v18-visual.css?v=3">
+<link rel="stylesheet" href="styles/v19-orion.css?v=10">
+<link rel="stylesheet" href="styles/v19-pages.css?v=1">
 </head>
-<body class="order-page">
+<body class="v19 order-page">
 <a class="skip-link" href="#order">К заказу</a>
 
 <header class="header is-solid">
   <div class="shell header__inner order-top">
     <a class="brand" href="./" aria-label="АБС-Автосервис — на главную">
-      <img src="assets/img/abs-logo-dark-240.webp" width="240" height="128" alt="АБС Автосервис" decoding="async">
+      <img src="assets/img/abs-logo-v19-ink-320.webp" width="240" height="128" alt="АБС Автосервис" decoding="async">
     </a>
     <a class="header__phone" href="tel:+79370854888">Позвонить</a>
   </div>
@@ -42,6 +44,7 @@
   <!-- Состояния «ссылка неполная», «заказ не найден» и «нет связи» рисует order.js:
        карточка скрыта, и без этого заголовка у страницы не остаётся h1. -->
   <h1 class="order-sr-title">Статус заказа — АБС-Автосервис</h1>
+  <p class="order-kicker">Статус заказа</p>
   <div class="order-state" id="state" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <div class="order-skeleton" id="skeleton" aria-hidden="true">

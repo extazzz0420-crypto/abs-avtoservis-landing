@@ -5,7 +5,7 @@
   "name": "АБС-Автосервис",
   "url": "{{BASE}}/",
   "image": "{{BASE}}/assets/img/abs-facade-1200.webp",
-  "logo": "{{BASE}}/assets/img/abs-logo.png",
+  "logo": "{{BASE}}/assets/img/abs-logo-v19-ink.png",
   "telephone": "+7-937-085-48-88",
   "address": {
     "@type": "PostalAddress",

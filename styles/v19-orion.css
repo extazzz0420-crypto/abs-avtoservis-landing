@@ -505,14 +505,14 @@ body.v19 {
   font-family: var(--v19-mono);
   font-size: 10px;
   letter-spacing: 0.15em;
-  color: #4f5b4b;
+  color: var(--v19-on-dark-2);
 }
 .v19 .hero .sheet__head b {
   font-family: var(--v19-display);
   font-size: 13px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: var(--v19-ink);
+  color: var(--v19-on-dark);
 }
 .v19 .hero .sheet__gauge svg {
   max-width: 330px;
@@ -2704,3 +2704,25 @@ body.v19 {
 .v19 #kuzov figure figcaption {
   color: var(--v19-fg-2);
 }
+
+/* ── Микро-подписи на телефоне: пол 12.5 px ─────────────────────────── */
+
+@media (max-width: 700px) {
+  .v19 .hero__hours,
+  .v19 .sheet__k,
+  .v19 .sheet__foot,
+  .v19 .lead__meta,
+  .v19 .field__label,
+  .v19 .pg-title,
+  .v19 .kz__tag,
+  .v19 .ct__map-zoom-cap,
+  .v19 .ct__map-zoom-out,
+  .v19 .talk__k,
+  .v19 .rev__cap,
+  .v19 .label,
+  .v19 .eyebrow { font-size: 12.5px !important; }
+  .v19 .hero__hours { letter-spacing: 0.02em; white-space: normal; overflow-wrap: anywhere; }
+}
+
+/* Кнопка чата: подпись не мельче остальных кнопок. */
+.v19 .chat-launch, .v19 .chat-toggle__label { font-size: 14px; }
