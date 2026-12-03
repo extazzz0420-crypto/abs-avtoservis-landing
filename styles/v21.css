@@ -1671,7 +1671,6 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
   max-height: calc(100dvh - var(--mnav-top, 65px) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px var(--mnav-gut) 16px;
   background: var(--v19-dark);
   border-bottom: 1px solid var(--v19-rule-dark);
   color: var(--v19-on-dark);
@@ -1682,6 +1681,14 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
 .mnav.is-on .mnav__sheet {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* Контент шторки стоит по той же сетке, что шапка и страница (.shell):
+   иначе на 768 меню уезжает в центр и не совпадает с логотипом и телефоном. */
+.mnav__in {
+  max-width: 78rem;
+  margin-inline: auto;
+  padding: 4px var(--mnav-gut) 16px;
 }
 
 /* Заголовок — только моно-метка: крестик один, в шапке (бургер стал им).
