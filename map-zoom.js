@@ -18,10 +18,11 @@
   if (!range || !img) return;
 
   const NAMES = { 13: 'Район', 14: 'Кварталы', 15: 'Улицы', 16: 'Дома' };
-  // Под каждый слот свой файл: 360 px для телефона, 480 px для колонки на десктопе.
-  // Один файл на оба не годится: подписи OSM нарисованы в пикселях плитки, и при
-  // показе 480-файла в слоте 350 px они становятся мельче на треть.
-  const file = (z, kind) => `assets/img/map-abs-z${z}-${kind.includes('mobile') ? 360 : 720}.${kind.split('-')[0]}`;
+  // База картинок — рядом с самим map-zoom.js, а не с текущей страницей:
+  // на /diagnostika/ относительный assets/img превратился бы в /diagnostika/assets/img.
+  const script = document.currentScript;
+  const imageBase = new URL('assets/img/', script ? script.src : document.baseURI);
+  const file = (z, kind) => new URL(`map-abs-z${z}-${kind.includes('mobile') ? 360 : 720}.${kind.split('-')[0]}`, imageBase).href;
   const clamp = (z) => Math.min(16, Math.max(13, z));
   // Уровни старта: на десктопе «Кварталы», на телефоне «Улицы» — на узком экране
   // район виден и так, а подписи улиц иначе слишком мелкие.
@@ -35,7 +36,7 @@
   const apply = (z) => {
     current = z;
     layers.forEach((s) => { s.srcset = file(z, s.dataset.map); });
-    img.src = `assets/img/map-abs-z${z}-720.webp`;
+    img.src = file(z, 'webp-desktop');
     img.srcset = img.src;
     range.value = String(z);
     range.setAttribute('aria-valuetext', NAMES[z] || String(z));
