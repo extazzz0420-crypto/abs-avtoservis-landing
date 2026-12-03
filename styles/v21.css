@@ -1887,3 +1887,19 @@ body.v19 .ptable th.ptable__name {
 .chan__opt.is-soon .chan__t {
   font-weight: 600;
 }
+
+/* Ползунок карты на страницах услуг: тёмная капсула поверх светлой карты,
+   чтобы управление читалось и не спорило с подписями OSM. */
+.ct__map-zoom {
+  background: rgb(23 23 22 / 0.9);
+  border-color: rgb(255 255 255 / 0.14);
+  border-radius: 999px;
+  padding: 6px 11px;
+  color: #fff;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.ct__map-zoom-cap,
+.ct__map-zoom-out { color: #fff; }
+.ct__map-zoom-range { accent-color: #ff7a1a; }
