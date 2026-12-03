@@ -8,7 +8,7 @@ var base = API, mode = 'transfer', step = 1, code = null, chosen = '', busy = fa
 var steps = F.querySelectorAll('[data-step-indicator]');
 var panes = F.querySelectorAll('.lead__pane');
 var chips = F.querySelectorAll('.chip[data-service]');
-var sIn = q('lead-service'), pIn = q('lead-phone'), ok = q('lead-consent'), stt = q('lead-status');
+var sIn = q('lead-service'), pIn = q('lead-phone'), ok = q('lead-consent'), stt = q('lead-status'), st1 = q('lead-service-status');
 var picked = q('lead-picked'), pName = q('lead-picked-name'), less = matchMedia('(prefers-reduced-motion: reduce)').matches;
 var card = q('lead-card');   // настройки страницы живут на карточке, а не на форме
 var sb = function( ){ return less ? 'auto' : 'smooth'; };
@@ -30,6 +30,12 @@ a.href = 'tel:+79370854888';
 a.dataset.tel = 'form-error';
 a.textContent = '8-937-085-48-88';
 stt.append(D.createTextNode(' '), a, D.createTextNode('.'));
+}
+// Ошибка шага 1 должна быть видимой: #lead-status лежит внутри скрытой панели шага 2.
+function st1show(text, bad){
+if(!st1) return;
+st1.className = 'lead__status' + (bad ? ' is-err' : '');
+st1.replaceChildren(D.createTextNode(text || ''));
 }
 function err(field, text){
 var i = q(field), b = q(field + '-error');
@@ -156,7 +162,7 @@ var m = e.target.closest && e.target.closest('[data-max-stub]');
 if(!m) return;
 e.preventDefault();
 var r = F.querySelector('input[name="reply_channel"][value="max"]');
-if(r){ r.checked = true; readChannel(); }
+if(r && !r.disabled){ r.checked = true; readChannel(); }
 var box = q('lead');
 if(box) box.scrollIntoView({ behavior: sb(), block: 'start' });
 setTimeout(function( ){
@@ -190,10 +196,13 @@ q('lead-edit').addEventListener('click', function( ){ setStep(1, true); });
 function checkStep(){
 if(!code && !sIn.value.trim()){
 err('lead-service', 'Выберите ситуацию или опишите работу своими словами').focus({ preventScroll: true });
+st1show('Выберите ситуацию или коротко опишите работу — без этого не перейти дальше.', true);
+if(st1) st1.scrollIntoView({ behavior: sb(), block: 'center' });
 st('Проверьте выделенные поля и отправьте ещё раз.', true);
 return false;
 }
 err('lead-service');
+st1show('');
 return true;
 }
 function checkContact(){

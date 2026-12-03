@@ -176,7 +176,9 @@
 
   function setStatus(node, message, kind = '', withPhone = false) {
     if (!node) return;
-    node.className = `form-status${kind ? ` is-${kind}` : ''}`;
+    node.classList.remove('is-err', 'is-error', 'is-ok');
+    if (kind === 'error') node.classList.add('is-err', 'is-error');
+    else if (kind) node.classList.add(`is-${kind}`);
     node.replaceChildren(document.createTextNode(message || ''));
     if (withPhone) node.append(document.createTextNode(' '), phoneLink('form-error'));
   }
@@ -232,7 +234,8 @@
   const nextButton = $('step-next');
   const backButton = $('step-back');
   const submitButton = $('submit-button');
-  const formStatus = $('form-status');
+  const formStatus = $('lead-status');
+  const stepOneStatus = $('lead-service-status');
   const success = $('lead-success');
   const formCard = $('lead-form-card');
   let currentStep = 1;
@@ -315,10 +318,13 @@
     if (step === 1) {
       if (!serviceInput || !serviceInput.value.trim()) {
         showFieldError('service', 'Выберите ситуацию или коротко опишите работу');
+        setStatus(stepOneStatus, 'Выберите ситуацию или коротко опишите работу — без этого не перейти дальше.', 'error');
+        stepOneStatus?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
         serviceInput?.focus({ preventScroll: true });
         return false;
       }
       clearFieldError('service');
+      setStatus(stepOneStatus, '');
       return true;
     }
     if (step === lastStep) {

@@ -30,7 +30,7 @@
 <noscript><link rel="stylesheet" href="styles/leadform.css?v=2"></noscript>
 <link rel="stylesheet" href="styles/chat.css?v=11">
 <link rel="stylesheet" href="styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="styles/v21.css?v=2">
+<link rel="stylesheet" href="styles/v21.css?v=6">
 <noscript><style>.mnav__btn{display:none}</style></noscript>
 </head>
 <body class="v19">
@@ -93,7 +93,7 @@
     <a class="hd__tel" href="tel:+79370854888" data-tel="header">8-937-085-48-88</a>
     <a class="btn btn--hd" href="#lead" data-form="header">Оставить заявку</a>
     <button class="mnav__btn" type="button" aria-label="Меню разделов" aria-expanded="false" aria-controls="mnav">
-      <span class="mnav__btn-lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="mnav__btn-lines" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
   </div>
 </header>
@@ -140,12 +140,12 @@
     <div class="shell hero__grid">
       <div class="hero__copy">
         <div class="hero__meta">
-          <p class="hero__eyebrow"><span class="hero__geo">Волгоград · Полоненко, 15Б ·&nbsp;с&nbsp;2009&nbsp;года</span></p>
-          <p class="hero__hours">Ежедневно 8:00–20:00 · приём по записи</p>
+          <p class="hero__eyebrow"><span class="hero__geo"><span class="hero__geo-place">Волгоград · Полоненко, 15Б</span><span class="hero__geo-since">с 2009 года</span></span></p>
+          <p class="hero__hours">Ежедневно 8:00–20:00 · приём&nbsp;по&nbsp;записи</p>
         </div>
 
         <div class="hero__body">
-      <h1 class="hero__title" id="hero-title">Ремонт и ТО&nbsp;<span class="h1-dash">—</span><br class="h1-b1"> с&nbsp;суммой<br class="h1-b2"> до&nbsp;начала работ</h1>
+      <h1 class="hero__title" id="hero-title">Ремонт и ТО&nbsp;<span class="h1-dash">—</span>&nbsp;с&nbsp;суммой <br class="h1-b2">до&nbsp;начала работ</h1>
 
         <p class="hero__lede">Диагностика, ходовая, ТО, тормоза, шиномонтаж, сход-развал HUNTER и кузовной ремонт. Смотрим машину, называем объём и сумму — начинаем только после вашего согласия.</p>
 
@@ -160,7 +160,6 @@
               <span>Спросить помощника</span>
             </button>
           </div>
-          <p class="hero__micro">Два поля: ситуация и&nbsp;телефон. Канал можно изменить в форме.</p>
           <div class="hero__msgs">
             <a class="hero__tg" href="#lead" data-form="hero"><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.04 15.31 8.7 20.1c.48 0 .7-.2.95-.45l2.28-2.2 4.73 3.47c.87.48 1.49.23 1.72-.8l3.12-14.66c.29-1.29-.47-1.8-1.32-1.48L1.2 9.83c-1.27.5-1.26 1.2-.23 1.52l4.8 1.5L16.9 6.2c.52-.34 1-.16.6.18z"/></svg><span>Telegram</span></a>
             <button class="msg-max" type="button" data-max-stub><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg><span>MAX</span><span class="soon">скоро</span></button>
@@ -210,9 +209,9 @@
 
     <div class="facts">
       <ul class="shell facts__in">
-        <li class="fact"><b class="fact__n">4,8</b><span class="fact__l">рейтинг на Яндекс Картах</span><span class="fact__note">504 оценки · 249 отзывов · снимок 01.12.2026</span></li>
+        <li class="fact"><b class="fact__n">4,8</b><span class="fact__l">рейтинг на Яндекс Картах</span><span class="fact__note">504 оценки · 249 отзывов · данные на 1 декабря 2026</span></li>
         <li class="fact"><b class="fact__n">2009</b><span class="fact__l">год, с которого работаем</span><span class="fact__note">на Полоненко, 15Б</span></li>
-        <li class="fact"><b class="fact__n fact__n--sm fact__n--time">8:00–20:00</b><span class="fact__l">ежедневно</span><span class="fact__note">приём по записи</span></li>
+        <li class="fact"><b class="fact__n fact__n--sm fact__n--time">8:00–20:00</b><span class="fact__l">ежедневно</span><span class="fact__note">приём&nbsp;по&nbsp;записи</span></li>
       </ul>
     </div>
   </section>
@@ -264,7 +263,7 @@
           <span>Не хотите заполнять? Позвоните:</span>
           <a class="leadsec__tel" href="tel:+79370854888" data-tel="form">8-937-085-48-88</a>
         </p>
-        <p class="leadsec__hours">Ежедневно 8:00–20:00 · приём по записи</p>
+        <p class="leadsec__hours">Ежедневно 8:00–20:00 · приём&nbsp;по&nbsp;записи</p>
       </div>
 
 <div class="lead reveal" id="lead-card" data-mode="pending" style="--i:1">
@@ -315,6 +314,8 @@
               <span class="field__err" id="lead-service-error" hidden></span>
             </div>
 
+            <p class="lead__status" id="lead-service-status" role="status" aria-live="polite"></p>
+
             <div class="lead__acts">
               <button class="btn btn--main" type="button" id="lead-next">
                 <span>Далее</span>
@@ -341,13 +342,12 @@
                 <input type="radio" name="reply_channel" value="telegram" checked>
                 <span class="chan__box"><span class="chan__t">Telegram</span></span>
               </label>
-              <label class="chan__opt">
-                <input type="radio" name="reply_channel" value="max" data-max-choice="1">
-                <span class="chan__box"><span class="chan__t">MAX</span></span>
+              <label class="chan__opt is-soon">
+                <input type="radio" name="reply_channel" value="max" data-max-choice="1" disabled>
+                <span class="chan__box"><span class="chan__t">MAX · скоро</span></span>
               </label>
             </div>
-            <p class="lead__hint" id="chan-hint">Telegram или MAX — выбор попадёт в заявку.</p>
-            <p class="lead__chan" id="lead-chan" hidden>Вы выбрали MAX — отметим это в заявке.</p>
+            <p class="lead__hint" id="chan-hint">Сейчас отвечаем в Telegram. MAX подключим позже.</p>
 
             <details class="lead__more">
               <summary>Добавить автомобиль, удобное время и имя</summary>
@@ -402,7 +402,6 @@
             <h3 id="lead-done-title">Заявка у нас</h3>
             <p class="lead__no" id="lead-no" hidden></p>
             <p id="lead-done-message"></p>
-            <p class="lead__chan" id="lead-chan-done" hidden>Вы выбрали MAX — отметим это в заявке.</p>
             <div class="lead__acts" id="lead-messengers" hidden></div>
             <p class="lead__note">Услуга уже в заявке — заново рассказывать не придётся.</p>
             <p class="lead__note">Заявка — ещё не запись: время согласуем с вами.</p>
@@ -453,7 +452,7 @@
           <li class="proof reveal" style="--i:0">
             <span class="proof__n" aria-hidden="true">01</span>
             <h3>4,8 на Яндекс Картах</h3>
-            <p>504 оценки и 249 отзывов, снимок 01.12.2026. Ссылка на все отзывы — ниже.</p>
+            <p>504 оценки и 249 отзывов, данные на 1 декабря 2026. Ссылка на все отзывы — ниже.</p>
             <span class="proof__tag">Яндекс Карты</span>
           </li>
           <li class="proof reveal" style="--i:1">
@@ -540,11 +539,11 @@
       <div class="kz__copy reveal">
         <p class="label">Кузовной ремонт</p>
         <h2 id="kuzov-title">Считаем по деталям, точную сумму — после осмотра</h2>
-        <p class="kz__lede">После ДТП, града или парковки. Пришлите фото — по ним поймём, что смотреть на осмотре. Канал можно изменить в форме. Сумму назовём после осмотра, до работ.</p>
+        <p class="kz__lede">После ДТП, града или парковки. Опишите повреждение — согласуем осмотр и назовём сумму до работ. Фото — не обязательно.</p>
         <p class="kz__text"><a href="/kuzov/">Кузовной ремонт</a> в сервисе на Полоненко, 15Б: восстановление геометрии, рихтовка и сварка, окраска и полировка, ремонт пластиковых деталей и бамперов, подбор и доставка запчастей.</p>
 
         <ul class="kz__plates">
-          <li><b>График</b><span>Ежедневно 8:00–20:00, приём по записи.</span></li>
+          <li><b>График</b><span>Ежедневно 8:00–20:00, приём&nbsp;по&nbsp;записи.</span></li>
           <li><b>Работы</b><span>Ремонт и покраска деталей, вмятины без покраски.</span></li>
           <li><b>Оценка</b><span>Предварительная. Точную сумму назовём после осмотра.</span></li>
         </ul>
@@ -553,7 +552,7 @@
 
         <div class="kz__acts">
           <a class="btn btn--navy" href="#lead" data-form="kuzov">
-            <svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.04 15.31 8.7 20.1c.48 0 .7-.2.95-.45l2.28-2.2 4.73 3.47c.87.48 1.49.23 1.72-.8l3.12-14.66c.29-1.29-.47-1.8-1.32-1.48L1.2 9.83c-1.27.5-1.26 1.2-.23 1.52l4.8 1.5L16.9 6.2c.52-.34 1-.16.6.18z"/></svg><span>Пришлите фото</span>
+            <svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M9.04 15.31 8.7 20.1c.48 0 .7-.2.95-.45l2.28-2.2 4.73 3.47c.87.48 1.49.23 1.72-.8l3.12-14.66c.29-1.29-.47-1.8-1.32-1.48L1.2 9.83c-1.27.5-1.26 1.2-.23 1.52l4.8 1.5L16.9 6.2c.52-.34 1-.16.6.18z"/></svg><span>Опишите повреждение</span>
           </a>
           <button class="btn btn--msg-ghost" type="button" data-max-stub><svg class="i" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M7.6 15.8V8.4l4.4 4.8 4.4-4.8v7.4"/></svg><span>MAX</span><span class="soon">скоро</span></button>
           <a class="link-arrow" href="kuzov/">Кузовной ремонт: фото и цены по деталям <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a>
@@ -663,7 +662,7 @@
 <footer class="ft">
   <div class="shell ft__in">
     <p>© 2026 АБС-Автосервис · Волгоград, ул. Полоненко, 15Б</p>
-    <p>Ежедневно 8:00–20:00 · приём по записи</p>
+    <p>Ежедневно 8:00–20:00 · приём&nbsp;по&nbsp;записи</p>
     <p><a href="privacy/">Политика обработки персональных данных</a></p>
   </div>
 </footer>
@@ -776,7 +775,7 @@
   </button>
 </div>
 
-<script src="form.js?v=12" defer></script>
+<script src="form.js?v=14" defer></script>
 <script src="motion.js?v=14" defer></script>
 <script src="map-zoom.js?v=4" defer></script>
 <script src="chat-mount.js?v=12" defer></script>

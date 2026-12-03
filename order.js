@@ -360,7 +360,7 @@
 
       buttons.forEach((b) => { b.disabled = false; });
       if (status) {
-        status.textContent = (body && body.message) || 'Не получилось. Попробуйте ещё раз или позвоните нам.';
+        status.textContent = 'Не получилось. Попробуйте ещё раз или позвоните: 8-937-085-48-88.';
         status.classList.add('is-error');
       }
       if (res.status === 409 && body && body.approval) {
@@ -369,7 +369,7 @@
     } catch (err) {
       buttons.forEach((b) => { b.disabled = false; });
       if (status) {
-        status.textContent = 'Нет связи. Позвоните — ответим сразу.';
+        status.textContent = 'Нет связи. Позвоните: 8-937-085-48-88.';
         status.classList.add('is-error');
       }
     }

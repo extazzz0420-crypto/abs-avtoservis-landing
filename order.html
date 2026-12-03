@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#1e1e1c">
   <link rel="icon" href="assets/favicon-v19.svg" type="image/svg+xml">
   <title>Ваш заказ — АБС-Автосервис</title>
-  <meta name="description" content="Статус заказа, стоимость, фото работ и гарантия. Волгоград, ул. Полоненко, 15Б.">
+  <meta name="description" content="Статус заказа, стоимость и фото работ. Волгоград, ул. Полоненко, 15Б.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Ваш заказ — АБС-Автосервис">
   <meta property="og:description" content="Статус, стоимость и фото работ. Полоненко, 15Б, ежедневно 8:00–20:00.">
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="styles/v19-orion.css?v=10">
 <link rel="stylesheet" href="styles/v19-pages.css?v=1">
 <link rel="stylesheet" href="styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="styles/v21.css?v=1">
+<link rel="stylesheet" href="styles/v21.css?v=6">
 </head>
 <body class="v19 order-page">
 <a class="skip-link" href="#order">К заказу</a>
@@ -91,7 +91,7 @@
       <section class="order-section" id="photos-block" hidden aria-labelledby="photos-title">
         <div class="order-section__head">
           <h2 class="order-section__title" id="photos-title">Фото работ</h2>
-          <p class="order-section__lead">Открываются крупно — по клику.</p>
+          <p class="order-section__lead">Нажмите на фото, чтобы увеличить.</p>
         </div>
         <div class="photos" id="photos"></div>
       </section>
@@ -119,7 +119,7 @@
             <label for="rating-comment">Комментарий <small>необязательно</small></label>
             <textarea id="rating-comment" name="comment" rows="3" maxlength="1000"
                       placeholder="Что понравилось, что стоит поправить"></textarea>
-            <small class="rating__count" id="rating-count">0 / 1000</small>
+            <small class="rating__count" id="rating-count"></small>
           </div>
           <button class="btn rating__submit" type="submit" id="rating-submit">Отправить оценку</button>
           <p class="form-status" id="rating-status" role="status" aria-live="polite"></p>
@@ -155,7 +155,7 @@
         <h2 class="order-contacts__title" id="contacts-title">Сервис</h2>
         <p class="order-contacts__name" id="company-name">АБС-Автосервис</p>
         <p class="order-contacts__row" id="company-address">Волгоград, ул. Полоненко, 15Б</p>
-        <p class="order-contacts__row" id="company-hours">ежедневно 08:00–20:00</p>
+        <p class="order-contacts__row" id="company-hours">ежедневно 8:00–20:00</p>
         <p class="order-contacts__actions">
           <a class="btn btn--small" href="tel:+79370854888" id="company-phone">Позвонить</a>
           <a class="btn btn--ghost btn--small" id="company-route"
@@ -171,7 +171,7 @@
       <p class="order-nojs__title">Статус заказа открывается в браузере</p>
       <p>Включите JavaScript или просто позвоните — мы посмотрим заказ по вашему номеру.</p>
       <p><a class="btn" href="tel:+79370854888">Позвонить</a></p>
-      <p class="order-note">АБС-Автосервис, Волгоград, ул. Полоненко, 15Б. Ежедневно 08:00–20:00.</p>
+      <p class="order-note">АБС-Автосервис, Волгоград, ул. Полоненко, 15Б. Ежедневно 8:00–20:00.</p>
     </div>
   </noscript>
 </main>
@@ -183,6 +183,6 @@
   </div>
 </footer>
 
-<script src="order.js?v=6" defer></script>
+<script src="order.js?v=7" defer></script>
 </body>
 </html>

@@ -31,7 +31,7 @@
 <link rel="stylesheet" href="../styles/v19-orion.css?v=10">
 <link rel="stylesheet" href="../styles/v19-pages.css?v=1">
 <link rel="stylesheet" href="../styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="../styles/v21.css?v=2">
+<link rel="stylesheet" href="../styles/v21.css?v=6">
 <noscript><style>.mnav__btn{display:none}</style></noscript>
 </head>
 <body class="v19">
@@ -110,7 +110,7 @@
     <a class="hd__tel" href="tel:+79370854888" data-tel="header">8-937-085-48-88</a>
     <a class="btn btn--hd" href="#lead" data-form="header">Оставить заявку</a>
     <button class="mnav__btn" type="button" aria-label="Меню разделов" aria-expanded="false" aria-controls="mnav">
-      <span class="mnav__btn-lines" aria-hidden="true"><span></span><span></span></span>
+      <span class="mnav__btn-lines" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
   </div>
 </header>
@@ -165,7 +165,7 @@
     <div class="shell khero__grid">
       <div class="khero__copy">
         <p class="eyebrow">Прайс · Полоненко, 15Б</p>
-        <h1 id="phero-title">Цены на ремонт и ТО в&nbsp;Волгограде</h1>
+        <h1 id="phero-title">Цены на ремонт и&nbsp;ТО в&nbsp;Волгограде</h1>
         <p class="khero__lead">47 работ в 9 разделах. Все цены «от» — за работу, без запчастей и расходников.</p>
         <p class="plate">Ориентировочные цены. Точную стоимость назовём после осмотра.</p>
         <div class="khero__cta">
@@ -458,13 +458,12 @@
                 <input type="radio" name="reply_channel" value="telegram" checked>
                 <span class="chan__box"><span class="chan__t">Telegram</span></span>
               </label>
-              <label class="chan__opt">
-                <input type="radio" name="reply_channel" value="max" data-max-choice="1">
-                <span class="chan__box"><span class="chan__t">MAX</span></span>
+              <label class="chan__opt is-soon">
+                <input type="radio" name="reply_channel" value="max" data-max-choice="1" disabled>
+                <span class="chan__box"><span class="chan__t">MAX · скоро</span></span>
               </label>
             </div>
-            <p class="lead__hint" id="chan-hint">Telegram или MAX — выбор попадёт в заявку.</p>
-            <p class="lead__chan" id="lead-chan" hidden>Вы выбрали MAX — отметим это в заявке.</p>
+            <p class="lead__hint" id="chan-hint">Сейчас отвечаем в Telegram. MAX подключим позже.</p>
 
             <details class="lead__more">
               <summary>Добавить автомобиль, удобное время и имя</summary>
@@ -520,7 +519,6 @@
             <h3 id="lead-done-title">Заявка у нас</h3>
             <p class="lead__no" id="lead-no" hidden></p>
             <p id="lead-done-message"></p>
-            <p class="lead__chan" id="lead-chan-done" hidden>Вы выбрали MAX — отметим это в заявке.</p>
             <div class="lead__acts" id="lead-messengers" hidden></div>
             <p class="lead__note">Услуга уже в заявке — заново рассказывать не придётся.</p>
             <p class="lead__note">Заявка — ещё не запись: время согласуем с вами.</p>
@@ -555,7 +553,7 @@
         </li>
         <li>
           <span class="tips__i" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6V12l3 1.8"/></svg></span>
-          <span><b>Когда удобно</b><small>Время согласуем: приём по записи, ежедневно 8:00–20:00.</small></span>
+          <span><b>Когда удобно</b><small>Время согласуем: приём&nbsp;по&nbsp;записи, ежедневно 8:00–20:00.</small></span>
         </li>
       </ol>
     </div>
@@ -605,7 +603,7 @@
 <footer class="ft">
   <div class="shell ft__in">
     <p>© 2026 АБС-Автосервис · Волгоград, ул. Полоненко, 15Б</p>
-    <p>Ежедневно 8:00–20:00 · приём по записи</p>
+    <p>Ежедневно 8:00–20:00 · приём&nbsp;по&nbsp;записи</p>
     <p><a href="../ceny/">Все цены</a> · <a href="../">На главную</a> · <a href="../privacy/">Политика обработки персональных данных</a></p>
   </div>
 </footer>
@@ -615,7 +613,7 @@
   <a class="btn btn--ghost" href="tel:+79370854888" data-tel="mobile">Позвонить</a>
 </div>
 
-<script src="../form.js?v=12" defer></script>
+<script src="../form.js?v=14" defer></script>
 <script src="../motion.js?v=14" defer></script>
 </body>
 </html>
