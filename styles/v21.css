@@ -1153,6 +1153,17 @@ body.v19 #contacts.sec--ink .ct__map-note {
 }
 body.v19 #contacts.sec--ink .ct__map-credit { color: #5a5a54; font-size: 11px; }
 
+/* Страницы услуг: «Как доехать» — отдельной строкой под картой, как в контактах
+   на главной. Абсолютное положение ставило кнопку от нижнего края всей фигуры
+   и накрывало подпись OpenStreetMap (390 px, 04.12). */
+body.v19 .ct__map .ct__route {
+  position: static;
+  justify-self: end;
+  min-height: 44px;
+  margin: 10px 0 0;
+}
+
+
 @media (max-width: 1000px) {
   body.v19 #contacts.sec--ink .ct__copy,
   body.v19 #contacts.sec--ink .ct__side { grid-column: 1 / -1; }
