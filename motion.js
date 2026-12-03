@@ -120,3 +120,140 @@
     sync();
   } catch (e) { /* панель — не критичный путь: кнопки в потоке остаются */ }
 })();
+
+/* ── Мобильное меню разделов (≤900 px) ─────────────────────────────────────
+   Почему здесь: motion.js уже подключён на всех страницах сайта. Отдельный
+   файл — ещё один запрос рядом с первым экраном, а кнопка меню без своего
+   скрипта была бы мёртвой, поэтому её скрывает <noscript>-стиль в шапке.
+   Панель — модальный слой: фон не прокручивается, Tab ходит только по
+   шторке, Escape и клик вне шторки возвращают фокус на бургер. */
+(function () {
+  'use strict';
+  var D = document;
+  var btn = D.querySelector('.mnav__btn');
+  var panel = D.getElementById('mnav');
+  if (!btn || !panel) return;
+
+  var sheet = panel.querySelector('.mnav__sheet');
+  var hd = D.querySelector('.hd');
+  var root = D.documentElement;
+  var mq = window.matchMedia('(max-width: 900px)');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var opened = false;
+  var hideTimer = 0;
+
+  /* Длительность должна совпадать с transition в v21.css: при reduced motion
+     шторка без анимации, иначе она «висит» 240 мс после aria-expanded=false. */
+  function hideDelay() { return reduce.matches ? 0 : 240; }
+
+  /* Шапка липкая и меняет высоту между 320 и 900: низ считаем перед каждым
+     открытием, иначе на 320 шторка заезжает под шапку или оставляет щель. */
+  function placePanel() {
+    var top = hd ? Math.round(hd.getBoundingClientRect().bottom) : 64;
+    panel.style.setProperty('--mnav-top', Math.max(0, top) + 'px');
+  }
+
+  function focusables() {
+    var list = sheet.querySelectorAll(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    );
+    var out = [];
+    /* Бургер — единственное средство закрытия, поэтому он в том же круге Tab:
+       иначе клавиатура могла выйти из меню только по Escape. */
+    if (btn.offsetWidth > 0 || btn.offsetHeight > 0) out.push(btn);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].offsetWidth > 0 || list[i].offsetHeight > 0) out.push(list[i]);
+    }
+    return out;
+  }
+
+  function openPanel() {
+    if (opened) return;
+    opened = true;
+    window.clearTimeout(hideTimer);
+    placePanel();
+    panel.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    root.classList.add('nav-open');
+    /* Кадр между hidden и is-on: без него transition не увидит начало. */
+    window.requestAnimationFrame(function () {
+      if (opened) panel.classList.add('is-on');
+    });
+    var first = sheet.querySelector('a[href]') || focusables()[0];
+    if (first) first.focus({ preventScroll: true });
+  }
+
+  function closePanel(restoreFocus) {
+    if (!opened) return;
+    opened = false;
+    window.clearTimeout(hideTimer);
+    panel.classList.remove('is-on');
+    btn.setAttribute('aria-expanded', 'false');
+    root.classList.remove('nav-open');
+    hideTimer = window.setTimeout(function () {
+      if (!opened) panel.hidden = true;
+    }, hideDelay());
+    if (restoreFocus) btn.focus({ preventScroll: true });
+  }
+
+  btn.addEventListener('click', function (event) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (opened) closePanel(true);
+    else openPanel();
+  });
+
+  /* Ссылка закрывает меню без возврата фокуса: человек уходит в раздел,
+     а фокус ставит сам раздел (для #lead — первое поле формы). */
+  panel.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target.closest) return;
+    if (target.closest('a')) { closePanel(false); return; }
+    if (target.closest('[data-mnav-close]')) { closePanel(true); return; }
+    if (!target.closest('.mnav__sheet')) closePanel(true);
+  });
+
+  /* Клик по шапке (логотип, номер) — это тоже «вне панели»: сначала закрываем
+     меню, затем браузер выполняет переход. */
+  D.addEventListener('click', function (event) {
+    if (!opened || !event.target.closest) return;
+    if (event.target.closest('.mnav__sheet') || event.target.closest('.mnav__btn')) return;
+    closePanel(true);
+  });
+
+  D.addEventListener('keydown', function (event) {
+    if (!opened) return;
+    if (event.key === 'Escape' || event.key === 'Esc') {
+      event.preventDefault();
+      closePanel(true);
+      return;
+    }
+    if (event.key !== 'Tab') return;
+    var items = focusables();
+    if (items.length < 2) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    var active = D.activeElement;
+    if (event.shiftKey && (active === first || !sheet.contains(active))) {
+      event.preventDefault();
+      last.focus({ preventScroll: true });
+    } else if (!event.shiftKey && (active === last || !sheet.contains(active))) {
+      event.preventDefault();
+      first.focus({ preventScroll: true });
+    }
+  });
+
+  /* На десктопе меню не нужно: панель закрываем, бургер прячется сам. */
+  var onViewportChange = function () {
+    if (opened && !mq.matches) closePanel(false);
+    else if (opened) placePanel();
+  };
+  if (mq.addEventListener) mq.addEventListener('change', onViewportChange);
+  else if (mq.addListener) mq.addListener(onViewportChange);
+  window.addEventListener('resize', function () {
+    if (opened) placePanel();
+  }, { passive: true });
+  window.addEventListener('orientationchange', function () {
+    if (opened) placePanel();
+  });
+})();

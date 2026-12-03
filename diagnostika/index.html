@@ -31,7 +31,8 @@
 <link rel="stylesheet" href="../styles/v19-orion.css?v=10">
 <link rel="stylesheet" href="../styles/v19-pages.css?v=1">
 <link rel="stylesheet" href="../styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="../styles/v21.css?v=1">
+<link rel="stylesheet" href="../styles/v21.css?v=2">
+<noscript><style>.mnav__btn{display:none}</style></noscript>
 </head>
 <body class="v19">
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -108,8 +109,45 @@
     </nav>
     <a class="hd__tel" href="tel:+79370854888" data-tel="header">8-937-085-48-88</a>
     <a class="btn btn--hd" href="#lead" data-form="header">Оставить заявку</a>
+    <button class="mnav__btn" type="button" aria-label="Меню разделов" aria-expanded="false" aria-controls="mnav">
+      <span class="mnav__btn-lines" aria-hidden="true"><span></span><span></span></span>
+    </button>
   </div>
 </header>
+<div class="mnav" id="mnav" hidden>
+  <div class="mnav__backdrop" data-mnav-close aria-hidden="true"></div>
+  <div class="mnav__sheet" role="dialog" aria-modal="true" aria-labelledby="mnav-title">
+    <div class="mnav__head">
+      <p class="mnav__title" id="mnav-title">Меню</p>
+    </div>
+    <nav class="mnav__nav" aria-label="Разделы сайта">
+      <a class="mnav__link" href="../#prices">
+        <span class="mnav__num" aria-hidden="true">01</span>
+        <span class="mnav__label">Услуги и цены</span>
+      </a>
+      <a class="mnav__link" href="../ceny/">
+        <span class="mnav__num" aria-hidden="true">02</span>
+        <span class="mnav__label">Цены</span>
+      </a>
+      <a class="mnav__link" href="../remont-hodovoy/">
+        <span class="mnav__num" aria-hidden="true">03</span>
+        <span class="mnav__label">Ходовая и тормоза</span>
+      </a>
+      <a class="mnav__link" href="../diagnostika/" aria-current="page">
+        <span class="mnav__num" aria-hidden="true">04</span>
+        <span class="mnav__label">Диагностика</span>
+      </a>
+      <a class="mnav__link" href="../kuzov/">
+        <span class="mnav__num" aria-hidden="true">05</span>
+        <span class="mnav__label">Кузовной</span>
+      </a>
+    </nav>
+    <a class="btn btn--main mnav__cta" href="#lead" data-form="menu">
+      <span>Оставить заявку</span>
+      <svg class="i" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>
+    </a>
+  </div>
+</div>
 
 <main id="main" tabindex="-1">
   <nav class="crumbs" aria-label="Хлебные крошки">
@@ -485,6 +523,6 @@
 </div>
 
 <script src="../form.js?v=12" defer></script>
-<script src="../motion.js?v=13" defer></script>
+<script src="../motion.js?v=14" defer></script>
 </body>
 </html>
