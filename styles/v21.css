@@ -1656,7 +1656,7 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
 .mnav__backdrop {
   position: absolute;
   inset: 0;
-  background: rgb(20 20 18 / 0.68);
+  background: rgb(20 20 18 / 0.8);
   opacity: 0;
   cursor: pointer;
   transition: opacity 220ms var(--ease);
