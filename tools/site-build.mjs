@@ -24,6 +24,7 @@
 // Код возврата 1 — конфигурация несобираемая (--index без base, index_allowed без base).
 
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderPrices } from './prices-render.mjs';
@@ -63,6 +64,31 @@ const defaultOgImage = cfg.default_og_image || '/assets/img/og-index-1200.jpg';
 
 const manifest = readFileSync(join(root, 'DEPLOY-MANIFEST.txt'), 'utf8')
   .split('\n').map((x) => x.trim()).filter(Boolean);
+
+// ── Хэш содержимого для CSS/JS ────────────────────────────────────────────────
+// ?v=N правился руками, и правка стилей без смены версии оставляла на телефоне
+// старую таблицу (кэш неделя): клиент видел смесь старых и новых слоёв.
+// Содержимое изменилось → изменился URL, кэш промахивается сам.
+const assetHashes = new Map();
+for (const rel of manifest) {
+  if (!/\.(?:css|js)$/i.test(rel)) continue;
+  const hash = createHash('sha256').update(readFileSync(join(root, rel))).digest('hex').slice(0, 10);
+  assetHashes.set(rel.split('\\').join('/'), hash);
+}
+
+// Локальную ссылку приводим к пути от корня и подменяем ?v= на хэш файла.
+const versionAssets = (html, pageRel) => html.replace(
+  /\b(href|src)=(["'])([^"']+?\.(?:css|js))(?:\?[^"']*)?\2/gi,
+  (m, attr, q, url) => {
+    if (/^(?:[a-z]+:)?\/\//i.test(url) || url.startsWith('data:')) return m;
+    const clean = url.split('?')[0].split('#')[0];
+    if (clean.startsWith('/')) return m; // корневые адреса dist не описывает
+    const abs = resolve(root, dirname(pageRel), clean);
+    const target = relative(root, abs).split('\\').join('/');
+    const hash = assetHashes.get(target);
+    return hash ? `${attr}=${q}${clean}?v=${hash}${q}` : m;
+  },
+);
 
 // ── Путь страницы и абсолютные адреса ────────────────────────────────────────
 // index.html → /, kuzov/index.html → /kuzov/, zapis.html → /zapis.html.
@@ -161,6 +187,7 @@ for (const rel of manifest) {
 
   let html = readFileSync(src, 'utf8');
   html = renderPrices(html);
+  html = versionAssets(html, rel);
   const pagePath = publicPath(rel);
   const absPage = base ? base + pagePath : null;
 
@@ -280,7 +307,7 @@ if (base) {
 // ── 404.html: своя страница вместо JSON-заглушки сервера ──────────────────────
 const tpl404 = join(seoTemplates, '404.template.html');
 if (existsSync(tpl404)) {
-  writeFileSync(join(dist, '404.html'), readFileSync(tpl404, 'utf8'));
+  writeFileSync(join(dist, '404.html'), versionAssets(readFileSync(tpl404, 'utf8'), '404.html'));
 }
 
 // ── Манифест dist: по фактическому содержимому, чтобы site-gate не расходился ─

@@ -911,8 +911,11 @@ body.v19 #kuzov .kz__media figcaption { margin-top: 8px; color: var(--v19-fg-2);
   body.v19 #kuzov .kz__media { grid-column: 1 / -1; }
   body.v19 #kuzov .kz__pair { grid-template-rows: none; gap: 6px; }
   body.v19 #kuzov .kz__pair img { aspect-ratio: 2 / 1; height: auto; }
-  body.v19 #kuzov .kz__plates { grid-template-columns: minmax(0, 1fr); }
-  body.v19 #kuzov .kz__plates li + li { padding-left: 0; border-left: 0; }
+  body.v19 #kuzov .kz__plates { grid-template-columns: minmax(0, 1fr); margin-inline: -20px; }
+  /* Текст держит сетку страницы (20 px), а линейки идут во всю ширину панели:
+     буквы не касаются торцов линий (фидбек владельца 04.12). */
+  body.v19 #kuzov .kz__plates li,
+  body.v19 #kuzov .kz__plates li + li { padding: 14px 20px; border-left: 0; }
   body.v19 #kuzov .kz__price .nw { white-space: normal; }
 }
 
@@ -1807,7 +1810,9 @@ body.v19 .hero-ready .hero__cta { transition-delay: 160ms; }
   }
   html.nav-open .hd { z-index: 61; }
   body.v19 .nav { display: none; }
-  .mnav__btn { display: inline-flex; }
+  /* Иконка центрируется сеткой: во flex `place-items` не работает по
+     горизонтали, и полосы прилипали к левой рамке (фидбек владельца 04.12). */
+  .mnav__btn { display: inline-grid; }
   body.v19 .hd__in { gap: 8px 12px; }
 }
 
@@ -1914,3 +1919,27 @@ body.v19 .ptable th.ptable__name {
 .ct__map-zoom-cap,
 .ct__map-zoom-out { color: #fff; }
 .ct__map-zoom-range { accent-color: #ff7a1a; }
+
+/* ── Кнопка чата на телефоне: только иконка, без подписи ────────────────
+   Владелец 04.12 видел «Задать вопрос» двумя строками внутри 52-пиксельного
+   круга: подпись влезала в круг и прилипала к обводке. Причина — правило
+   скрытия подписи жило только в chat.css, а на живом кэше страницы оставался
+   старый файл. Здесь геометрия и скрытие подписи закреплены последним слоем
+   v21.css, поэтому не зависят от порядка и версии чужих таблиц. */
+@media (max-width: 900px) {
+  body.v19 .chat-toggle {
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--v19-ink);
+    border: 1px solid var(--v19-ink);
+    color: var(--v19-paper);
+    box-shadow: 0 0 0 2px var(--v19-paper), 0 10px 24px rgb(30 30 28 / 0.18);
+  }
+  body.v19 .chat-toggle > span { display: none; }
+  body.v19 .chat-toggle svg { width: 21px; height: 21px; }
+}
