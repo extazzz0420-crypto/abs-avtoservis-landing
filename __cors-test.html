@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>cors-probe</title><body>WAIT
+<script>
+(async () => {
+  const out = [];
+  try { const r = await fetch('https://hub.tail0bf343.ts.net:8443/api/abs/v1/prices', {cache:'no-store'});
+        out.push('GET:'+r.status+':'+(r.headers.get('access-control-allow-origin')||'no-acao')); }
+  catch(e){ out.push('GET:ERR:'+e.message); }
+  try { const r = await fetch('https://hub.tail0bf343.ts.net:8443/api/abs/v1/event', {method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'probe',page:'/__cors-test.html',idem:'probe-'+Date.now()})});
+        out.push('POST:'+r.status); }
+  catch(e){ out.push('POST:ERR:'+e.message); }
+  await new Promise(res=>{ const i=new Image();
+    i.onload=()=>{out.push('IMG:ok');res();}; i.onerror=()=>{out.push('IMG:fail');res();};
+    i.src='https://hub.tail0bf343.ts.net:8443/assets/favicon.svg?x='+Date.now();
+    setTimeout(()=>{out.push('IMG:timeout');res();},6000); });
+  document.body.textContent = 'RESULT ' + out.join(' | ');
+})();
+</script></body>
