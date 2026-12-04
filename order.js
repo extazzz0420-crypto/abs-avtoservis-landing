@@ -20,9 +20,20 @@
   const fmtTime = (iso) => {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
-    return new Intl.DateTimeFormat('ru-RU', {
-      day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: TZ,
-    }).format(d).replace(',', '');
+    const parts = new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ,
+    }).formatToParts(d);
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+    return `${get('day')} ${get('month')}, ${get('hour')}:${get('minute')}`;
+  };
+  const fmtWhen = (iso) => {
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const parts = new Intl.DateTimeFormat('ru-RU', {
+      day: 'numeric', month: 'long', weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ,
+    }).formatToParts(d);
+    const get = (t) => (parts.find((p) => p.type === t) || {}).value || '';
+    return `${get('day')} ${get('month')}, ${get('weekday')}, ${get('hour')}:${get('minute')}`;
   };
   const fmtClock = () =>
     new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date());
@@ -224,7 +235,7 @@
 
     const meta = $('order-meta');
     meta.textContent = '';
-    [order.scheduled_text, order.car, order.service]
+    [fmtWhen(order.scheduled_at) || order.scheduled_text, order.car, order.service]
       .filter(Boolean)
       .forEach((value) => meta.append(el('span', { text: value })));
     meta.hidden = meta.childElementCount === 0;
@@ -386,7 +397,7 @@
     if (cancelled) {
       list.append(el('li', { 'data-state': 'current' }, [
         el('span', { class: 'order-steps__label', text: order.status === 'no_show' ? 'Визит не состоялся' : 'Запись отменена' }),
-        el('span', { class: 'order-steps__at', text: order.scheduled_text || '' }),
+        el('span', { class: 'order-steps__at', text: fmtWhen(order.scheduled_at) || order.scheduled_text || '' }),
       ]));
     } else if (steps.length) {
       steps.forEach((s) => {
