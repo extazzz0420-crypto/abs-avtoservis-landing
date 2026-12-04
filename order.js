@@ -214,7 +214,8 @@
     $('card').hidden = false;
 
     $('order-no').textContent = 'Ваша запись';
-    $('status-word').textContent = order.status_label || 'Заказ';
+    const friendly = { booked: 'Записан', in_work: 'В работе', ready: 'Машина готова', done: 'Автомобиль выдан' };
+    $('status-word').textContent = friendly[order.status] || order.status_label || 'Заказ';
     const tone = ['ready', 'done'].includes(order.status)
       ? 'ok'
       : ['cancelled', 'no_show'].includes(order.status) ? 'muted' : 'accent';
