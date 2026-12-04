@@ -64,9 +64,12 @@
 
   const ensureChat = () => {
     if (!loading) {
-      loading = import('./chat.js?v=4785b356f7').then((mod) => {
+      // initChat теперь асинхронный (читает api_base из site-config.json).
+      // Ждём инициализацию: иначе openChatEntry вызывается, пока ui ещё null,
+      // и панель не открывается (поймано на живом домене 04.12).
+      loading = import('./chat.js?v=4785b356f7').then(async (mod) => {
         if (!initialized) {
-          mod.initChat();
+          await mod.initChat();
           initialized = true;
         }
         return mod;
