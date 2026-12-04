@@ -43,7 +43,7 @@ document.querySelectorAll('.reveal').forEach(e => {
 
 MEASURE = r"""
 () => {
-  const out = { overflow: null, contacts: null, paddings: [], overlaps: [], chat: [] };
+  const out = { overflow: null, contacts: null, paddings: [], overlaps: [], chat: [], icons: [] };
   const doc = document.documentElement;
   if (doc.scrollWidth > window.innerWidth + 1) {
     out.overflow = { scrollWidth: doc.scrollWidth, inner: window.innerWidth };
@@ -63,12 +63,31 @@ MEASURE = r"""
   for (const sel of padSel) {
     for (const el of document.querySelectorAll(sel)) {
       const cs = getComputedStyle(el);
-      const hasFrame = cs.borderTopWidth !== '0px' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
+      // Плашки кузовного блока проверяем, когда они стоят в один столбец:
+      // на мобиле у них нет рамки, и текст с padding-left: 0 прилипал к
+      // торцу правил (фидбек 04.12). На десктопе это таблица из трёх колонок,
+      // где нулевой отступ первой — часть замысла.
+      const stacked = sel === '.kz__plates li'
+        && Math.abs(el.getBoundingClientRect().width - el.parentElement.getBoundingClientRect().width) < 8;
+      const hasFrame = stacked || cs.borderTopWidth !== '0px' || cs.backgroundColor !== 'rgba(0, 0, 0, 0)';
       if (!hasFrame) continue;
       const pl = parseFloat(cs.paddingLeft), pr = parseFloat(cs.paddingRight);
       if (pl < 12 || pr < 12) {
         out.paddings.push({ sel, pl, pr, cls: String(el.className).slice(0, 40) });
       }
+    }
+  }
+
+  // Иконка-гамбургер: полосы центрируются по обоим осям. Во flex
+  // place-items не работает по горизонтали — линии прилипали к левой рамке.
+  const burgerBtn = document.querySelector('.mnav__btn');
+  const burgerLines = document.querySelector('.mnav__btn-lines');
+  if (burgerBtn && burgerLines && getComputedStyle(burgerBtn).display !== 'none') {
+    const b = burgerBtn.getBoundingClientRect(), l = burgerLines.getBoundingClientRect();
+    const left = l.x - b.x, right = b.right - l.right;
+    const top = l.y - b.y, bottom = b.bottom - l.bottom;
+    if (Math.abs(left - right) > 1 || Math.abs(top - bottom) > 1) {
+      out.icons.push({ sel: '.mnav__btn', left: +left.toFixed(1), right: +right.toFixed(1), top: +top.toFixed(1), bottom: +bottom.toFixed(1) });
     }
   }
 
@@ -167,6 +186,8 @@ def verdict(results: list[dict]) -> list[str]:
                     bad.append(f"{tag}: строка контактов {row['w']}px уже списка {c['listW']}px")
         for p in m["paddings"]:
             bad.append(f'{tag}: {p["sel"]} padding {p["pl"]}/{p["pr"]} < 12')
+        for i in m.get("icons", []):
+            bad.append(f'{tag}: {i["sel"]} полосы не по центру: L{i["left"]}/R{i["right"]} T{i["top"]}/B{i["bottom"]}')
         for o in m["overlaps"]:
             bad.append(f'{tag}: наложение текста «{o["a"]}» и «{o["b"]}» на {o["ix"]}×{o["iy"]}px')
         for ch in r["chat_overlap"]:
