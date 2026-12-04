@@ -621,21 +621,24 @@
     const maxLink = $('messenger-link');
     const showTg = Boolean(tg.url && /^https:\/\/t\.me\//.test(tg.url));
     const showMax = Boolean(max.url && /^https:\/\/max\.ru\//.test(max.url));
-    if (showTg) {
-      link.href = tg.url;
-      link.textContent = 'Написать в Telegram';
-      link.hidden = false;
-    } else {
-      link.hidden = true;
-    }
+    // Кнопки видны всегда: у клиента должен быть вход в разговор, даже если его
+    // Telegram не привязан к заявке (04.12). Без персональной ссылки ведём в бота сервиса.
+    link.href = showTg ? tg.url : 'https://t.me/abs_auto34_bot';
+    link.textContent = 'Написать в Telegram';
+    link.hidden = false;
     if (showMax) {
       maxLink.href = max.url;
       maxLink.textContent = 'Написать в MAX';
-      maxLink.hidden = false;
+      maxLink.removeAttribute('aria-disabled');
+      maxLink.classList.remove('is-disabled');
     } else {
-      maxLink.hidden = true;
+      maxLink.removeAttribute('href');
+      maxLink.textContent = 'MAX — скоро';
+      maxLink.setAttribute('aria-disabled', 'true');
+      maxLink.classList.add('is-disabled');
     }
-    $('rail-actions').hidden = !(showTg || showMax);
+    maxLink.hidden = false;
+    $('rail-actions').hidden = false;
 
     const ref = data.referral;
     const block = $('referral');

@@ -54,6 +54,7 @@ assets/img/abs-logo-v19-paper-480.webp
 assets/img/abs-logo-v19-paper.png
 assets/img/abs-logo.png
 assets/img/abs-logo.webp
+assets/img/apple-touch-icon-180.png
 assets/img/kuzov-after-tile.avif
 assets/img/kuzov-after-tile.webp
 assets/img/kuzov-after-wide.avif
