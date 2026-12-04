@@ -191,7 +191,9 @@ function sendEvent(type, src) {
 
 /* «₽» есть не в каждом шрифте: на телефоне владельца он рисовался пустым
    квадратом. Сайт пишет цены словом, ответы бота приводим к тому же виду. */
-const rubleText = (s) => String(s == null ? '' : s).replace(/\u00a0?₽/g, '\u00a0руб.');
+const rubleText = (s) => String(s == null ? '' : s)
+  .replace(/\u00a0?₽(?=\.)/g, '\u00a0руб')   // «900 ₽.» → «900 руб.», без двойной точки
+  .replace(/\u00a0?₽/g, '\u00a0руб.');
 
 function buildMessageNode(item) {
   const wrap = buildNode('div', `chat-msg chat-msg--${item.author}`);
