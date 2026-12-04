@@ -2030,6 +2030,11 @@ body.v19 .ct__map-zoom-range { color: var(--v19-ink); }
   }
   body.v19 a.ct__map-credit::after { inset: -10px -4px; }
 
+  /* «Изменить» в выбранной ситуации (32 px) и чекбокс согласия в 38 px
+     по высоте подписи — до 44 px. */
+  body.v19 .lead__picked button { min-height: 44px; padding: 0 10px; }
+  body.v19 .check { min-height: 44px; align-items: center; }
+
   /* Чипы — основное действие формы: 42 px было ниже нормы. */
   body.v19 #lead.sec--ink .chip,
   body.v19 .lead__chips .chip,
