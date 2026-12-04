@@ -213,7 +213,7 @@
     const order = data.order || {};
     $('card').hidden = false;
 
-    $('order-no').textContent = order.no ? `Заказ ${order.no}` : 'Заказ';
+    $('order-no').textContent = 'Ваша запись';
     $('status-word').textContent = order.status_label || 'Заказ';
     const tone = ['ready', 'done'].includes(order.status)
       ? 'ok'
