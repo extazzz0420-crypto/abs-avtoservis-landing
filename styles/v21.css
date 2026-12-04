@@ -2037,7 +2037,16 @@ body.v19 .ct__map-zoom-range { color: var(--v19-ink); }
 
   /* Ползунок масштаба: 24 px по высоте — палец промахивается. */
   body.v19 .ct__map-zoom-range { height: 44px; }
-  body.v19 .ct__map .ct__route { font-size: 12px; }
+  body.v19 .ct__map .ct__route {
+    font-size: 12px;
+    justify-self: stretch;
+    width: 100%;
+    max-width: none;
+    justify-content: space-between;
+  }
+  /* Карточка контактов на /kuzov/: 24 px отступа оставляли карте 232 px на 320,
+     кнопка «Как доехать» прижималась вправо и висела в пустоте. */
+  body.v19 .kfinal__card { padding: 18px; }
 
   /* 2. Контентный текст: ниже 14 px на телефоне читается плохо.
      Подписи-капсы (11–12 px) остаются: они не несут основного смысла. */
