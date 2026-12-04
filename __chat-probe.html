@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><body>WAIT
+<script>
+(async () => {
+  const out = [];
+  try {
+    const c = await (await fetch('site-config.json', {cache:'no-store'})).json();
+    out.push('cfg=' + (c.api_base || 'same-origin'));
+    const base = (c.api_base || '').replace(/\/+$/, '');
+    const body = { message: 'Стучит подвеска, что проверить?', client_message_id: 'chatprobe-' + Date.now(), page: '/', consent_version: 'site-chat-notice-v1' };
+    const r = await fetch(base + '/chat', { method:'POST', headers:{'content-type':'application/json','accept':'application/json'}, body: JSON.stringify(body) });
+    const t = await r.text();
+    out.push('POST=' + r.status + ' ' + t.slice(0, 120));
+  } catch (e) { out.push('ERR ' + e.message); }
+  document.body.textContent = 'RESULT ' + out.join(' || ');
+})();
+</script></body>
