@@ -226,7 +226,10 @@ for (const page of pages) {
     // Заглушка MAX: владелец ещё не дал бота/профиль. С v8 MAX — не кнопка первого экрана,
     // а выбор канала ответа в шаге 2 формы: без href, без data-max, без ссылки на max.ru.
     const plain = stripComments(html).replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ');
-    if (/\bMAX\b/i.test(plain) || /data-max-choice/i.test(html)) {
+    // Правило — про выбор канала В ФОРМЕ. На странице статуса заказа MAX — просто
+    // ссылка в мессенджер (кнопка «скоро»), формы там нет: проверять нечего.
+    const hasLeadForm = /id="lead-card"|id="lead"/.test(html);
+    if (hasLeadForm && (/\bMAX\b/i.test(plain) || /data-max-choice/i.test(html))) {
       checks++;
       if (maxReady) fail.push('site-config: max_placeholder=true и max_ready=true — либо заглушка, либо готовый канал');
       // Область формы: выбор канала обязан жить внутри #lead, а не в первом экране.

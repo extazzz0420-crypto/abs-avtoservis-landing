@@ -464,6 +464,8 @@
 .rail-actions, .referral { display: grid; gap: 0.5rem; }
 .rail-actions[hidden], .referral[hidden] { display: none; }
 .rail-actions .btn { border-color: var(--rule); }
+/* MAX пока не подключён: кнопка на месте, но не ведёт в пустоту. */
+.rail-actions .btn.is-disabled { opacity: .55; pointer-events: none; }
 .referral { padding-top: var(--sp-3); border-top: 1px solid var(--rule); }
 .referral__title {
   margin: 0;
