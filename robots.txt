@@ -1,0 +1,10 @@
+# АБС-Автосервис — боевой домен
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /order.html
+Disallow: /zapis.html
+Disallow: /demo/
+Disallow: /presentation/
+
+Sitemap: https://abs.maveno.ru/sitemap.xml

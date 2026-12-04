@@ -1,0 +1,577 @@
+/* АБС-Автосервис — V19 «ORION»: внутренние страницы.
+   Слой поверх tokens.css + v10.css + v18-visual.css + страничного CSS
+   (kuzov-v10 / ceny-v10 / order.css) + v19-orion.css.
+   Включается классом .v19 на <body>. Меняет только оформление: разметка,
+   id/классы, порядок блоков и тексты остаются прежними — JS не трогаем.
+
+   Правило акцента: сигнальный оранжевый — только заливка кнопки действия.
+   Всё остальное — графит, бумага, линейки. */
+
+/* ── Крошки и первый экран страницы ──────────────────────────────────── */
+
+body.v19 .crumbs { padding-top: 22px; padding-bottom: 0; }
+body.v19 .crumbs__list {
+  font-family: var(--v19-text);
+  font-size: 13px; color: var(--v19-fg-3);
+}
+body.v19 .crumbs__list a {
+  color: var(--v19-fg-2); border-bottom: 1px solid var(--v19-rule);
+}
+body.v19 .crumbs__list a:hover { color: var(--v19-ink); border-bottom-color: var(--v19-ink); }
+
+body.v19 .khero {
+  padding-block: clamp(20px, 2.6vw, 34px) clamp(28px, 3.4vw, 52px);
+  border-bottom: 1px solid var(--v19-rule);
+}
+/* Лист-герой V18 (рамка + бумажная плашка) снимаем: в V19 первый экран
+   лежит прямо на бумаге, а тёмная панель работает как врезка. */
+body.v19 .khero__grid {
+  gap: clamp(24px, 3vw, 48px);
+  background: transparent; border: 0; align-items: start;
+}
+body.v19 .khero__copy { padding-inline: 0; }
+body.v19 .khero .eyebrow {
+  border-bottom: 1px solid var(--v19-rule); padding: 0 0 10px; margin-bottom: 14px;
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em; color: var(--v19-fg-3);
+}
+body.v19 .khero .eyebrow::before { width: 18px; height: 1px; background: var(--v19-ink); opacity: .45; }
+body.v19 .khero h1,
+body.v19 .phead h2,
+body.v19 .psec__head h2,
+body.v19 .sec__head h2,
+body.v19 .ksec h2 {
+  font-family: var(--v19-display);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  color: var(--v19-ink);
+  text-wrap: balance;
+}
+body.v19 .khero h1 { font-size: clamp(2.05rem, 1.2rem + 3.1vw, 3.5rem); line-height: 1.02; max-width: 20ch; }
+body.v19 .phead h2, body.v19 .psec__head h2, body.v19 .ksec h2 {
+  font-size: clamp(1.65rem, 1.15rem + 1.7vw, 2.4rem); line-height: 1.06; max-width: 24ch;
+}
+body.v19 .khero__lead, body.v19 .phead__lead, body.v19 .psec__lead, body.v19 .sec__lead {
+  font-family: var(--v19-text);
+  font-size: clamp(1rem, 0.97rem + 0.18vw, 1.0625rem);
+  line-height: 1.6; color: var(--v19-fg-2); max-width: 58ch;
+}
+body.v19 .khero__note { font-size: 13.5px; color: var(--v19-fg-3); }
+body.v19 .khero__note a { color: var(--v19-ink); border-bottom-color: var(--v19-rule); }
+body.v19 .khero__cta { gap: 10px; margin-top: 24px; }
+body.v19 .khero__cta .btn { min-height: 52px; }
+
+body.v19 .eyebrow, body.v19 .label {
+  font-family: var(--v19-text);
+  font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em; text-transform: uppercase;
+  color: var(--v19-fg-3);
+}
+body.v19 .eyebrow::before {
+  content: ""; width: 22px; height: 1px; background: currentColor; opacity: 0.5;
+}
+body.v19 .label::before { background: var(--v19-ink); opacity: 0.35; }
+
+/* ── Кнопки: одно действие на экран ─────────────────────────────────── */
+
+body.v19 .btn {
+  font-family: var(--v19-text); font-weight: 600; letter-spacing: 0;
+  border-radius: var(--v19-r-ctl); min-height: 48px; padding: 0 20px; font-size: 15px;
+  transition: background-color 180ms cubic-bezier(.16,1,.3,1), color 180ms, border-color 180ms;
+}
+body.v19 .btn--main {
+  background: var(--v19-signal); border: 1px solid #c2471d; color: var(--v19-ink);
+}
+body.v19 .btn--main:hover { background: var(--v19-signal-ink); border-color: #a63c17; }
+body.v19 .btn--ghost, body.v19 .btn--msg-ghost, body.v19 .btn--line {
+  background: transparent; border: 1px solid var(--v19-rule); color: var(--v19-ink);
+}
+body.v19 .btn--ghost:hover, body.v19 .btn--msg-ghost:hover, body.v19 .btn--line:hover {
+  border-color: var(--v19-ink); color: var(--v19-ink); background: transparent;
+}
+body.v19 .btn--hd {
+  border: 1px solid var(--v19-ink); color: var(--v19-ink); background: transparent;
+  font-weight: 600;
+}
+body.v19 .btn--hd:hover { border-color: var(--v19-ink); background: rgb(30 30 28 / 0.05); }
+
+/* ── Заголовки секций: метка слева, лид справа ─────────────────────── */
+
+body.v19 .phead, body.v19 .psec__head {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+}
+body.v19 .ksec { padding-block: clamp(44px, 5vw, 76px); border-top: 1px solid var(--v19-rule); }
+body.v19 .ksec--panel { background: transparent; border-top: 1px solid var(--v19-rule); }
+body.v19 .psec { padding-block: clamp(34px, 3.6vw, 56px); border-top: 1px solid var(--v19-rule); }
+body.v19 .psec:first-child { border-top: 0; }
+
+@media (min-width: 900px) {
+  body.v19 .sec__head, body.v19 .phead {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+    align-items: end; gap: 12px 48px;
+  }
+  body.v19 .phead .label { grid-column: 1 / -1; }
+  body.v19 .phead h2 { grid-column: 1; }
+  body.v19 .phead__lead { grid-column: 2; align-self: end; padding-bottom: 2px; }
+}
+
+/* ── Первый экран прайса: панель быстрых цен ────────────────────────── */
+
+body.v19 .phero__aside {
+  align-self: start;
+  padding: 20px 20px 18px;
+  background: var(--v19-dark); border: 1px solid var(--v19-dark); border-top: 1px solid var(--v19-dark);
+  color: var(--v19-on-dark); gap: 14px;
+}
+body.v19 .phero__cap {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.11em; text-transform: uppercase; color: var(--v19-on-dark-2);
+}
+body.v19 .phero__quick { border-top: 1px solid var(--v19-rule-dark); }
+body.v19 .phero__quick a { border-bottom: 1px solid var(--v19-rule-dark-soft); padding: 11px 0 12px; }
+body.v19 .phero__quick span { color: var(--v19-on-dark-2); font-size: 13.5px; }
+body.v19 .phero__quick b {
+  font-family: var(--v19-display); font-size: 15px; font-weight: 700; color: var(--v19-on-dark);
+}
+body.v19 .phero__quick a:hover span { color: var(--v19-on-dark); }
+body.v19 .phero__list > div { background: rgb(242 242 238 / 0.06); border-left: 1px solid var(--v19-rule-dark); padding: 10px 12px 11px; }
+body.v19 .phero__list dt { font-family: var(--v19-text); font-size: 10.5px; letter-spacing: 0.1em; color: var(--v19-on-dark-2); }
+body.v19 .phero__list dd { font-family: var(--v19-display); color: var(--v19-on-dark); font-size: 17px; font-weight: 700; }
+body.v19 .phero__note { color: var(--v19-on-dark-2); font-size: 12.5px; }
+@media (min-width: 1024px) {
+  body.v19 .phero__aside { position: sticky; top: 92px; }
+}
+body.v19 .phero__link {
+  color: var(--v19-on-dark); border-bottom-color: var(--v19-rule-dark); font-weight: 600;
+}
+body.v19 .phero__link:hover { border-bottom-color: var(--v19-on-dark); }
+
+/* ── Карточки объяснения, списки работ, отзывы ─────────────────────── */
+
+body.v19 .pcalc { gap: 1px; background: var(--v19-rule); border: 1px solid var(--v19-rule); margin-top: 24px; }
+body.v19 .pcalc__i { background: var(--v19-card); padding: 20px 20px 22px; }
+body.v19 .pcalc__n, body.v19 .pworks__n {
+  font-family: var(--v19-mono); font-size: 12px; font-weight: 500; letter-spacing: 0.02em;
+  color: var(--v19-fg-3); font-variant-numeric: tabular-nums;
+}
+body.v19 .pcalc h3, body.v19 .pworks h3 {
+  font-family: var(--v19-display); font-weight: 700; font-size: 17px; line-height: 1.25; color: var(--v19-ink);
+}
+body.v19 .pcalc p, body.v19 .pworks p { font-size: 14.5px; line-height: 1.55; color: var(--v19-fg-2); }
+body.v19 .pworks { border-top: 1px solid var(--v19-rule); margin-top: 24px; }
+body.v19 .pworks__i { padding: 20px 0 22px; border-bottom: 1px solid var(--v19-rule-soft); }
+body.v19 .orev { border-top: 1px solid var(--v19-rule); margin-top: 24px; }
+body.v19 .orev__i { padding: 22px 0 24px; border-bottom: 1px solid var(--v19-rule-soft); }
+body.v19 .orev blockquote {
+  border-left: 2px solid var(--v19-ink); padding-left: 18px;
+  font-family: var(--v19-text); font-size: 16px; line-height: 1.6; color: var(--v19-ink); max-width: 64ch;
+}
+body.v19 .orev__src { padding-left: 20px; font-size: 12.5px; color: var(--v19-fg-3); }
+body.v19 .orev__src a { color: var(--v19-ink); border-bottom-color: var(--v19-rule); }
+
+/* ── Липкий индекс разделов прайса ──────────────────────────────────── */
+
+body.v19 .pindex-rail { border-top: 1px solid var(--v19-rule); padding-top: 18px; }
+body.v19 .pindex__cap {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--v19-fg-3);
+}
+body.v19 .pindex__i { border-bottom: 1px solid var(--v19-rule-soft); }
+body.v19 .pindex__n { font-family: var(--v19-text); font-size: 14px; font-weight: 600; color: var(--v19-ink); }
+body.v19 .pindex__m { font-family: var(--v19-mono); font-size: 11.5px; color: var(--v19-fg-3); }
+body.v19 .pindex__a:hover .pindex__n { color: var(--v19-fg-2); }
+body.v19 .pindex__note { font-size: 12.5px; color: var(--v19-fg-3); }
+
+/* ── Прайс-таблица: спецификация, не «таблица на сайте» ─────────────── */
+
+body.v19 .ptable {
+  width: 100%; border-collapse: collapse; margin-top: 18px;
+  font-family: var(--v19-text); font-size: 15px;
+}
+body.v19 .ptable caption {
+  text-align: left; font-size: 12px; color: var(--v19-fg-3); padding-bottom: 8px;
+}
+body.v19 .ptable th {
+  font-family: var(--v19-text); font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--v19-fg-3); text-align: left;
+  padding: 0 12px 9px 0; border-bottom: 1px solid var(--v19-ink);
+}
+body.v19 .ptable td {
+  padding: 12px 12px 12px 0; border-bottom: 1px solid var(--v19-rule-soft);
+  color: var(--v19-ink); vertical-align: baseline;
+}
+body.v19 .ptable th:last-child, body.v19 .ptable td:last-child { text-align: right; padding-right: 0; }
+body.v19 .ptable td:last-child, body.v19 .ptable b {
+  font-family: var(--v19-display); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+body.v19 .ptable tr:hover td { background: rgb(30 30 28 / 0.03); }
+body.v19 .psecs, body.v19 .psplit { min-width: 0; }
+body.v19 .ptable { max-width: 100%; }
+@media (max-width: 700px) {
+  /* телефон: цена переносится, таблица не выпирает за экран */
+  body.v19 .ptable td:last-child, body.v19 .ptable b {
+    white-space: normal; overflow-wrap: anywhere; text-align: right;
+  }
+  body.v19 .ptable__name, body.v19 .ptable__note { overflow-wrap: anywhere; }
+}
+body.v19 .ptable small, body.v19 .ptable .muted { display: block; font-size: 12.5px; color: var(--v19-fg-3); }
+
+body.v19 .ptable__name, body.v19 .ptable th[scope="row"] {
+  font-family: var(--v19-text); font-size: 14.5px; font-weight: 600; letter-spacing: 0;
+  text-transform: none; color: var(--v19-ink); line-height: 1.35;
+}
+body.v19 .ptable__price { font-family: var(--v19-display); font-weight: 700; font-size: 15px; color: var(--v19-ink); }
+body.v19 .ptable__note { font-size: 12.5px; color: var(--v19-fg-3); }
+body.v19 .psec__acts { gap: 12px 24px; margin-top: 18px; }
+body.v19 .psec__more { color: var(--v19-ink); border-bottom-color: var(--v19-rule); min-height: 44px; }
+
+/* ── Тёмная полоса оффера ───────────────────────────────────────────── */
+
+body.v19 .ksec--deep {
+  background: var(--v19-dark); border-top: 1px solid var(--v19-dark);
+  color: var(--v19-on-dark);
+}
+body.v19 .ksec--deep .phead h2, body.v19 .ksec--deep .sec__head h2 { color: var(--v19-on-dark); }
+body.v19 .ksec--deep .phead__lead, body.v19 .ksec--deep .sec__lead { color: var(--v19-on-dark-2); }
+body.v19 .ksec--deep .label, body.v19 .ksec--deep .eyebrow { color: var(--v19-on-dark); }
+body.v19 .ksec--deep .ktrust { background: var(--v19-rule-dark); }
+body.v19 .ksec--deep h2, body.v19 .ksec--deep h3, body.v19 .ksec--deep .sec__head h2 {
+  color: var(--v19-on-dark);
+}
+/* Светлые карточки на тёмной полосе наследуют тёмный текст, а не бумажный. */
+body.v19 .ksec--deep .ktrust > *,
+body.v19 .ksec--deep .kfacts > *,
+body.v19 .ksec--deep .pcalc__i { color: var(--v19-ink); }
+body.v19 .ksec--deep .ktrust b, body.v19 .ksec--deep .ktrust h3, body.v19 .ksec--deep .ktrust strong {
+  color: var(--v19-ink);
+}
+body.v19 .ksec--deep .ktrust p, body.v19 .ksec--deep .ktrust small { color: var(--v19-fg-2); }
+
+/* ── Кузовной: кейс, до/после, этапы, доверие, FAQ, финал ───────────── */
+
+body.v19 .kfacts {
+  gap: 1px; background: var(--v19-rule); border: 1px solid var(--v19-rule); margin-top: 24px;
+}
+body.v19 .kfacts > * { background: var(--v19-card); padding: 14px 16px 16px; }
+body.v19 .kcase { border: 1px solid var(--v19-rule); background: var(--v19-card); padding: 10px; }
+body.v19 .kcase img { display: block; width: 100%; height: auto; }
+body.v19 .ba__item { background: var(--v19-dark); }
+body.v19 .ba__tag {
+  font-family: var(--v19-text); font-size: 11px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; background: var(--v19-dark); color: var(--v19-on-dark);
+  padding: 6px 10px; border-radius: 0;
+}
+body.v19 .ba__tag--ok { background: var(--v19-paper); color: var(--v19-ink); }
+
+body.v19 .kprices { border-top: 1px solid var(--v19-rule); margin-top: 20px; }
+body.v19 .ksteps { border-top: 1px solid var(--v19-rule); margin-top: 20px; }
+body.v19 .ktrust { gap: 1px; background: var(--v19-rule); border: 1px solid var(--v19-rule); margin-top: 20px; }
+body.v19 .ktrust > * { background: var(--v19-card); padding: 18px 18px 20px; }
+body.v19 .kfaq { border-top: 1px solid var(--v19-rule); margin-top: 20px; }
+body.v19 .kfinal { border-top: 1px solid var(--v19-rule); background: transparent; }
+body.v19 .kfinal h2, body.v19 .kfinal .sec__head h2 { color: var(--v19-ink); }
+body.v19 .kfinal p, body.v19 .kfinal .sec__lead { color: var(--v19-fg-2); }
+body.v19 .kfinal__card { border: 1px solid var(--v19-rule); background: var(--v19-card); padding: 24px; }
+body.v19 .kft { background: var(--v19-dark); color: var(--v19-on-dark); }
+body.v19 .kft a { color: var(--v19-on-dark); }
+
+/* ── Форма заявки и контакты: те же правила, что на главной ─────────── */
+
+body.v19 .lead { background: var(--v19-card); border: 1px solid var(--v19-rule); }
+body.v19 .lead__chips .chip, body.v19 .chip {
+  background: #fff; border: 1px solid var(--v19-rule); color: var(--v19-ink);
+  border-radius: var(--v19-r-ctl);
+}
+body.v19 .lead__chips .chip:hover, body.v19 .chip:hover { border-color: var(--v19-ink); }
+body.v19 .lead__chips .chip[aria-pressed="true"], body.v19 .chip[aria-pressed="true"],
+body.v19 .lead__chips .chip.is-on, body.v19 .chip.is-on {
+  background: var(--v19-ink); border-color: var(--v19-ink); color: var(--v19-paper);
+}
+body.v19 .field input, body.v19 .field textarea, body.v19 .field select {
+  background: #fff; border: 1px solid var(--v19-rule); border-radius: var(--v19-r-ctl);
+  font-family: var(--v19-text); font-size: 16px; color: var(--v19-ink); min-height: 48px;
+}
+body.v19 .field input:focus, body.v19 .field textarea:focus, body.v19 .field select:focus {
+  outline: 2px solid var(--v19-ink); outline-offset: 2px; border-color: var(--v19-ink);
+}
+body.v19 .ct__photo, body.v19 .ct__map { border: 1px solid var(--v19-rule); background: var(--v19-card); }
+body.v19 .ct__list a { color: var(--v19-ink); border-bottom-color: var(--v19-rule); }
+body.v19 .ct__copy h2, body.v19 .ct h2 { color: var(--v19-ink); }
+body.v19 .ct__map-credit, body.v19 .ct__photo figcaption { color: var(--v19-fg-3); font-size: 12px; }
+body.v19 .leadsec__lede, body.v19 .leadsec p, body.v19 #lead p { color: var(--v19-fg-2); }
+body.v19 .label, body.v19 .ct__copy .label, body.v19 #contacts .label { color: var(--v19-fg-3); }
+body.v19 a.ct__map-credit { color: var(--v19-fg-3) !important; font-size: 12px !important; }
+body.v19 .order-foot p, body.v19 .order-foot span, body.v19 .order-foot small,
+body.v19 .order-foot a { color: var(--v19-on-dark); }
+body.v19 .order-foot .muted, body.v19 .order-foot__note { color: var(--v19-on-dark-2); }
+body.v19 #lead .label, body.v19 .leadsec .label { color: var(--v19-fg-3); }
+body.v19 .ct__list dt, body.v19 .label, body.v19 .ct__copy .label, body.v19 #contacts .label { color: var(--v19-fg-3); }
+body.v19 .ct__list dd { color: var(--v19-ink); }
+body.v19 .ct__copy p, body.v19 .ct__side p { color: var(--v19-fg-2); }
+
+/* Подсказки к фото: бумажные карточки с линейкой, а не тёмные пятна. */
+body.v19 .tips { background: transparent; border: 0; }
+body.v19 .tips li {
+  background: var(--v19-card); border: 1px solid var(--v19-rule); color: var(--v19-ink);
+  padding: 14px 16px;
+}
+body.v19 .tips b { color: var(--v19-ink); }
+body.v19 .tips li span, body.v19 .tips li p, body.v19 .tips small { color: var(--v19-fg-2); }
+body.v19 .chip[aria-pressed="true"] span,
+body.v19 .chip[aria-pressed="true"] small,
+body.v19 .chip.is-on span,
+body.v19 .chip.is-on small { color: inherit; opacity: 0.82; }
+
+/* ── /order.html: страница отслеживания как накладная ───────────────── */
+
+body.v19 .header { background: var(--v19-paper); border-bottom: 1px solid var(--v19-rule); color: var(--v19-ink); }
+body.v19 .header.is-solid { background: var(--v19-paper); }
+body.v19 .header__inner { min-height: 66px; }
+body.v19 .order-top a, body.v19 .header a { color: var(--v19-ink); }
+body.v19 .order-top { font-family: var(--v19-text); }
+body.v19 .header__phone {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--v19-rule); border-radius: var(--v19-r-ctl);
+  font-size: 15px; font-weight: 600; text-decoration: none;
+}
+body.v19 .header__phone:hover { border-color: var(--v19-ink); }
+body.v19 .order:has(#card[hidden]) { display: grid; align-content: center; min-height: 62dvh; }
+body.v19 .order-wrap, body.v19 .order-shell { background: transparent; }
+body.v19.order-page { min-height: 100dvh; display: flex; flex-direction: column; }
+body.v19.order-page > main, body.v19.order-page .order-wrap { flex: 1 0 auto; }
+body.v19.order-page .order-foot { margin-top: auto; }
+
+body.v19 .order-main { background: transparent; }
+body.v19 .order-kicker {
+  display: flex; align-items: center; gap: 12px;
+  margin: 26px 0 18px; padding-bottom: 12px; border-bottom: 1px solid var(--v19-rule);
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.11em; text-transform: uppercase; color: var(--v19-fg-3);
+}
+body.v19 .order-kicker::after { content: ""; flex: 1; height: 1px; background: var(--v19-rule-soft); }
+body.v19 .order-head { border-bottom: 1px solid var(--v19-rule); padding-bottom: 18px; }
+body.v19 .order-head h1 {
+  font-family: var(--v19-display); font-weight: 800; letter-spacing: -0.035em;
+  font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.6rem); line-height: 1.04; color: var(--v19-ink);
+}
+body.v19 .order-head p, body.v19 .order-head__note { font-size: 14.5px; color: var(--v19-fg-2); }
+body.v19 .order-head__num, body.v19 .order-id {
+  font-family: var(--v19-mono); font-size: 13px; letter-spacing: 0.02em; color: var(--v19-fg-3);
+}
+
+body.v19 .order-state {
+  border: 1px solid var(--v19-rule); border-left: 3px solid var(--v19-ink);
+  background: var(--v19-card); border-radius: 0; padding: 26px 24px;
+}
+body.v19 .order-state.is-error { border-left-color: var(--v19-signal); background: #fdf1ec; }
+body.v19 .order-state h2 {
+  font-family: var(--v19-display); font-weight: 800; font-size: clamp(1.3rem, 1.1rem + 0.9vw, 1.75rem);
+  letter-spacing: -0.03em; line-height: 1.1; color: var(--v19-ink);
+}
+body.v19 .order-state p { font-size: 15px; line-height: 1.6; color: var(--v19-fg-2); max-width: 52ch; }
+body.v19 .order-state .btn { margin-top: 6px; }
+
+body.v19 .order-section {
+  border-top: 0; border-bottom: 1px solid var(--v19-rule);
+  padding-top: 22px; margin-top: 26px;
+}
+body.v19 .order-section:last-child { border-bottom: 0; }
+body.v19 .order-section__head { border: 0; padding-bottom: 0; }
+body.v19 .order-section__head h2, body.v19 .order-section__head h3 {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--v19-fg-3); margin: 0;
+}
+body.v19 .order-steps { margin-top: 14px; border-top: 0; }
+body.v19 .order-steps li, body.v19 .order-step { border-top: 1px solid var(--v19-rule-soft); }
+body.v19 .order-steps__label, body.v19 .order-step__title {
+  font-family: var(--v19-text); font-size: 15.5px; font-weight: 600; color: var(--v19-ink);
+}
+body.v19 .order-steps__at, body.v19 .order-step__at {
+  font-family: var(--v19-mono); font-size: 12.5px; color: var(--v19-fg-3);
+}
+body.v19 .decision { border: 1px solid var(--v19-rule); background: var(--v19-card); padding: 18px; }
+body.v19 .decision__title { font-family: var(--v19-display); font-weight: 700; font-size: 17px; color: var(--v19-ink); }
+body.v19 .decision__price, body.v19 .money__rows dd, body.v19 .money__total b {
+  font-family: var(--v19-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--v19-ink);
+}
+body.v19 .decision__flag, body.v19 .decision__no, body.v19 .decision__status {
+  font-family: var(--v19-text); font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+}
+body.v19 .decision__status.is-ok { color: #2f5d3a; }
+body.v19 .decision__status.is-error { color: #a8341a; }
+body.v19 .photos figure { border: 1px solid var(--v19-rule); background: var(--v19-card); padding: 8px; }
+body.v19 .photos img { display: block; width: 100%; height: auto; }
+body.v19 .warranty li { border-bottom: 1px solid var(--v19-rule-soft); font-size: 14.5px; color: var(--v19-fg-2); }
+body.v19 .order-rail section { border: 1px solid var(--v19-rule); background: var(--v19-card); padding: 20px; }
+/* Стоимость — единственная тёмная поверхность рельса: цифра должна читаться
+   как на приборной панели, а не тонуть в бумаге. */
+body.v19 .order-rail .money {
+  background: var(--v19-dark); border-color: var(--v19-dark); color: var(--v19-on-dark);
+  padding: 22px 20px;
+}
+body.v19 .money__title, body.v19 .money__row, body.v19 .money__total-label, body.v19 .money__note {
+  color: var(--v19-on-dark-2);
+}
+body.v19 .money__row dd { color: var(--v19-on-dark); font-family: var(--v19-mono); font-size: 14px; }
+body.v19 .money__total-label { border-top-color: var(--v19-rule-dark); }
+body.v19 .money__total {
+  color: var(--v19-on-dark); font-family: var(--v19-display); font-weight: 700; letter-spacing: -0.03em;
+}
+body.v19 .money__row { border-bottom: 0; }
+body.v19 .money__rows { gap: 8px; }
+body.v19 .order-rail h2, body.v19 .order-rail h3 {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--v19-fg-3);
+}
+body.v19 .money__rows div { border-bottom: 1px solid var(--v19-rule-soft); }
+body.v19 .rail-actions .btn { width: 100%; }
+body.v19 .order-state .btn,
+body.v19 .decision__actions .btn:first-child {
+  background: var(--v19-signal); border: 1px solid #c2471d; color: var(--v19-ink);
+  font-family: var(--v19-text); font-weight: 600;
+}
+body.v19 .order-state .btn:hover,
+body.v19 .decision__actions .btn:first-child:hover {
+  background: var(--v19-signal-ink); border-color: #a63c17; color: var(--v19-ink);
+}
+body.v19 .decision__actions .btn + .btn { background: transparent; border-color: var(--v19-rule); color: var(--v19-ink); }
+body.v19 .order-rail .btn { background: transparent; border: 1px solid var(--v19-rule); color: var(--v19-ink); }
+body.v19 .order-rail .btn:hover { border-color: var(--v19-ink); }
+body.v19 .order-foot { background: var(--v19-dark); color: var(--v19-on-dark); border-top: 0; }
+body.v19 .order-foot a { color: var(--v19-on-dark); }
+body.v19 .order-nojs { border: 1px solid var(--v19-rule); background: var(--v19-card); font-size: 14px; }
+
+/* ── /privacy/, /zapis.html: документ и запись ──────────────────────── */
+
+/* Заявка на внутренних страницах — светлая, как на главной: тёмной
+   остаётся только полоса оффера. */
+body.v19 .ksec--deep:has(.leadsec) {
+  background: transparent; border-top: 1px solid var(--v19-rule); color: var(--v19-ink);
+}
+body.v19 .ksec--deep .label { color: var(--v19-on-dark); }
+body.v19 .ksec--deep:has(.leadsec) .leadsec__head h2,
+body.v19 .ksec--deep:has(.leadsec) .label { color: var(--v19-ink); }
+body.v19 .ksec--deep:has(.leadsec) .leadsec__lead { color: var(--v19-fg-2); }
+
+body.v19.page-zapis .top { padding-block: 16px 14px; }
+body.v19.page-zapis .top .brand {
+  display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+  font-family: var(--v19-display); font-weight: 700; color: var(--v19-ink);
+}
+body.v19.page-zapis .top .brand img { height: 34px; width: auto; display: block; }
+body.v19.page-zapis .state, body.v19 .top .state {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--v19-fg-3);
+}
+body.v19.page-zapis .wrap { padding-bottom: 24px; }
+body.v19.page-zapis .card {
+  background: transparent; border: 0; border-top: 1px solid var(--v19-rule);
+  padding: 26px 0 30px; display: block;
+}
+body.v19.page-zapis .card:first-of-type { border-top: 0; padding-top: 22px; }
+body.v19.page-zapis .when {
+  font-family: var(--v19-display); font-weight: 800; letter-spacing: -0.035em;
+  font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); line-height: 1.03; margin: 0 0 6px;
+}
+body.v19.page-zapis .svc { font-size: 14px; color: var(--v19-fg-2); }
+body.v19.page-zapis .svc b { font-family: var(--v19-display); font-weight: 700; color: var(--v19-ink); }
+body.v19.page-zapis h2 {
+  font-family: var(--v19-text); font-size: 11.5px; font-weight: 700; letter-spacing: 0.11em;
+  text-transform: uppercase; color: var(--v19-fg-3); margin: 0 0 12px;
+}
+body.v19.page-zapis .addr {
+  font-family: var(--v19-display); font-weight: 800; letter-spacing: -0.03em;
+  font-size: clamp(1.35rem, 1.15rem + 1vw, 1.9rem); line-height: 1.15; margin: 0 0 8px;
+  color: var(--v19-ink);
+}
+body.v19.page-zapis .meta { font-size: 15px; line-height: 1.55; color: var(--v19-fg-2); }
+body.v19.page-zapis .meta b { color: var(--v19-ink); }
+body.v19.page-zapis .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+body.v19.page-zapis .take { list-style: none; margin: 0; padding: 0; counter-reset: tk; }
+body.v19.page-zapis .take li {
+  counter-increment: tk; display: grid; grid-template-columns: 34px minmax(0, 1fr);
+  gap: 4px 12px; padding: 14px 0; border-bottom: 1px solid var(--v19-rule-soft);
+}
+body.v19.page-zapis .take li::before {
+  content: counter(tk, decimal-leading-zero);
+  font-family: var(--v19-mono); font-size: 12px; color: var(--v19-fg-3); padding-top: 3px;
+}
+body.v19.page-zapis .take b { font-family: var(--v19-display); font-weight: 700; font-size: 16px; color: var(--v19-ink); }
+body.v19.page-zapis .take small { display: block; margin-top: 3px; font-size: 14px; line-height: 1.5; color: var(--v19-fg-2); }
+body.v19.page-zapis .note { font-size: 14.5px; line-height: 1.6; color: var(--v19-fg-2); margin-top: 18px; }
+body.v19.page-zapis .note a { color: var(--v19-ink); font-weight: 600; }
+body.v19.page-zapis .bar {
+  background: rgb(242 242 238 / 0.94); border-top: 1px solid var(--v19-rule);
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  backdrop-filter: blur(8px);
+}
+body.v19.page-zapis .bar .btn { flex: 1; min-height: 48px; }
+@media (min-width: 900px) {
+  body.v19.page-zapis .bar { display: none; }
+}
+
+body.v19 .wrap { background: var(--v19-paper); }
+body.v19 .top {
+  background: var(--v19-paper); border-bottom: 1px solid var(--v19-rule);
+  padding-block: 14px;
+}
+body.v19 .top .logo, body.v19 .top .brand { color: var(--v19-ink); }
+body.v19 .card {
+  background: var(--v19-card); border: 1px solid var(--v19-rule); border-radius: 0;
+  box-shadow: none;
+}
+body.v19 .card h1, body.v19 .state h1 {
+  font-family: var(--v19-display); font-weight: 800; letter-spacing: -0.035em;
+  font-size: clamp(1.8rem, 1.35rem + 1.9vw, 2.6rem); line-height: 1.05; color: var(--v19-ink);
+}
+body.v19 .card h2 { font-family: var(--v19-display); font-weight: 700; font-size: 1.2rem; color: var(--v19-ink); }
+body.v19 .card p, body.v19 .card li { font-size: 15.5px; line-height: 1.65; color: var(--v19-fg-2); }
+body.v19 .card a { color: var(--v19-ink); text-decoration-color: var(--v19-rule); }
+body.v19 .facts > * { border-color: var(--v19-rule); }
+body.v19 .state { border-left: 3px solid var(--v19-ink); background: var(--v19-card); }
+body.v19 .state.is-error { border-left-color: var(--v19-signal); background: #fdf1ec; }
+body.v19 .acts .btn { min-height: 48px; }
+body.v19 .take li { border-bottom: 1px solid var(--v19-rule-soft); }
+body.v19 .take b { font-family: var(--v19-display); font-weight: 700; color: var(--v19-ink); }
+
+/* ── Служебные подписи: на телефоне не мельче 12.5 px ───────────────── */
+
+@media (max-width: 700px) {
+  /* Микро-подписи: на телефоне читаются, а не «декоративная строка».
+     !important — потому что у этих меток есть более точные контекстные
+     размеры (герой, панель, форма), и все они должны подчиняться полу. */
+  body.v19 .label,
+  body.v19 .eyebrow,
+  body.v19 .lead__meta,
+  body.v19 .field__label,
+  body.v19 .phero__cap,
+  body.v19 .phero__list dt,
+  body.v19 .pindex__cap,
+  body.v19 .pindex__m,
+  body.v19 .leadsec__meta,
+  body.v19 .ptable th,
+  body.v19 .lead__steps,
+  body.v19 .talk__k,
+  body.v19 .sheet__k,
+  body.v19 .ct__list dt,
+  body.v19 .ksec dt,
+  body.v19 .ksec small,
+  body.v19 .rev__cap,
+  body.v19 .plate,
+  body.v19 .psec__more { font-size: 12.5px !important; }
+  body.v19 .soon, body.v19 .ba__tag { font-size: 12px !important; }
+  body.v19 .field__label { letter-spacing: 0.07em; }
+  body.v19 .order-kicker, body.v19 .order-foot p, body.v19 .order-foot a,
+  body.v19 .order-foot span, body.v19 .ct__map-zoom-cap,
+  body.v19 .ct__map-zoom-out, body.v19 .pg-title { font-size: 12.5px !important; }
+}
+
+/* ── Печать и reduced-motion ────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  body.v19 *, body.v19 *::before, body.v19 *::after {
+    animation-duration: 0.01ms !important; transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  body.v19 .hd, body.v19 .khero__cta, body.v19 .lead, body.v19 .order-rail { display: none; }
+}

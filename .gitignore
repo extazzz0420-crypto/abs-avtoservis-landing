@@ -1,0 +1,8 @@
+qa/
+reports/
+design/
+*.zip
+.DS_Store
+.hermes.md
+assets/docs/
+dist/
