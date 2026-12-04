@@ -1481,9 +1481,21 @@ body.v19 .kprices li b {
   white-space: nowrap;
 }
 @media (max-width: 820px) {
-  body.v19 .kprices { columns: 1; column-gap: 0; column-rule: 0; padding: 4px 18px; }
+  /* Блок — grid, а не columns: без явного «одна колонка» на 320 оставались две
+     по 121 px, и цена вылезала на соседний заголовок (владелец, 04.12). */
+  body.v19 .kprices {
+    columns: 1;
+    column-gap: 0;
+    column-rule: 0;
+    grid-template-columns: 1fr;
+    padding: 4px 18px;
+  }
   body.v19 .kprices li { font-size: 14.5px; }
   body.v19 .kprices li b { font-size: 16px; }
+  /* В одну колонку вертикальная линейка и отступ второй колонки не нужны. */
+  body.v19 .kprices li:nth-child(odd) { padding-right: 0; border-right: 0; }
+  body.v19 .kprices li:nth-child(even) { padding-left: 0; }
+  body.v19 .kprices li span { flex: 1 1 auto; min-width: 0; }
 }
 
 /* ── Движение: один вход hero, спокойные reveal, view transitions ───── */

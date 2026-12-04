@@ -11,12 +11,12 @@
 
   const $ = (id) => document.getElementById(id);
   const fmtMoney = (n) =>
-    new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n) + '\u00a0₽';
+    new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n) + '\u00a0руб.';
   /* Строки ленты приходят с сервера готовым текстом, с обычными пробелами:
      «… — 3 500 ₽» рвётся между 3 и 500 на 320 px. Склеиваем только числа и знак ₽. */
   const protectMoney = (s) => String(s)
     .replace(/(\d)[ \u00a0](?=\d{3}(\D|$))/g, '$1\u00a0')
-    .replace(/(\d)[ \u00a0]₽/g, '$1\u00a0₽');
+    .replace(/(\d)[ \u00a0]руб\./g, '$1\u00a0руб.');
   const fmtTime = (iso) => {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '';
@@ -240,7 +240,7 @@
       .forEach((value) => meta.append(el('span', { text: value })));
     meta.hidden = meta.childElementCount === 0;
 
-    $('updated').textContent = `Обновлено в ${fmtClock()}`;
+    $('updated').textContent = `Обновлено сегодня в ${fmtClock()}`;
     $('updated').hidden = false;
 
     renderDecisions(data);
@@ -270,12 +270,19 @@
     });
 
     const pending = approvals.filter((a) => a.can_answer).length;
+    const approved = approvals.filter((a) => a.status === 'approved').length;
+    const deferred = approvals.filter((a) => a.status === 'deferred').length;
+    const declined = approvals.filter((a) => a.status === 'declined' || a.status === 'rejected').length;
     $('decisions-title').textContent = pending ? 'Нашли ещё работу' : 'Дополнительные работы';
     $('decisions-lead').textContent = pending === 1
       ? 'Скажите, делать ли её сейчас, — это одна кнопка.'
       : pending
         ? 'Скажите по каждой: делать или нет.'
-        : 'Все дополнительные работы согласованы.';
+        : approved === approvals.length
+          ? 'Все дополнительные работы согласованы.'
+          : deferred && !declined
+            ? 'Часть работ согласована, часть отложена — подробности ниже.'
+            : 'По дополнительным работам решение принято — подробности ниже.';
 
     approvals.forEach((approval) => list.append(approvalCard(approval)));
     block.hidden = false;
@@ -611,7 +618,7 @@
     const tg = data.telegram || {};
     const max = data.max || {};
     const link = $('telegram-link');
-    const maxLink = $('max-link');
+    const maxLink = $('messenger-link');
     const showTg = Boolean(tg.url && /^https:\/\/t\.me\//.test(tg.url));
     const showMax = Boolean(max.url && /^https:\/\/max\.ru\//.test(max.url));
     if (showTg) {
@@ -623,6 +630,7 @@
     }
     if (showMax) {
       maxLink.href = max.url;
+      maxLink.textContent = 'Написать в MAX';
       maxLink.hidden = false;
     } else {
       maxLink.hidden = true;

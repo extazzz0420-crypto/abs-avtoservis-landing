@@ -32,7 +32,9 @@ const esc = (s) => String(s ?? '')
   .replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 
-const money = (n) => 'от\u00a0' + new Intl.NumberFormat('ru-RU').format(Number(n)).replaceAll(' ', '\u00a0') + '\u00a0₽';
+// Знак рубля (U+20BD) есть не в каждом шрифте: на телефоне владельца он рисовался
+// пустым квадратом (04.12). Пишем словом — символ не зависит от шрифта.
+const money = (n) => 'от\u00a0' + new Intl.NumberFormat('ru-RU').format(Number(n)).replaceAll(' ', '\u00a0') + '\u00a0руб.';
 const workWord = (n) => {
   const m10 = n % 10, m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return 'работа';

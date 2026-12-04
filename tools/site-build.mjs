@@ -182,6 +182,20 @@ for (const rel of manifest) {
 
   if (!rel.endsWith('.html')) {
     copyFileSync(src, out);
+    // Динамические импорты внутри JS писали версию руками (`chat.js?v=9`):
+    // правка chat.js не доезжала до телефона, где файл закэширован. Ставим хэш.
+    if (rel.endsWith('.js')) {
+      const js = readFileSync(out, 'utf8');
+      const versioned = js.replace(
+        /(['"])(\.{1,2}\/[\w./-]+\.js)\?[^'"]*\1/g,
+        (m, q, url) => {
+          const target = relative(root, resolve(root, dirname(rel), url)).split('\\').join('/');
+          const hash = assetHashes.get(target);
+          return hash ? `${q}${url}?v=${hash}${q}` : m;
+        },
+      );
+      if (versioned !== js) writeFileSync(out, versioned);
+    }
     continue;
   }
 
