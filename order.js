@@ -1,4 +1,4 @@
-/* Карточка заказа по ссылке из сообщения.
+/* Карточка записи по ссылке из сообщения.
    Токен — 32 hex из ?t=, других прав он не даёт.
    Данные: GET /api/abs/v1/order/<token>, ответы — как в contracts/site-api.openapi.yaml. */
 (() => {
@@ -129,7 +129,7 @@
       if (res.status === 404) {
         showState({
           title: 'Заказ не найден',
-          text: `Ссылка могла устареть. Позвоните — найдём заказ по номеру телефона: ${CALL_TEXT()}.`,
+          text: `Ссылка могла устареть. Позвоните — найдём вашу запись по номеру телефона: ${CALL_TEXT()}.`,
           action: { label: 'Позвонить', onClick: () => { location.href = CALL_LINK(); } },
         });
         stopPolling();
@@ -142,7 +142,7 @@
         return;
       }
 
-      networkError((body && body.message) || 'Не удалось загрузить заказ.', error);
+      networkError((body && body.message) || 'Не удалось открыть запись.', error);
     } catch (err) {
       networkError('Нет связи. Проверьте интернет — данные обновятся сами.', String(err));
     } finally {
@@ -414,7 +414,7 @@
         ]));
       });
     } else {
-      list.append(el('li', { 'data-state': 'todo' }, el('span', { class: 'order-steps__label', text: 'Этапы появятся, когда заказ начнут вести' })));
+      list.append(el('li', { 'data-state': 'todo' }, el('span', { class: 'order-steps__label', text: 'Этапы появятся, когда машину возьмут в работу' })));
     }
 
     const note = $('steps-note');
@@ -689,7 +689,7 @@
     if (!token) {
       showState({
         title: 'Ссылка неполная',
-        text: `Откройте ссылку из сообщения целиком — в ней есть код заказа. Или позвоните: ${CALL_TEXT()}.`,
+        text: `Откройте ссылку из сообщения целиком — в ней есть код записи. Или позвоните: ${CALL_TEXT()}.`,
         action: { label: 'Позвонить', onClick: () => { location.href = CALL_LINK(); } },
       });
       return;
