@@ -21,6 +21,6 @@
   "phone_main": "79370854888",
   "phone_text_max": 4,
   "lead_mode": "api",
-  "api_base": "https://hub.tail0bf343.ts.net:8443",
+  "api_base": "https://hub.tail0bf343.ts.net:8443/api/abs/v1",
   "max_placeholder": true
 }
