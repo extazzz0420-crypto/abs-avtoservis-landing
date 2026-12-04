@@ -609,16 +609,25 @@
 
   function renderLinks(data) {
     const tg = data.telegram || {};
+    const max = data.max || {};
     const link = $('telegram-link');
-    if (tg.url && /^https:\/\/t\.me\//.test(tg.url)) {
+    const maxLink = $('max-link');
+    const showTg = Boolean(tg.url && /^https:\/\/t\.me\//.test(tg.url));
+    const showMax = Boolean(max.url && /^https:\/\/max\.ru\//.test(max.url));
+    if (showTg) {
       link.href = tg.url;
-      link.textContent = 'Напоминания в Telegram';
+      link.textContent = 'Написать в Telegram';
       link.hidden = false;
-      $('rail-actions').hidden = false;
     } else {
       link.hidden = true;
-      $('rail-actions').hidden = true;
     }
+    if (showMax) {
+      maxLink.href = max.url;
+      maxLink.hidden = false;
+    } else {
+      maxLink.hidden = true;
+    }
+    $('rail-actions').hidden = !(showTg || showMax);
 
     const ref = data.referral;
     const block = $('referral');
