@@ -1961,12 +1961,6 @@ body.v19 a.ct__map-credit { color: #5a5a54 !important; }
    его как текст на белом (2.9:1). На вид не влияет — трек красит accent-color. */
 body.v19 .ct__map-zoom-range { color: var(--v19-ink); }
 
-/* Анкор в /ceny/: заголовок раздела оказывался под липкой шапкой (79 px
-   scroll-margin против 69 px шапки + воздух). */
-@media (min-width: 901px) {
-  body.v19 .psec { scroll-margin-top: 92px; }
-}
-
 @media (max-width: 900px) {
   /* 1. Тап-цели ≥44 px. У инлайновых ссылок высоту растим padding'ом с
      отрицательным margin: строка не двигается, ссылка ловит палец.
