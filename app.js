@@ -76,7 +76,7 @@
   const money = (value) => {
     const n = Number(value);
     if (!Number.isFinite(n)) return '—';
-    return `${new Intl.NumberFormat('ru-RU').format(n)} ₽`;
+    return `${new Intl.NumberFormat('ru-RU').format(n)} руб.`;
   };
 
   const plural = (n, forms) => {

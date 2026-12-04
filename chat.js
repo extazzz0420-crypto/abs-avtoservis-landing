@@ -9,7 +9,10 @@
  * Опрос идёт только пока панель открыта и вкладка видима.
  */
 
-const API_BASE = '/api/abs/v1';
+/* База API: на домене клиента сайт статический (GitHub Pages), а API живёт на
+   стенде. Адрес приходит из site-config.json (api_base) — один и тот же файл
+   задаёт его и форме заявки. Без api_base остаётся относительный путь. */
+let API_BASE = '/api/abs/v1';
 const CONSENT_VERSION = 'site-chat-notice-v1';
 const PHONE_DISPLAY = '8-937-085-48-88';
 const PHONE_PLACEHOLDER = '+7 9__ ___-__-__';
@@ -36,7 +39,7 @@ const PRESETS = {
    (app.js → POST /api/abs/v1/event), поэтому типы должны быть в белом списке
    site_event_types (миграция 086). ПДн в теле нет: только тип, страница, метка
    входа и idem. */
-const EVENT_URL = `${API_BASE}/event`;
+let EVENT_URL = `${API_BASE}/event`;
 const SUBTITLE_STAFF = 'На связи сотрудник';
 const SUBTITLE_ASSISTANT = 'Отвечает по услугам и ценам «от», сложные вопросы передаёт сотруднику';
 const SUBTITLE_CLOSED = 'Сервис откроется в 8:00, ответим утром';
@@ -186,6 +189,10 @@ function sendEvent(type, src) {
 // рендер ленты
 // ---------------------------------------------------------------------------
 
+/* «₽» есть не в каждом шрифте: на телефоне владельца он рисовался пустым
+   квадратом. Сайт пишет цены словом, ответы бота приводим к тому же виду. */
+const rubleText = (s) => String(s == null ? '' : s).replace(/\u00a0?₽/g, '\u00a0руб.');
+
 function buildMessageNode(item) {
   const wrap = buildNode('div', `chat-msg chat-msg--${item.author}`);
   wrap.dataset.key = item.key;
@@ -195,7 +202,8 @@ function buildMessageNode(item) {
   }
 
   // Только textContent: сервер присылает простой текст, а не HTML.
-  wrap.append(buildNode('div', 'chat-bubble', item.text));
+  // Знак рубля в ответах бота не зависит от шрифта страницы: словами (04.12).
+  wrap.append(buildNode('div', 'chat-bubble', rubleText(item.text)));
 
   if (item.author === 'user') {
     const meta = buildNode('p', 'chat-msg-meta', 'не отправлено');
@@ -1096,11 +1104,37 @@ function wireEvents() {
 }
 
 /**
+ * Адрес API из site-config.json: на статическом хостинге (домен клиента)
+ * относительный /api/abs/v1 уходит в 404 GitHub Pages — чат показывал
+ * «не отправлено» и просил позвонить.
+ */
+async function resolveApiBase() {
+  const card = document.getElementById('lead-card');
+  const cfgUrl = (card && card.dataset.config) || 'site-config.json';
+  try {
+    const res = await fetch(cfgUrl, { cache: 'no-store' });
+    if (!res.ok) return;
+    const cfg = await res.json();
+    const base = cfg && typeof cfg.api_base === 'string' ? cfg.api_base.trim().replace(/\/+$/, '') : '';
+    if (base) {
+      API_BASE = base;
+      EVENT_URL = `${API_BASE}/event`;
+    }
+  } catch {
+    /* нет конфига — работаем по относительному пути (стенд, same-origin) */
+  }
+}
+
+/**
  * Подключает виджет к разметке страницы. Вызывается один раз из app.js.
  */
-export function initChat() {
+export async function initChat() {
   const root = byId('chat-widget');
   if (!root) return;
+
+  // Пока конфиг не прочитан, чат не открываем на отправку: адрес API уточняется
+  // один раз за загрузку страницы (тот же site-config.json, что у формы заявки).
+  await resolveApiBase();
 
   ui = {
     root,
