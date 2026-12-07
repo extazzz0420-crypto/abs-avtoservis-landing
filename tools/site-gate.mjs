@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkStructure } from './html-structure.mjs';
-import { expectedCanonicalPath, canonicalIssue } from './lib/canonical.mjs';
+import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue } from './lib/canonical.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -84,6 +84,15 @@ const allowIndex = argv.includes('--allow-index') || cfg.index_allowed === true;
 // домен для canonical: --base=https://автосервис-34.рф
 // без него сверяется только путь — хост проверяется, когда домен выбран окончательно
 const base = (arg('base', cfg.base_url || '') || '').replace(/\/$/, '') || null;
+// Битый адрес сайта — это ошибка конфига, а не страницы: сверять canonical не с чем,
+// а раньше такая ссылка молча проходила (host-проверка просто выключалась).
+{
+  const broken = baseIssue(base);
+  if (broken) {
+    console.error(`site-gate: ${canonicalProblemText('base_invalid', { base })} [${broken}]`);
+    process.exit(1);
+  }
+}
 const maxEnabled = cfg.max_enabled === true;
 const maxBotUsername = String(cfg.max_bot_username || '').trim();
 const maxProfileUrl = String(cfg.max_profile_url || '').trim();
@@ -366,17 +375,17 @@ for (const page of pages) {
   checks++;
   const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
   const canonicalHref = canonical && (canonical[0].match(/href=["']([^"']+)["']/i) || [])[1];
-  const expectedPath = expectedCanonicalPath(page);
   const issue = canonicalIssue(canonicalHref, page, base);
   if (issue === 'missing') {
     if (noindex && !allowIndex) warn.push(`${page}: нет canonical — станет провалом при index_allowed=true`);
     else fail.push(`${page}: нет canonical`);
-  } else if (issue === 'relative') {
-    fail.push(`${page}: canonical не абсолютный (${canonicalHref})`);
-  } else if (issue === 'path') {
-    fail.push(`${page}: canonical ${canonicalHref} не совпадает с путём ${expectedPath}`);
-  } else if (issue === 'host') {
-    fail.push(`${page}: canonical на чужом хосте (${canonicalHref}), ожидался ${base}`);
+  } else if (issue === 'base_invalid') {
+    // Сюда попадаем, только если base_url сломали в обход проверки выше (--base).
+    fail.push(canonicalProblemText(issue, { page, href: canonicalHref, base }));
+  } else if (issue) {
+    // relative / credentials / query / hash / path / host — все валят приёмку:
+    // любая такая ссылка склеивает в поиске два разных адреса одной страницы.
+    fail.push(canonicalProblemText(issue, { page, href: canonicalHref, base }));
   }
   }
 
@@ -780,7 +789,7 @@ for (const page of pages) {
 // отчёты приёмки (reports/<версия>/ — скриншоты и JSON прогонов, они не часть сайта).
 // Новый файл без пересборки манифеста = провал приёмки, чтобы «забыл добавить» не всплывало
 // на хостинге.
-const SHIP_EXCLUDE = ['qa/', 'reports/', 'design/', 'dist/', '.git/', '.git', 'tools/', 'content/', 'assets/docs/',
+const SHIP_EXCLUDE = ['qa/', 'reports/', 'design/', 'dist/', '.git/', '.git', 'tools/', 'content/', 'docs/', 'assets/docs/',
   '.hermes.md', 'abs-prototype.zip', 'README.md', 'DEPLOY-MANIFEST.txt'];
 // Манифест — свойство конкретного каталога сайта: в worktree он тоже нужен, иначе
 // предпросмотр v8 уезжает без новых файлов (v8.css) и «--write-manifest» молчит.
