@@ -34,6 +34,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkStructure } from './html-structure.mjs';
+import { expectedCanonicalPath, canonicalIssue } from './lib/canonical.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -365,18 +366,16 @@ for (const page of pages) {
   checks++;
   const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
   const canonicalHref = canonical && (canonical[0].match(/href=["']([^"']+)["']/i) || [])[1];
-  // Плоская страница (zapis.html) — путь это сам файл; каталог с index.html — путь каталога.
-  const publicPath = page === 'index.html' ? '/'
-    : dirname(page) === '.' ? '/' + page.replace(/\\/g, '/')
-    : '/' + dirname(page).replace(/\\/g, '/') + '/';
-  if (!canonicalHref) {
+  const expectedPath = expectedCanonicalPath(page);
+  const issue = canonicalIssue(canonicalHref, page, base);
+  if (issue === 'missing') {
     if (noindex && !allowIndex) warn.push(`${page}: нет canonical — станет провалом при index_allowed=true`);
     else fail.push(`${page}: нет canonical`);
-  } else if (!/^https?:\/\//.test(canonicalHref)) {
+  } else if (issue === 'relative') {
     fail.push(`${page}: canonical не абсолютный (${canonicalHref})`);
-  } else if (!canonicalHref.endsWith(publicPath)) {
-    fail.push(`${page}: canonical ${canonicalHref} не совпадает с путём ${publicPath}`);
-  } else if (base && !canonicalHref.startsWith(base)) {
+  } else if (issue === 'path') {
+    fail.push(`${page}: canonical ${canonicalHref} не совпадает с путём ${expectedPath}`);
+  } else if (issue === 'host') {
     fail.push(`${page}: canonical на чужом хосте (${canonicalHref}), ожидался ${base}`);
   }
   }
