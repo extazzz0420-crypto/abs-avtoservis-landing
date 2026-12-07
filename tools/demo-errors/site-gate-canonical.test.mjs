@@ -72,6 +72,16 @@ test('отрицательные кейсы: query, hash, логин в адре
   assert.equal(canonicalIssue('https://user@abs.maveno.ru/zapis.html', 'zapis.html', base), 'credentials');
 });
 
+test('пустой query и пустой фрагмент тоже отклоняются', () => {
+  const base = 'https://abs.maveno.ru';
+  // `new URL('https://x/zapis.html?').search` равен '' — разделитель без значения
+  // разбор молча съедал, и такой canonical проходил.
+  assert.equal(canonicalIssue('https://abs.maveno.ru/zapis.html?', 'zapis.html', base), 'query');
+  assert.equal(canonicalIssue('https://abs.maveno.ru/zapis.html#', 'zapis.html', base), 'hash');
+  assert.equal(baseIssue('https://abs.maveno.ru/?'), 'base_query');
+  assert.equal(baseIssue('https://abs.maveno.ru/#'), 'base_hash');
+});
+
 test('битый base_url — отдельная ошибка, а не молчаливое «всё хорошо»', () => {
   assert.equal(baseIssue('https://abs.maveno.ru'), null);
   assert.equal(baseIssue('https://abs.maveno.ru/'), null);

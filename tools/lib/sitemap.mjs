@@ -33,12 +33,16 @@ export function parseSitemap(xml) {
  */
 export function sitemapProblems({ xml, base, pages, indexPages, redirectPages = [] }) {
   const problems = [];
-  const locs = parseSitemap(xml);
-  if (!String(xml || '').trim()) {
-    problems.push('sitemap.xml пуст или не передан — проверять нечего, а поиск получит пустой файл');
+  const raw = String(xml ?? '');
+  const locs = parseSitemap(raw);
+  // Пустой файл — не «нечего проверять», а провал: поиск получит пустую карту,
+  // а аудит раньше молчал, потому что пустая строка считалась «карты нет».
+  if (!raw.trim()) {
+    problems.push('sitemap.xml пуст (0 байт) — поиску нечего обходить, а файл опубликован');
     return problems;
   }
-  if (!/<urlset\b/i.test(xml)) problems.push('sitemap.xml: нет корня <urlset> — файл не является картой сайта');
+  if (!/<urlset\b/i.test(raw)) problems.push('sitemap.xml: нет корня <urlset> — файл не является картой сайта');
+  if (/<urlset\b/i.test(raw) && !/<\/urlset>/i.test(raw)) problems.push('sitemap.xml: нет закрывающего </urlset> — XML обрезан');
   if (!locs.length) problems.push('sitemap.xml: ни одного <loc> — карта пустая');
 
   // путь → страница сайта, чтобы понимать, куда ведёт адрес карты

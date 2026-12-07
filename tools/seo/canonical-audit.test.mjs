@@ -6,7 +6,7 @@
 // внешняя папка клиента не нужна: тест проходит в чистом клоне.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawnSync, spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -59,6 +59,17 @@ function makeSite(files, cfgOver = {}) {
 
 const runAudit = (site, extra = []) =>
   spawnSync(process.execPath, [audit, `--site=${site}`, ...extra], { encoding: 'utf8' });
+
+// Живой прогон нельзя запускать через spawnSync: он блокирует цикл событий, и
+// локальный сервер в этом же процессе не успевает ответить (аудит висит).
+const runAuditAsync = (site, extra = []) => new Promise((resolve) => {
+  const child = spawn(process.execPath, [audit, `--site=${site}`, ...extra]);
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (d) => { stdout += d; });
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.on('close', (status) => resolve({ status, stdout, stderr }));
+});
 
 /** Базовый здоровый набор: две индексируемые страницы, служебная и переезд. */
 const healthy = (over = {}) => ({
@@ -223,6 +234,99 @@ test('битый base_url в конфиге — провал с объяснен
     assert.match(res.stdout, /base_url «https:\/\/abs\.example\/abs» некорректен/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('пустой sitemap.xml и файл без корня — провал, а не «проверять нечего»', () => {
+  for (const [name, body, expect] of [
+    ['пустой файл', '', /sitemap\.xml пуст/],
+    ['не карта сайта', '<html><body>oops</body></html>', /нет корня <urlset>/],
+    ['обрезанный XML', '<?xml version="1.0"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://abs.example/</loc></url>', /нет закрывающего/],
+  ]) {
+    const { dir, site } = makeSite(healthy({ 'sitemap.xml': body }));
+    try {
+      const res = runAudit(site);
+      assert.equal(res.status, 1, `${name}: ожидался провал\n${res.stdout}`);
+      assert.match(res.stdout, expect, name);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('цель переезда с noindex или второй переезд — провал', () => {
+  const noindexTarget = makeSite(healthy({
+    'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }),
+  }));
+  try {
+    const res = runAudit(noindexTarget.site);
+    assert.equal(res.status, 1);
+    assert.match(res.stdout, /переезд ведёт на kuzov\/index\.html, а там noindex/);
+  } finally {
+    rmSync(noindexTarget.dir, { recursive: true, force: true });
+  }
+
+  const chained = makeSite(healthy({
+    'kuzov/index.html': redirectHtml({ target: 'kuzov-new/' }),
+    'kuzov-new/index.html': pageHtml('/kuzov-new/'),
+  }));
+  try {
+    const res = runAudit(chained.site);
+    assert.equal(res.status, 1);
+    assert.match(res.stdout, /а это ещё один переезд/);
+  } finally {
+    rmSync(chained.dir, { recursive: true, force: true });
+  }
+});
+
+test('устаревший noindex в исходнике не валит аудит, если сборка его снимает', () => {
+  // site-build переписывает meta robots из site-config: в исходнике /kuzov/ лежит
+  // старый noindex, а на сайте страница индексируется. Судим по dist.
+  const { dir, site } = makeSite(healthy({
+    'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }),
+  }));
+  try {
+    mkdirSync(join(site, 'dist', 'kuzov'), { recursive: true });
+    writeFileSync(join(site, 'dist', 'kuzov', 'index.html'), pageHtml('/kuzov/'));
+    const res = runAudit(site);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--live: 404 и X-Robots-Tag: noindex на цели валят аудит', async () => {
+  const { createServer } = await import('node:http');
+  const port = 18000 + Math.floor(Math.random() * 900);
+  const base = `http://127.0.0.1:${port}`;
+  const xml = sitemapXml([`${base}/`, `${base}/ceny/`]);
+  const server = createServer((req, res) => {
+    if (req.url === '/sitemap.xml') {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(xml);
+    } else if (req.url === '/ceny/') {
+      res.writeHead(200, { 'x-robots-tag': 'noindex' });
+      res.end('<html><body>ceny</body></html>');
+    } else if (req.url === '/kuzov/') {
+      res.writeHead(404);
+      res.end('нет');
+    } else {
+      res.writeHead(200, { 'content-type': 'text/html' });
+      res.end('<html><body>ok</body></html>');
+    }
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  const { dir, site } = makeSite(healthy(), { base_url: base });
+  try {
+    const res = await runAuditAsync(site, ['--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /отдаёт X-Robots-Tag: noindex/);
+    assert.match(res.stdout, /отвечает 404/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
   }
 });
 

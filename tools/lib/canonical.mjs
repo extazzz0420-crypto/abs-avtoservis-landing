@@ -31,16 +31,19 @@ export function expectedCanonicalPath(page) {
  */
 export function baseIssue(base) {
   if (base === null || base === undefined || String(base).trim() === '') return null;
+  const raw = String(base).trim();
+  // Разделители проверяем по исходной строке: `new URL('https://x/?').search` равен '',
+  // то есть пустой «?» и пустой «#» разбор молча съедает.
+  if (raw.includes('?')) return 'base_query';
+  if (raw.includes('#')) return 'base_hash';
   let url;
   try {
-    url = new URL(String(base));
+    url = new URL(raw);
   } catch {
     return 'base_unparsable';
   }
   if (!/^https?:$/.test(url.protocol)) return 'base_scheme';
   if (url.username || url.password) return 'base_credentials';
-  if (url.search) return 'base_query';
-  if (url.hash) return 'base_hash';
   // base_url — origin сайта. Путь в конце («/abs») означает раздел, а не сайт:
   // canonical тогда считался бы с префиксом, которого в конфиге нет.
   if (url.pathname !== '/') return 'base_path';
@@ -65,8 +68,10 @@ export function canonicalIssue(href, page, base) {
     return 'relative';
   }
   if (url.username || url.password) return 'credentials';
-  if (url.search) return 'query';
-  if (url.hash) return 'hash';
+  // Пустые «?» и «#» разбор съедает (search/hash становятся ''), поэтому смотрим
+  // исходную строку: разделитель без значения — всё равно лишний символ в адресе.
+  if (String(href).includes('?')) return 'query';
+  if (String(href).includes('#')) return 'hash';
   if (url.pathname !== expectedCanonicalPath(page)) return 'path';
   if (base) {
     let baseUrl;

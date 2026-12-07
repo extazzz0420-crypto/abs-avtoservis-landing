@@ -57,13 +57,34 @@ const problems = [];
 const rows = [];
 const redirectRows = [];
 
-// ── Страницы: canonical, переезды, robots ──────────────────────────────────
+// Первый проход: текст и состояние каждой страницы (индексируется / переезд).
+// Нужен заранее, потому что переезд обязан проверять цель, которая может идти
+// в обходе позже него.
+// Индексируемость судим по опубликованной версии: site-build переписывает
+// meta robots из site-config, поэтому в исходнике может лежать устаревший
+// noindex, которого на сайте нет. Если dist/ есть — берём его.
+const htmlByPage = new Map();
+const stateByPage = new Map();
 for (const page of pages) {
   const html = readFileSync(join(site, page), 'utf8');
+  htmlByPage.set(page, html);
+  const distPage = join(site, 'dist', page);
+  const served = existsSync(distPage) ? readFileSync(distPage, 'utf8') : html;
+  stateByPage.set(page, {
+    noindex: /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(served),
+    redirect: /<meta[^>]+http-equiv=["']refresh["'][^>]*>/i.test(html),
+    robotsSource: existsSync(distPage) ? 'dist' : 'источник',
+  });
+}
+
+// ── Страницы: canonical, переезды, robots ──────────────────────────────────
+for (const page of pages) {
+  const html = htmlByPage.get(page);
+  const state = stateByPage.get(page);
   const tag = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
   const href = tag && (tag[0].match(/href=["']([^"']+)["']/i) || [])[1];
   const refresh = html.match(/<meta[^>]+http-equiv=["']refresh["'][^>]*>/i);
-  const noindex = /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html);
+  const noindex = state.noindex;
 
   if (refresh) {
     // Переезд не индексируется: canonical ему не нужен, noindex обязателен,
@@ -84,6 +105,8 @@ for (const page of pages) {
     if (!target) problems.push(`${page}: во meta refresh нет адреса переезда`);
     else if (!pages.includes(resolved)) problems.push(`${page}: переезд ведёт на ${resolved}, а такой страницы нет`);
     else if (!indexSet.has(resolved)) problems.push(`${page}: переезд ведёт на ${resolved}, но эта страница не индексируется`);
+    else if (stateByPage.get(resolved)?.redirect) problems.push(`${page}: переезд ведёт на ${resolved}, а это ещё один переезд`);
+    else if (stateByPage.get(resolved)?.noindex) problems.push(`${page}: переезд ведёт на ${resolved}, а там noindex — цель закрыта от индекса`);
 
     redirectRows.push({ page, target: resolved, href: href || null });
     rows.push({ page, href: href || '—', expected: '—', issue: 'redirect', sitemap: 'нет (переезд)' });
@@ -119,24 +142,28 @@ const sitemapFile = (() => {
 
 let sitemapSource = '—';
 let sitemapText = '';
+let sitemapChecked = false;
 if (live) {
   if (!base) {
     problems.push('--live без base_url: некуда идти за картой сайта');
   } else {
     const res = await fetch(`${base}/sitemap.xml`, { redirect: 'error' });
     sitemapSource = `${base}/sitemap.xml (${res.status})`;
+    sitemapChecked = true;
     if (!res.ok) problems.push(`sitemap.xml по адресу ${base}/sitemap.xml отвечает ${res.status}`);
     else sitemapText = await res.text();
   }
 } else if (sitemapFile) {
   sitemapSource = relative(site, sitemapFile) || sitemapFile;
   sitemapText = readFileSync(sitemapFile, 'utf8');
+  sitemapChecked = true;
 } else {
   problems.push('sitemap.xml не найден: нет ни dist/sitemap.xml, ни sitemap.xml рядом с сайтом. Передай --sitemap=<файл> или --live');
 }
 
 const sitemapUrls = [...sitemapText.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map((m) => m[1].trim());
-if (sitemapText) {
+// Проверяем содержимое, даже если файл пустой: пустая карта — это провал, а не «проверять нечего».
+if (sitemapChecked) {
   problems.push(...sitemapProblems({
     xml: sitemapText,
     base,
@@ -144,6 +171,30 @@ if (sitemapText) {
     indexPages,
     redirectPages: redirectRows.map((r) => r.page),
   }));
+}
+
+// ── Живая проверка: карта ведёт на реально доступные индексируемые страницы ──
+// Файл может быть безупречен, а сервер — отдавать 404 или X-Robots-Tag: noindex.
+if (live && base && sitemapUrls.length) {
+  const targets = new Set(sitemapUrls);
+  for (const r of redirectRows) {
+    targets.add(`${base}${expectedCanonicalPath(r.target)}`);
+  }
+  for (const url of targets) {
+    let res;
+    try {
+      res = await fetch(url, { redirect: 'error' });
+    } catch (e) {
+      problems.push(`--live: ${url} не открывается (${e.message})`);
+      continue;
+    }
+    if (res.status !== 200) {
+      problems.push(`--live: ${url} отвечает ${res.status}`);
+      continue;
+    }
+    const robots = String(res.headers.get('x-robots-tag') || '').toLowerCase();
+    if (robots.includes('noindex')) problems.push(`--live: ${url} отдаёт X-Robots-Tag: noindex`);
+  }
 }
 
 if (asJson) {
