@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Демо формы и чата — АБС-Автосервис (локально)</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--base, #f6f4ef); color: var(--fg, #1b1b1b); font-family: var(--font-text, system-ui, sans-serif); line-height: 1.55; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 72px; }
+  .banner { position: sticky; top: 0; z-index: 5; background: #1b1b1b; color: #fff; padding: 10px 16px; font-size: 14px; letter-spacing: .01em; }
+  .banner b { color: #ffd166; }
+  h1 { font-family: var(--font-display, inherit); font-size: clamp(26px, 3vw, 38px); line-height: 1.1; margin: 28px 0 8px; }
+  .lede { color: var(--fg-2, #555); max-width: 62ch; margin: 0 0 28px; }
+  h2 { font-size: 18px; margin: 32px 0 10px; letter-spacing: -.01em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card { background: #fff; border: 1px solid var(--rule, #ddd); border-radius: 14px; padding: 16px; }
+  .card h3 { margin: 0 0 8px; font-size: 16px; }
+  .tag { display: inline-block; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; background: #eee; color: #333; margin-bottom: 10px; }
+  .tag.ok { background: #e7f2ec; color: #1d6b45; }
+  .tag.warn { background: #fdf1d8; color: #8a5a00; }
+  .tag.err { background: #f7e6e5; color: #8c2f2a; }
+  .line { margin: 6px 0; font-size: 14px; }
+  .muted { color: #666; font-size: 13px; }
+  .chat { border: 1px solid var(--rule, #ddd); border-radius: 14px; background: #fff; overflow: hidden; max-width: 420px; }
+  .chat-top { padding: 10px 14px; border-bottom: 1px solid #eee; font-size: 14px; }
+  .chat-log { padding: 14px; display: grid; gap: 10px; background: #faf9f6; }
+  .bubble { padding: 9px 12px; border-radius: 12px; font-size: 14px; max-width: 88%; }
+  .bubble.bot { background: #fff; border: 1px solid #e6e3da; }
+  .bubble.user { background: #1b1b1b; color: #fff; justify-self: end; }
+  .bubble.sys { background: #fdf1d8; color: #6b4c00; font-size: 13px; justify-self: center; }
+  .chat-input { padding: 10px 14px; border-top: 1px solid #eee; color: #888; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; border: 1px solid var(--rule, #ddd); border-radius: 14px; overflow: hidden; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid #eee; }
+  th { background: #f3f1ea; font-weight: 600; }
+  td.no { color: #8c2f2a; }
+  code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 12px; background: #f3f1ea; padding: 1px 5px; border-radius: 4px; }
+  .foot { margin-top: 28px; font-size: 13px; color: #666; }
+</style>
+</head>
+<body>
+<div class="banner" role="status"><b>ДЕМО</b> · Вымышленные данные · Ничего не отправляется: заявка не создаётся, сообщения не уходят, события не пишутся. Стенд работает только на этом компьютере.</div>
+
+<main class="wrap">
+  <h1>Как выглядят состояния формы и чата</h1>
+  <p class="lede">Это локальный показ, а не копия боевой страницы. Ниже — фиксированные сценарии с вымышленными номерами. Сети у страницы нет: любые запросы и отправки запрещены политикой безопасности, поэтому демо не может ничего создать или отправить.</p>
+
+  <h2>Форма заявки</h2>
+  <div class="grid">
+    <section class="card">
+      <span class="tag ok">Подтверждено сервером</span>
+      <h3>Заявка принята</h3>
+      <p class="line">Заявка у нас</p>
+      <p class="line">Номер заявки: A-1001</p>
+      <p class="line muted">Продолжим в Telegram: уточним детали и предложим время.</p>
+      <p class="muted">Событие <code>lead_accepted</code> с фактическим статусом — только после ответа, где есть и статус, и номер. В демо оно не отправляется.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag warn">Повтор</span>
+      <h3>Заявка уже у нас</h3>
+      <p class="line">Номер заявки: A-1001</p>
+      <p class="line muted">Повторно отправлять не нужно: номер заявки тот же.</p>
+      <p class="muted">Повтор с тем же ключом запроса не создаёт вторую заявку. Сервер вернул статус <code>duplicate</code> — это тоже подтверждение.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag err">Не подтверждено</span>
+      <h3>Ответ без статуса или номера</h3>
+      <p class="line">Не удалось подтвердить приём заявки. Проверьте связь и повторите — или позвоните: 8-900-000-00-00.</p>
+      <p class="muted">Если ответ пришёл, но в нём нет статуса <code>accepted</code>/<code>duplicate</code> и номера вида <code>A-1001</code>, успех не рисуется и повтор идёт с тем же ключом запроса.</p>
+    </section>
+
+    <section class="card">
+      <span class="tag">Ручная передача</span>
+      <h3>API не настроен</h3>
+      <p class="line">Текст заявки собран, но не отправлен.</p>
+      <p class="line muted">Скопируйте текст и отправьте его в Telegram — или позвоните.</p>
+      <p class="muted">При недоступном конфиге форма не шлёт запрос на относительный адрес: такого API на статическом сайте нет.</p>
+    </section>
+  </div>
+
+  <h2>Чат</h2>
+  <div class="chat" aria-label="Пример переписки, демонстрация">
+    <div class="chat-top">Онлайн-администратор · <span class="muted">отвечает по услугам и ценам «от»</span></div>
+    <div class="chat-log">
+      <div class="bubble bot">Здравствуйте! Опишите, что происходит с машиной — можно одним предложением, без терминов. Скажу, что бывает чаще всего и с чего начать.</div>
+      <div class="bubble user">Гудит на скорости — чем быстрее, тем громче</div>
+      <div class="bubble bot">Похоже на ступичный подшипник или шины. Диагностика ходовой — от 1 200 руб. Записать вас?</div>
+      <div class="bubble sys">Демо: ответ вымышленный, сообщение не отправлено и не сохранено</div>
+      <div class="bubble err" style="background:#f7e6e5;color:#8c2f2a;justify-self:start">Не удалось отправить. Позвоните: 8-900-000-00-00</div>
+      <div class="bubble sys">Повторить</div>
+    </div>
+    <div class="chat-input">Напишите сообщение… <span class="muted">(в демо ввод отключён)</span></div>
+  </div>
+  <p class="muted" style="margin-top:10px">Ошибка сети не превращается в «отправлено»: пузырь остаётся с пометкой и кнопкой «Повторить», а повтор уходит с тем же идентификатором сообщения — без второго диалога.</p>
+
+  <h2>Аналитика</h2>
+  <table>
+    <thead><tr><th>Событие</th><th>Когда считается</th><th>В демо</th></tr></thead>
+    <tbody>
+      <tr><td><code>form_start</code></td><td>Первый контакт с формой</td><td class="no">не отправлено</td></tr>
+      <tr><td><code>lead_accepted</code></td><td>Только после подтверждённого ответа с номером</td><td class="no">не отправлено</td></tr>
+      <tr><td><code>chat_open</code></td><td>Открытие панели чата</td><td class="no">не отправлено</td></tr>
+      <tr><td><code>chat_situation</code></td><td>Вопрос из чипа ушёл на сервер</td><td class="no">не отправлено</td></tr>
+      <tr><td><code>tel_click</code></td><td>Клик по номеру телефона</td><td class="no">не отправлено</td></tr>
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:10px">События уходят только при настроенном API. В демо приёмник недоступен по политике страницы, поэтому таблица показывает, что произошло бы, и честно помечает: не отправлено.</p>
+
+  <p class="foot">Запуск: <code>node tools/demo/server.mjs</code> → http://127.0.0.1:8123/. Папка <code>tools/</code> не входит в деплой, поэтому на публичном сайте этой страницы нет и включить её оттуда нельзя.</p>
+</main>
+</body>
+</html>

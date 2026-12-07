@@ -3,8 +3,10 @@
 var F = document.getElementById('lead-form');
 if(!F) return;
 var D = document, q = function(i ){ return D.getElementById(i); };
-var API = '/api/abs/v1', CONSENT = 'site-consent-v2';
-var base = API, mode = 'transfer', step = 1, code = null, chosen = '', busy = false, rid = null, channel = 'telegram', startSent = false;
+var CONSENT = 'site-consent-v2';
+var LEAD_NO = /^A-[0-9]{4,}$/;
+var base = '', mode = 'transfer', step = 1, code = null, chosen = '', busy = false, rid = null, channel = 'telegram', startSent = false;
+var frozen = null, frozenSig = '';
 var steps = F.querySelectorAll('[data-step-indicator]');
 var panes = F.querySelectorAll('.lead__pane');
 var chips = F.querySelectorAll('.chip[data-service]');
@@ -20,6 +22,30 @@ return u.protocol === 'https:' && !u.username && !u.password ? u.href : null;
 } catch(e ){ return null; }
 }
 function cut(v, n ){ var t = String(v || '').trim(); return t ? t.slice(0, n) : null; }
+// База API — только из успешно прочитанного конфига. Абсолютный адрес обязан быть https
+// без логина, query и hash; относительный путь допустим лишь как явно согласованный
+// same-origin прокси ('/api/abs/v1'). Любой другой '/…' — не API, а случайный маршрут.
+var PROXY_BASE = '/api/abs/v1';
+function resolveBase(raw){
+var v = typeof raw === 'string' ? raw.trim() : '';
+if(!v) return '';
+if(/^\//.test(v)){
+  var clean = v.replace(/\/+$/, '');
+  return clean === PROXY_BASE ? clean : '';
+}
+try {
+var u = new URL(v);
+if(u.protocol !== 'https:' || u.username || u.password || u.search || u.hash) return '';
+return u.href.replace(/\/+$/, '');
+} catch(e) { return ''; }
+}
+// Успех — это HTTP 200 + ok:true + статус операции + номер заявки по контракту.
+// Приём ловушки (accepted с lead_no:null) успехом не считается: номер обязателен.
+function acceptedLead(d){
+return !!d && d.ok === true &&
+(d.status === 'accepted' || d.status === 'duplicate') &&
+typeof d.lead_no === 'string' && LEAD_NO.test(d.lead_no);
+}
 function validPhone(v ){ return /^[78]?\d{10}$/.test(String(v || '').replace(/\D/g, '')); }
 function st(text, bad, phoneToo){
 stt.className = 'lead__status' + (bad ? ' is-err' : '');
@@ -53,47 +79,62 @@ var m = D.querySelector('[data-motiv-api]');
 if(m) m.hidden = mode !== 'api';
 }
 // Конфиг говорит «api», но сам API может отсутствовать: одни и те же файлы уезжают
-// и на контур с прокси /api/abs/v1, и на статический предпросмотр. Поэтому режим
-// подтверждаем запросом без ПДн и без записи: GET /prices — публичный read-only метод
-// контракта. Любой JSON-ответ (даже 503 maintenance) значит, что API-слой отвечает;
-// HTML-404 статического хостинга — значит, его нет и форма остаётся в transfer.
+// и на контур с прокси /api/abs/v1, и на статический предпросмотр. Поэтому слой
+// подтверждаем запросом без ПДн и без записи: GET /prices — публичный read-only
+// метод контракта. Проба отвечает тремя состояниями:
+//   'ok'   — 200 + JSON по форме контракта;
+//   'api'  — JSON-ответ слоя (4xx/5xx maintenance): API есть, прайс приболел;
+//   'none' — HTML/редирект/сеть: API нет, только ручная передача.
+// Заявка не должна зависеть от здоровья /prices: 'api' тоже включает отправку,
+// иначе падение прайса превращает рабочую воронку в «скопируйте текст».
 function probeApi(b ){
 var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
 var timer = null;
-var opts = { method: 'GET', cache: 'no-store', headers: { accept: 'application/json' } };
+var opts = { method: 'GET', cache: 'no-store', redirect: 'error', headers: { accept: 'application/json' } };
 if(ctrl){ opts.signal = ctrl.signal; timer = setTimeout(function( ){ ctrl.abort(); }, 2500); }
 return fetch(b + '/prices', opts).then(function(r ){
 var ct = (r.headers && r.headers.get('content-type')) || '';
-// Тело дочитываем сразу: невычитанный ответ висит в сети и держит networkidle.
-return r.text().then(function( ){ return /application\/json/i.test(ct); },
-function( ){ return /application\/json/i.test(ct); });
-}).catch(function( ){ return false; }).then(function(ok ){
+if(!/application\/json/i.test(ct)) return 'none';
+// Тело читаем и разбираем сразу: невычитанный ответ висит в сети и держит networkidle.
+return r.json().then(function(d ){
+if(!d || typeof d !== 'object') return 'none';
+if(r.status === 200 && d.ok !== false &&
+(Array.isArray(d) || Array.isArray(d.prices) || d.ok === true || typeof d.version === 'string')) return 'ok';
+return 'api';
+}, function( ){ return 'none'; });
+}).catch(function( ){ return 'none'; }).then(function(state ){
 if(timer) clearTimeout(timer);
-return ok;
+return state;
 });
 }
 function initMode(){
 var forced = /(^|\.)github\.io$/i.test(location.hostname);
 var cfgUrl = (card && card.dataset.config) || F.dataset.config || 'site-config.json';
 if(forced) return applyMode('transfer');
-fetch(cfgUrl, { cache: 'no-store' })
+fetch(cfgUrl, { cache: 'no-store', redirect: 'error' })
 .then(function(r ){ return r.ok ? r.json() : null; })
 .then(function(c ){
 if(!c || c.lead_mode !== 'api') return applyMode('transfer');
-var b = c.api_base ? String(c.api_base).replace(/\/+$/, '') : '';
-// Пока проба идёт, карточка помечена pending: ни «отправлено», ни «соберите текст».
+var b = resolveBase(c.api_base);
+// Конфиг обещает api, но адреса по контракту нет — это не «относительный по умолчанию»,
+// а честная ручная передача: иначе POST ушёл бы на статический хостинг.
+if(!b) return applyMode('transfer');
+// Пока проба идёт, и карточка, и режим помечены pending: ни «отправлено»,
+// ни «соберите текст» — submit в этом состоянии не уходит никуда.
+mode = 'pending';
+card.dataset.mode = 'pending';
 q('lead-card').dataset.mode = 'pending';
-return probeApi(b || API).then(function(ok ){ applyMode(ok ? 'api' : 'transfer', b); });
+return probeApi(b).then(function(state ){ applyMode(state === 'none' ? 'transfer' : 'api', b); });
 })
 .catch(function( ){ applyMode('transfer'); });
 }
 function track(name, extra){
-if(mode !== 'api') return;
+if(mode !== 'api' || !base) return;
 if(!rid) rid = newId();
 var body = { type: name, page: location.pathname.slice(0, 300), idem: newId() };
 Object.assign(body, extra || {});
 try {
-fetch(base + '/event', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
+fetch(base + '/event', { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), keepalive: true });
 } catch(e) {}
 }
 // Ровно одно событие form_start на первый контакт: started-флаг на весь файл.
@@ -225,12 +266,22 @@ return false;
 function messengers(m){
 var box = q('lead-messengers'), n = 0;
 box.replaceChildren();
+// Ссылка на мессенджер принимается только с сервера и только как настоящий t.me:
+// подставленный или битый URL не должен выглядеть рабочим переходом.
+function tgLink(v){
+var href = safeUrl(v);
+if(!href) return null;
+try {
+var u = new URL(href);
+return (u.hostname === 't.me' || u.hostname === 'telegram.me') && u.pathname.length > 1 ? u.href : null;
+} catch(e) { return null; }
+}
 // Кнопка «Продолжить в Telegram» — только при выбранном канале Telegram.
 var list = channel === 'max'
   ? []
   : [['telegram_url', 'Продолжить в Telegram', 'telegram']];
 list.forEach(function(c){
-var href = safeUrl(m && m[c[0]]);
+var href = tgLink(m && m[c[0]]);
 if(!href) return;
 var a = D.createElement('a');
 a.className = 'btn btn--navy';
@@ -325,15 +376,26 @@ return body;
 }
 function handle(res){
 var data = res.data || {}, fields = data.fields || {};
-if(res.ok && data.ok === true){
+// Приём — ровно HTTP 200 по контракту. 201/202/204 с похожим телом успехом не считаем.
+if(res.status === 200 && acceptedLead(data)){
 var dup = data.status === 'duplicate';
 messengers(data.messenger);
 // Серверное поле message на экран не выводится (copy.md §3): только строки канона.
 var msg = dup ? 'Повторно отправлять не нужно: номер заявки тот же.'
   : (channel === 'max' ? '' : 'Продолжим в Telegram: уточним детали и предложим время.');
 showDone('api', dup ? 'Заявка уже у нас' : 'Заявка у нас', data.lead_no || '', msg);
-track('lead_accepted', { status: data.status || 'accepted', scenario: code || 'manual' });
+// Событие уходит только после подтверждённого приёма и с фактическим статусом сервера.
+track('lead_accepted', { status: data.status, scenario: code || 'manual' });
 rid = null;
+frozen = null;
+frozenSig = '';
+return;
+}
+// Любой 2xx без контрактного 200 — что бы ни было в теле (ok:false, чужой JSON,
+// HTML, 201): доказательства приёма нет, поэтому «не удалось подтвердить», а не «не отправлено».
+if(res.status >= 200 && res.status < 300){
+track('form_error', { reason: 'unconfirmed' });
+st('Не удалось подтвердить приём заявки. Проверьте связь и повторите — или позвоните:', true, true);
 return;
 }
 if(res.status === 422){
@@ -345,6 +407,8 @@ paint();
 setStep(1, true);
 track('form_error', { reason: 'validation' });
 rid = newId();
+frozen = null;
+frozenSig = '';
 return;
 }
 if(fields.service) setStep(1, true);
@@ -360,6 +424,8 @@ st('Проверьте выделенные поля и отправьте ещ�
 if(first) first.focus({ preventScroll: true });
 track('form_error', { reason: 'validation' });
 rid = newId();
+frozen = null;
+frozenSig = '';
 return;
 }
 if(res.status === 429){
@@ -368,23 +434,51 @@ st('Слишком много заявок. Попробуйте позже.' + 
 track('form_error', { reason: 'rate_limit' });
 return;
 }
+// 5xx/502 — доставка неизвестна: прокси мог не дойти до сервера, а мог успеть.
+// Поэтому «не подтверждено», а не «не отправлено», и без автоперевода в transfer.
+if(res.status >= 500){
 track('form_error', { reason: 'server' });
-st('Не удалось отправить. Повторите или позвоните:', true, true);
+st('Не удалось подтвердить получение заявки. Проверьте связь и повторите — или позвоните:', true, true);
+return;
+}
+// Остальные 4xx: отказом считаем только явный ответ API (JSON с ok:false или error).
+// 408, HTML-страница прокси и прочие неоднозначные ответы — доставка неизвестна.
+var refused = res.status !== 408 && data && typeof data === 'object' &&
+(data.ok === false || typeof data.error === 'string');
+if(res.status >= 400 && res.status < 500 && refused){
+track('form_error', { reason: 'rejected' });
+st('Заявка не отправлена: сервис отклонил запрос. Проверьте данные и повторите — или позвоните:', true, true);
+return;
+}
+track('form_error', { reason: 'server' });
+st('Не удалось подтвердить получение заявки. Проверьте связь и повторите — или позвоните:', true, true);
 }
 function submitApi(){
-if(!rid) rid = newId();
+// Повтор после ошибки сохраняет client_request_id и тело: сервер вернёт исходный
+// результат, а не создаст вторую заявку. Изменили поля — это новое намерение,
+// и ему нужен новый client_request_id, иначе сервер проигнорирует правку как дубль.
+var body = payload();
+var sig = JSON.stringify(Object.assign({}, body, { client_request_id: null }));
+if(!frozen || sig !== frozenSig){
+rid = newId();
+body = payload();
+frozen = body;
+frozenSig = sig;
+}
 var ctrl = new AbortController(), timer = setTimeout(function( ){ ctrl.abort(); }, 15000);
-var init = { method: 'POST', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(payload()), signal: ctrl.signal };
+var init = { method: 'POST', redirect: 'error', headers: { 'content-type': 'application/json', accept: 'application/json' }, body: JSON.stringify(frozen), signal: ctrl.signal };
 setBusy(true);
 st('');
 fetch(base + '/lead', init).then(function(r){
 return r.json().catch(function( ){ return null; }).then(function(data ){ return { status: r.status, ok: r.ok, data: data }; });
 }).then(function(res ){ clearTimeout(timer); setBusy(false); handle(res); })
-.catch(function(){
+.catch(function(e){
 clearTimeout(timer);
 setBusy(false);
+// Таймаут/обрыв: доставка неизвестна. Категорически «не отправлено» не говорим
+// и в ручную передачу не переводим — только честное «приём не подтверждён».
 track('form_error', { reason: 'network' });
-st('Не удалось отправить. Повторите или позвоните:', true, true);
+st('Не удалось подтвердить получение заявки. Проверьте связь и повторите — или позвоните:', true, true);
 });
 }
 F.addEventListener('submit', function(e){
@@ -393,6 +487,11 @@ if(busy) return;
 if(!checkStep()) return setStep(1, true);
 if(step === 1) return setStep(2, true);
 if(!checkContact()) return;
+// Пока конфиг/проба не ответили, ни одного POST: иначе заявка уйдёт вслепую.
+if(mode === 'pending'){
+st('Проверяем канал отправки — подождите секунду и нажмите ещё раз.');
+return;
+}
 if(mode === 'api') submitApi(); else submitTransfer();
 });
 ok.addEventListener('change', function(){
@@ -405,6 +504,8 @@ chosen = '';
 code = null;
 paint();
 rid = null;
+frozen = null;
+frozenSig = '';
 resetChannel();
 F.hidden = false;
 q('lead-done').hidden = true;

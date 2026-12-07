@@ -96,6 +96,7 @@ demo/index.html
 demo/qr-bot.svg
 demo/qr-site.svg
 diagnostika/index.html
+favicon.ico
 form.js
 index.html
 kuzov.html

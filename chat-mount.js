@@ -67,7 +67,7 @@
       // initChat теперь асинхронный (читает api_base из site-config.json).
       // Ждём инициализацию: иначе openChatEntry вызывается, пока ui ещё null,
       // и панель не открывается (поймано на живом домене 04.12).
-      loading = import('./chat.js?v=9').then(async (mod) => {
+      loading = import('./chat.js?v=10').then(async (mod) => {
         if (!initialized) {
           await mod.initChat();
           initialized = true;

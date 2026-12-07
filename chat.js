@@ -9,16 +9,25 @@
  * Опрос идёт только пока панель открыта и вкладка видима.
  */
 
-/* База API: на домене клиента сайт статический (GitHub Pages), а API живёт на
-   стенде. Адрес приходит из site-config.json (api_base) — один и тот же файл
-   задаёт его и форме заявки. Без api_base остаётся относительный путь. */
-let API_BASE = '/api/abs/v1';
+/* База API: только из успешно прочитанного site-config.json (тот же файл, что у
+   формы заявки). Молчаливого относительного /api/abs/v1 больше нет: на статическом
+   хостинге он отдаёт HTML 404, и чат выглядел рабочим, хотя отправить не мог.
+   Относительный путь допустим, только если он явно записан в конфиге как прокси. */
+let API_BASE = '';
+let apiReady = false;
 const CONSENT_VERSION = 'site-chat-notice-v1';
 const PHONE_DISPLAY = '8-937-085-48-88';
 const PHONE_PLACEHOLDER = '+7 9__ ___-__-__';
 const INPUT_PLACEHOLDER = 'Напишите сообщение…';
 const POLL_INTERVAL_MS = 5000;
 const HISTORY_LIMIT = 200;
+const REQUEST_TIMEOUT_MS = 15000;
+const PROBE_TIMEOUT_MS = 2500;
+
+/* Единственный допустимый относительный адрес API — явно согласованный
+   same-origin прокси. Любой другой путь '/…' не принимаем: иначе конфиг может
+   увести POST на произвольный маршрут сайта и выдать это за рабочий API. */
+const PROXY_BASE = '/api/abs/v1';
 
 /* Приветствие дословно совпадает с блоком «разговор» на главной: человек
    прочитал его на странице и в панели видит тот же текст, без второго тона. */
@@ -39,15 +48,12 @@ const PRESETS = {
    (app.js → POST /api/abs/v1/event), поэтому типы должны быть в белом списке
    site_event_types (миграция 086). ПДн в теле нет: только тип, страница, метка
    входа и idem. */
-let EVENT_URL = `${API_BASE}/event`;
+let EVENT_URL = '';
 const SUBTITLE_STAFF = 'На связи сотрудник';
 const SUBTITLE_ASSISTANT = 'Отвечает по услугам и ценам «от», сложные вопросы передаёт сотруднику';
 const SUBTITLE_CLOSED = 'Сервис откроется в 8:00, ответим утром';
 const SEND_ERROR = `Не удалось отправить. Позвоните: ${PHONE_DISPLAY}`;
-/* Паузы между повторами POST /chat. Перезапуск стенда или короткий 502 не
- * должны выглядеть для клиента как «сообщение не отправлено»: тот же
- * client_message_id сервер считает дублем, поэтому повторы безопасны. */
-const SEND_RETRY_DELAYS = [1200, 3000, 7000];
+const CHAT_UNAVAILABLE = `Чат временно недоступен. Позвоните: ${PHONE_DISPLAY}`;
 const CHAT_RESET_NOTICE =
   'Сессия чата обновилась. Следующее сообщение начнёт новый диалог.';
 
@@ -80,6 +86,7 @@ const state = {
     askChannel: false,
     linked: false,
     wishTime: '',
+    wishPending: '',
   },
   continue: null, // {telegram_url, max_url, max_ready} — ссылки из ответа сервера
   phoneSent: false,
@@ -87,6 +94,10 @@ const state = {
 };
 
 const systemSeq = { value: 0 };
+
+/** Замороженные тела неудавшихся сообщений: client_message_id → body.
+ *  Нужны, чтобы явный повтор после ошибки ушёл байт-в-байт тем же запросом. */
+const drafts = new Map();
 
 // ---------------------------------------------------------------------------
 // утилиты
@@ -137,6 +148,18 @@ function buildNode(tag, className, text) {
   return node;
 }
 
+/** Ссылка на Telegram — только https и только настоящий t.me; иначе пусто. */
+function safeTelegram(value) {
+  try {
+    const url = new URL(String(value || ''));
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    if (url.hostname !== 't.me' && url.hostname !== 'telegram.me') return '';
+    return url.pathname.length > 1 ? url.href : '';
+  } catch {
+    return '';
+  }
+}
+
 // ---------------------------------------------------------------------------
 // события воронки разговора
 // ---------------------------------------------------------------------------
@@ -161,6 +184,7 @@ function pageKey() {
  * отправлено, панель уже открыта.
  */
 function sendEvent(type, src) {
+  if (!apiReady || !EVENT_URL) return;
   try {
     const page = pageKey();
     const label = String(src || '')
@@ -200,6 +224,7 @@ function buildMessageNode(item) {
   wrap.dataset.key = item.key;
   if (item.author === 'user') {
     if (item.status === 'failed') wrap.classList.add('is-failed');
+    if (item.status === 'unknown') wrap.classList.add('is-unknown');
     if (item.status === 'sending') wrap.classList.add('is-sending');
   }
 
@@ -208,12 +233,19 @@ function buildMessageNode(item) {
   wrap.append(buildNode('div', 'chat-bubble', rubleText(item.text)));
 
   if (item.author === 'user') {
-    const meta = buildNode('p', 'chat-msg-meta', 'не отправлено');
-    meta.hidden = item.status !== 'failed';
+    const meta = buildNode('p', 'chat-msg-meta', metaText(item.status));
+    meta.hidden = item.status !== 'failed' && item.status !== 'unknown';
     wrap.append(meta);
   }
 
   return wrap;
+}
+
+/** Подпись под пузырём честно различает отказ и неизвестную доставку. */
+function metaText(status) {
+  return status === 'failed'
+    ? 'не отправлено'
+    : 'не подтверждено — проверьте связь или позвоните';
 }
 
 function scrollLogToEnd() {
@@ -295,9 +327,10 @@ function saveHistory() {
   const items = state.messages.slice(-HISTORY_LIMIT).map((item) => {
     const plain = { key: item.key, author: item.author, text: item.text };
     if (item.author === 'user') {
-      // Незавершённую отправку после перезагрузки считаем отправленной:
-      // повторить её уже нельзя, а историю показываем как есть.
-      plain.status = item.status === 'failed' ? 'failed' : 'sent';
+      // После перезагрузки достоверно известно только «отправлено» (сервер
+      // подтвердил). Черновик и незавершённая отправка — «не подтверждено»,
+      // а не «отправлено»: иначе история выдаёт неизвестное за факт.
+      plain.status = item.status === 'sent' ? 'sent' : item.status === 'failed' ? 'failed' : 'unknown';
     }
     return plain;
   });
@@ -333,30 +366,41 @@ function setUserStatus(clientId, status) {
   const node = ui.log.querySelector(`[data-key="${key}"]`);
   if (node) {
     node.classList.toggle('is-failed', status === 'failed');
+    node.classList.toggle('is-unknown', status === 'unknown');
     node.classList.toggle('is-sending', status === 'sending');
     const meta = node.querySelector('.chat-msg-meta');
-    if (meta) meta.hidden = status !== 'failed';
+    if (meta) {
+      meta.textContent = metaText(status);
+      meta.hidden = status !== 'failed' && status !== 'unknown';
+    }
   }
   saveHistory();
 }
 
-/** Добавляет сообщения сервера, пропуская уже показанные (по id). */
+/**
+ * Добавляет сообщения сервера, пропуская уже показанные (по id).
+ * Возвращает {invalid, lastId}: сколько членов ответа не разобрано и
+ * наибольший реально показанный id. Курсор можно двигать дальше только до
+ * этого id — иначе пропущенное сообщение останется за курсором навсегда.
+ */
 function applyMessages(list) {
-  if (!Array.isArray(list)) return;
+  if (!Array.isArray(list)) return { invalid: 1, lastId: null };
 
   let added = 0;
+  let invalid = 0;
+  let lastId = null;
   for (const raw of list) {
-    if (!raw || typeof raw !== 'object') continue;
-    if (raw.id === null || raw.id === undefined) continue;
+    if (!raw || typeof raw !== 'object') { invalid += 1; continue; }
+    if (!Number.isInteger(raw.id) || raw.id <= 0) { invalid += 1; continue; }
+    if (typeof raw.text !== 'string') { invalid += 1; continue; }
+    if (raw.author !== 'staff' && raw.author !== 'bot' && raw.author !== 'user') { invalid += 1; continue; }
+    if (lastId === null || raw.id > lastId) lastId = raw.id;
+
     const key = `srv:${String(raw.id)}`;
     if (state.seen.has(key)) continue;
 
     const author = raw.author === 'staff' ? 'staff' : 'bot';
-    const item = {
-      key,
-      author,
-      text: typeof raw.text === 'string' ? raw.text : String(raw.text ?? ''),
-    };
+    const item = { key, author, text: raw.text };
     state.seen.add(key);
     state.messages.push(item);
     ui.log.append(buildMessageNode(item));
@@ -373,6 +417,7 @@ function applyMessages(list) {
     updateAskPhone();
     if (state.open) scrollLogToEnd();
   }
+  return { invalid, lastId };
 }
 
 function applyFlags(data) {
@@ -443,7 +488,7 @@ function updateExtra() {
   ui.extra.hidden = !show;
   if (!show) return;
 
-  const tgUrl = state.continue.telegram_url || '';
+  const tgUrl = safeTelegram(state.continue.telegram_url);
   ui.chanTg.hidden = tgUrl === '';
   if (tgUrl) ui.chanTg.href = tgUrl;
   if (ui.chanBox) ui.chanBox.classList.toggle('is-single', tgUrl === '');
@@ -453,6 +498,10 @@ function updateExtra() {
 
   if (state.flags.wishTime) {
     ui.whenSaved.textContent = `🕒 Удобно: ${state.flags.wishTime}`;
+    ui.whenSaved.hidden = false;
+    ui.whenOpen.textContent = 'Изменить';
+  } else if (state.flags.wishPending) {
+    ui.whenSaved.textContent = `🕒 Удобно: ${state.flags.wishPending} — отправляем…`;
     ui.whenSaved.hidden = false;
     ui.whenOpen.textContent = 'Изменить';
   } else {
@@ -467,19 +516,48 @@ function showExtraNote(text) {
   ui.extraNote.hidden = false;
 }
 
-/** Запомнить выбранный канал: без сообщения, отдельным ходом API. */
+/** 'confirmed' — сервер вернул контрактный 200 и подтвердил именно этот канал;
+ *  'unconfirmed' — 200 без подтверждения выбора; 'error' — запрос не удался. */
 async function recordChannel(choice) {
-  if (!state.token) return;
+  if (!apiReady || !state.token) return 'error';
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS) : null;
   try {
-    await fetch(`${API_BASE}/chat`, {
+    const init = {
       method: 'POST',
+      redirect: 'error',
       headers: { 'content-type': 'application/json', accept: 'application/json' },
       keepalive: true,
       body: JSON.stringify({ chat_token: state.token, channel_choice: choice }),
-    });
+    };
+    if (ctrl) init.signal = ctrl.signal;
+    const res = await fetch(`${API_BASE}/chat`, init);
+    if (res.status !== 200) return 'error';
+    const data = await res.json().catch(() => null);
+    if (!validChatResponse(data)) return 'error';
+    const echoed =
+      typeof data.channel_choice === 'string'
+        ? data.channel_choice
+        : data.flags && typeof data.flags.channel_choice === 'string'
+          ? data.flags.channel_choice
+          : '';
+    return echoed === choice ? 'confirmed' : 'unconfirmed';
   } catch {
-    // выбор канала — не критичный путь: переход в мессенджер уже начался
+    return 'error';
+  } finally {
+    if (timer) clearTimeout(timer);
   }
+}
+
+/** Текст после клика по каналу: обещаем только то, что подтверждено. */
+function channelNote(status, app) {
+  if (status === 'confirmed') {
+    return `Выбор сохранён. Откройте ${app} и нажмите Start, чтобы продолжить там.`;
+  }
+  if (status === 'unconfirmed') {
+    return `Выбор отправлен, но сервер его не подтвердил. Продолжим здесь — или позвоните: ${PHONE_DISPLAY}`;
+  }
+  return `Не удалось сохранить выбор канала. Продолжим здесь или позвоните: ${PHONE_DISPLAY}`;
 }
 
 function openWishTime() {
@@ -499,7 +577,8 @@ function submitWishTime() {
   if (state.sending) return;
 
   closeWishTime();
-  state.flags.wishTime = value;
+  // Время показываем как отправляемое, а не сохранённое: сервер ещё не ответил.
+  state.flags.wishPending = value;
   updateExtra();
 
   const clientId = makeClientMessageId();
@@ -508,7 +587,7 @@ function submitWishTime() {
 }
 
 function updateComposer() {
-  ui.send.disabled = state.sending;
+  ui.send.disabled = state.sending || !apiReady;
   ui.form.setAttribute('aria-busy', state.sending ? 'true' : 'false');
 }
 
@@ -566,7 +645,7 @@ function addSendError(clientId, text, response, data) {
   const wrap = buildNode('div', 'chat-msg chat-msg--error');
   const bubble = buildNode('div', 'chat-bubble chat-bubble--error');
 
-  bubble.append(buildNode('p', 'chat-error-title', SEND_ERROR));
+  bubble.append(buildNode('p', 'chat-error-title', apiReady ? SEND_ERROR : CHAT_UNAVAILABLE));
   const detail = errorDetail(response, data);
   if (detail) bubble.append(buildNode('p', 'chat-error-detail', detail));
 
@@ -593,65 +672,115 @@ function retrySend(clientId, text) {
 // отправка
 // ---------------------------------------------------------------------------
 
+/** Контракт 200 у /chat: ok, валидный токен, массив сообщений и целочисленный
+ *  курсор. Всё остальное — не подтверждение, даже если HTTP 200. */
+const TOKEN_RE = /^[A-Za-z0-9_-]{20,64}$/;
+
+function validChatResponse(data) {
+  if (!data || typeof data !== 'object' || data.ok !== true) return false;
+  if (typeof data.chat_token !== 'string' || !TOKEN_RE.test(data.chat_token)) return false;
+  if (!Array.isArray(data.messages)) return false;
+  if (!(data.last_id === null || (typeof data.last_id === 'number' && Number.isInteger(data.last_id)))) {
+    return false;
+  }
+  return true;
+}
+
 function appendUserMessage(text, clientId) {
   addMessage({ key: `local:${clientId}`, author: 'user', text, status: 'sending' });
 }
 
-/** Отправка сообщения с повторами на сетевых ошибках и 5xx.
- *  Повтор идёт с тем же client_message_id — сервер вернёт исходный результат,
- *  а не создаст вторую заявку. 422/429 не повторяем: это ответ по существу. */
+/** Один запрос без автоматических повторов: повтор — только явный, той же
+ *  кнопкой «Повторить» с тем же client_message_id и тем же телом. */
 async function postChat(body) {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS) : null;
   let response = null;
   let data = null;
-
-  for (let attempt = 0; attempt <= SEND_RETRY_DELAYS.length; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => window.setTimeout(resolve, SEND_RETRY_DELAYS[attempt - 1]));
-
-    try {
-      response = await fetch(`${API_BASE}/chat`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', accept: 'application/json' },
-        body: JSON.stringify(body),
-      });
-      data = await response.json().catch(() => null);
-    } catch {
-      response = null;
-      data = null;
-    }
-
-    if (response && response.ok) break;
-    const retryable = !response || response.status >= 500;
-    if (!retryable) break;
+  try {
+    const init = {
+      method: 'POST',
+      redirect: 'error',
+      headers: { 'content-type': 'application/json', accept: 'application/json' },
+      body: JSON.stringify(body),
+    };
+    if (ctrl) init.signal = ctrl.signal;
+    response = await fetch(`${API_BASE}/chat`, init);
+    data = await response.json().catch(() => null);
+  } catch {
+    response = null;
+    data = null;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
-
   return { response, data };
+}
+
+/** Отказ сервера — только когда он явно его назвал. Всё остальное (сеть,
+ *  таймаут, 5xx, 2xx без контракта) — неизвестная доставка. */
+function failureStatus(response, data) {
+  if (!response) return 'unknown';
+  if (response.status === 422 && data && typeof data === 'object' && data.fields && typeof data.fields === 'object') {
+    return 'failed';
+  }
+  if (response.status === 400 || response.status === 403 || response.status === 429) return 'failed';
+  return 'unknown';
 }
 
 async function sendMessage(text, clientId, wishTime) {
   if (state.sending) return;
 
+  if (!apiReady) {
+    // Конфиг не прочитан — ни запроса, ни фальшивого «отправлено».
+    setUserStatus(clientId, 'failed');
+    addSendError(clientId, text, null, null);
+    return;
+  }
+
   state.sending = true;
   updateComposer();
   showTyping();
 
-  const body = {
-    message: text,
-    client_message_id: clientId,
-    page: window.location.pathname.slice(0, 300),
-    consent_version: CONSENT_VERSION,
-  };
-  if (state.token) body.chat_token = state.token;
-  if (typeof wishTime === 'string' && wishTime !== '') body.wish_time = wishTime;
+  // Тело замораживается на первый заход: явный повтор после ошибки обязан уйти
+  // с тем же client_message_id, текстом, страницей, токеном и wish_time.
+  let body = drafts.get(clientId);
+  if (!body) {
+    body = {
+      message: text,
+      client_message_id: clientId,
+      page: window.location.pathname.slice(0, 300),
+      consent_version: CONSENT_VERSION,
+    };
+    if (state.token) body.chat_token = state.token;
+    if (typeof wishTime === 'string' && wishTime !== '') body.wish_time = wishTime;
+    drafts.set(clientId, body);
+  }
+  const sentToken = state.token;
 
-  const { response, data } = await postChat(body);
+  let response = null;
+  let data = null;
+  try {
+    ({ response, data } = await postChat(body));
+  } finally {
+    // Висящий «печатает…» и заблокированная кнопка — дефект, а не состояние.
+    state.sending = false;
+    updateComposer();
+    hideTyping();
+  }
 
-  state.sending = false;
-  updateComposer();
-  hideTyping();
+  // Поздний ответ прошлой сессии не должен трогать новый диалог.
+  if (sentToken && state.token && sentToken !== state.token) return;
 
-  if (response && response.ok && data && data.ok === true) {
+  if (response && response.status === 200 && validChatResponse(data)) {
+    drafts.delete(clientId);
     applyServerData(data);
     setUserStatus(clientId, 'sent');
+    if (typeof wishTime === 'string' && wishTime !== '') {
+      state.flags.wishTime = wishTime;
+      state.flags.wishPending = '';
+      storageSet(sessionStorage, KEYS.flags, JSON.stringify(state.flags));
+      updateExtra();
+    }
     if (looksLikePhone(text)) {
       state.phoneSent = true;
       updateAskPhone();
@@ -666,7 +795,13 @@ async function sendMessage(text, clientId, wishTime) {
     forgetChatSession();
   }
 
-  setUserStatus(clientId, 'failed');
+  // Черновик и исходный пузырь остаются: повтор отправит ровно то же самое.
+  setUserStatus(clientId, failureStatus(response, data));
+  if (typeof wishTime === 'string' && wishTime !== '') {
+    // Сервер время не подтвердил — не показываем его как сохранённое.
+    state.flags.wishPending = '';
+    updateExtra();
+  }
   addSendError(clientId, text, response, data);
 }
 
@@ -690,9 +825,11 @@ function applyServerData(data) {
     state.token = data.chat_token;
     storageSet(localStorage, KEYS.token, state.token);
   }
-  updateLastId(data.last_id);
   applyFlags(data);
-  applyMessages(data.messages);
+  const { invalid, lastId } = applyMessages(data.messages);
+  // Курсор — только после разбора: непоказанное сообщение не должно остаться
+  // позади курсора.
+  updateLastId(invalid > 0 ? lastId : data.last_id);
   schedulePoll();
 }
 
@@ -719,37 +856,44 @@ function schedulePoll() {
 
 async function pollUpdates() {
   const token = state.token;
-  if (!token) return;
+  const after = state.lastId || '0';
+  if (!token || !apiReady) return;
 
-  const url = `${API_BASE}/chat/updates?chat_token=${encodeURIComponent(token)}&after=${encodeURIComponent(
-    state.lastId || '0',
-  )}`;
+  const url = `${API_BASE}/chat/updates?chat_token=${encodeURIComponent(token)}&after=${encodeURIComponent(after)}`;
 
   let response = null;
   let data = null;
   try {
-    response = await fetch(url, { headers: { accept: 'application/json' }, cache: 'no-store' });
+    response = await fetch(url, {
+      headers: { accept: 'application/json' },
+      cache: 'no-store',
+      redirect: 'error',
+    });
     data = await response.json().catch(() => null);
   } catch {
-    return; // сеть пропала — следующий тик попробует снова
+    return; // сеть пропала — следующий тик попробует снова, сессия не меняется
   }
 
-  if (response.status === 404) {
-    // Диалога больше нет: начинаем чат заново при следующем сообщении.
+  // Ответ устарел: пока он шёл, диалог сменился или курсор уехал вперёд.
+  if (token !== state.token) return;
+
+  // Сброс сессии — только по настоящему контрактному 404 chat_not_found.
+  if (response.status === 404 && data && data.error === 'chat_not_found') {
     forgetChatSession();
     addSystemNotice(CHAT_RESET_NOTICE);
     return;
   }
 
-  if (!response.ok || !data || data.ok !== true) return;
+  // Контракт опроса — ровно 200: прочие 2xx подтверждением не считаются.
+  if (response.status !== 200 || !validChatResponse(data)) return;
 
-  if (typeof data.chat_token === 'string' && data.chat_token) {
+  if (data.chat_token !== state.token) {
     state.token = data.chat_token;
     storageSet(localStorage, KEYS.token, state.token);
   }
-  updateLastId(data.last_id);
   applyFlags(data);
-  applyMessages(data.messages);
+  const { invalid, lastId } = applyMessages(data.messages);
+  updateLastId(invalid > 0 ? lastId : data.last_id);
 }
 
 async function pollTick() {
@@ -915,6 +1059,7 @@ export function openChatEntry(source, presetSlug) {
 function sendPresetOnce(slug, text) {
   if (state.sentPresets.has(slug)) return;
   if (!ui || !ui.input) return;
+  if (!apiReady) return; // чат без API: панель уже показывает телефон, пузырь не рисуем
 
   // Пока не ушёл прошлый ответ — не блокируем кнопку молча: кладём текст в поле.
   if (state.sending) {
@@ -949,7 +1094,7 @@ function resizeInput() {
 // ---------------------------------------------------------------------------
 
 function submitComposer() {
-  if (state.sending) return;
+  if (state.sending || !apiReady) return;
 
   const text = ui.input.value.replace(/\r\n/g, '\n').trim();
   if (text === '') return;
@@ -987,7 +1132,7 @@ function restoreHistory() {
 
     const item = { key: entry.key, author: entry.author, text: entry.text };
     if (entry.author === 'user') {
-      item.status = entry.status === 'failed' ? 'failed' : 'sent';
+      item.status = entry.status === 'sent' ? 'sent' : entry.status === 'failed' ? 'failed' : 'unknown';
     }
     state.seen.add(item.key);
     state.messages.push(item);
@@ -996,7 +1141,9 @@ function restoreHistory() {
 
   if (state.messages.length === 0) addGreeting();
   state.phoneSent = state.messages.some(
-    (item) => item.author === 'user' && looksLikePhone(item.text),
+    // Только серверно подтверждённый номер: иначе баннер «телефон отправлен»
+    // врёт после перезагрузки.
+    (item) => item.author === 'user' && item.status === 'sent' && looksLikePhone(item.text),
   );
 }
 
@@ -1058,25 +1205,26 @@ function wireEvents() {
     ui.input.focus({ preventScroll: true });
   });
 
-  // Telegram: обычная ссылка открывает бота в новой вкладке, выбор канала
-  // уходит на сервер отдельным запросом и не блокирует переход.
+  // Telegram: обычная ссылка открывает бота в новой вкладке. Выбор канала уходит
+  // на сервер отдельным запросом; привязка (linked) остаётся серверным фактом —
+  // по клику мы её не выставляем и «переписка перенесена» не обещаем.
   if (ui.chanTg && ui.chanMax) {
   ui.chanTg.addEventListener('click', () => {
     if (!state.continue || !state.continue.telegram_url) return;
-    void recordChannel('telegram');
-    addSystemNotice('Открываю Telegram. Переписка перенесётся.');
-    state.flags.linked = true;
-    updateExtra();
+    addSystemNotice('Открываю Telegram. Нажмите Start в боте, чтобы продолжить там.');
+    void recordChannel('telegram').then((status) => {
+      showExtraNote(channelNote(status, 'Telegram'));
+    });
   });
 
   ui.chanMax.addEventListener('click', () => {
-    void recordChannel('max');
     const url = state.continue && state.continue.max_url;
     if (url) {
       window.open(url, '_blank', 'noopener');
-      addSystemNotice('Открываю MAX. Переписка перенесётся.');
-      state.flags.linked = true;
-      updateExtra();
+      addSystemNotice('Открываю MAX. Нажмите Start в боте, чтобы продолжить там.');
+      void recordChannel('max').then((status) => {
+        showExtraNote(channelNote(status, 'MAX'));
+      });
       return;
     }
     showExtraNote('MAX пока подключаем. Ответим здесь — или продолжим в Telegram.');
@@ -1108,22 +1256,71 @@ function wireEvents() {
 /**
  * Адрес API из site-config.json: на статическом хостинге (домен клиента)
  * относительный /api/abs/v1 уходит в 404 GitHub Pages — чат показывал
- * «не отправлено» и просил позвонить.
+ * «не отправлено» и просил позвонить. Конфиг обязан дать пригодный адрес;
+ * если нет — чат честно недоступен, а не шлёт в пустоту.
  */
+function trustedBase(raw) {
+  const value = typeof raw === 'string' ? raw.trim() : '';
+  if (!value) return '';
+  // Относительный путь — только явно согласованный same-origin прокси.
+  if (/^\//.test(value)) {
+    const clean = value.replace(/\/+$/, '');
+    return clean === PROXY_BASE ? clean : '';
+  }
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return '';
+    return url.href.replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
 async function resolveApiBase() {
   const card = document.getElementById('lead-card');
   const cfgUrl = (card && card.dataset.config) || 'site-config.json';
+  let cfg = null;
   try {
-    const res = await fetch(cfgUrl, { cache: 'no-store' });
-    if (!res.ok) return;
-    const cfg = await res.json();
-    const base = cfg && typeof cfg.api_base === 'string' ? cfg.api_base.trim().replace(/\/+$/, '') : '';
-    if (base) {
-      API_BASE = base;
-      EVENT_URL = `${API_BASE}/event`;
-    }
+    const res = await fetch(cfgUrl, { cache: 'no-store', redirect: 'error' });
+    if (!res.ok) return false;
+    cfg = await res.json();
   } catch {
-    /* нет конфига — работаем по относительному пути (стенд, same-origin) */
+    return false;
+  }
+  if (!cfg || cfg.lead_mode !== 'api') return false;
+  const base = trustedBase(cfg.api_base);
+  if (!base) return false;
+  // Конфиг обещает API — но шлём POST только после пробы публичного read-only
+  // GET /prices. JSON-ответ слоя (даже 4xx/5xx maintenance) значит «API есть»:
+  // чат сам честно покажет ошибку доставки. Полное отключение чата из-за
+  // больного прайса отнимало бы рабочий канал у живого /chat.
+  if (!(await probeApi(base))) return false;
+  API_BASE = base;
+  EVENT_URL = `${base}/event`;
+  apiReady = true;
+  return true;
+}
+
+async function probeApi(base) {
+  const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), PROBE_TIMEOUT_MS) : null;
+  try {
+    const init = {
+      method: 'GET',
+      cache: 'no-store',
+      redirect: 'error',
+      headers: { accept: 'application/json' },
+    };
+    if (ctrl) init.signal = ctrl.signal;
+    const res = await fetch(`${base}/prices`, init);
+    const ct = (res.headers && res.headers.get('content-type')) || '';
+    if (!/application\/json/i.test(ct)) return false;
+    const data = await res.json().catch(() => null);
+    return Boolean(data && typeof data === 'object');
+  } catch {
+    return false;
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
@@ -1136,7 +1333,7 @@ export async function initChat() {
 
   // Пока конфиг не прочитан, чат не открываем на отправку: адрес API уточняется
   // один раз за загрузку страницы (тот же site-config.json, что у формы заявки).
-  await resolveApiBase();
+  apiReady = await resolveApiBase();
 
   ui = {
     root,
@@ -1198,4 +1395,15 @@ export async function initChat() {
   resizeInput();
 
   wireEvents();
+  if (!apiReady) markUnavailable();
+}
+
+/** API не настроен: панель открывается, но отправки нет — только телефон. */
+function markUnavailable() {
+  if (!ui) return;
+  ui.input.disabled = true;
+  ui.input.placeholder = 'Чат недоступен — позвоните';
+  ui.send.disabled = true;
+  ui.form.setAttribute('aria-disabled', 'true');
+  addSystemNotice(CHAT_UNAVAILABLE);
 }

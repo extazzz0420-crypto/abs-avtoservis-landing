@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Кузовной ремонт после ДТП в Волгограде — Полоненко, 15Б</title>
+<link rel="canonical" href="https://abs.maveno.ru/kuzov/">
 <meta name="description" content="Кузовной ремонт после ДТП в Дзержинском районе, Полоненко, 15Б. Ремонт и покраска, вмятины без покраски. Цены «от» в прайсе. Ежедневно 8:00–20:00, по записи.">
 <meta name="theme-color" content="#f2f2ee">
 <meta property="og:type" content="website">
@@ -508,7 +509,7 @@
 </div>
 
 <script src="../map-zoom.js?v=5" defer></script>
-<script src="../form.js?v=14" defer></script>
+<script src="../form.js?v=15" defer></script>
 <script src="../motion.js?v=14" defer></script>
 <script>
 /* Клики: Telegram и телефон уходят в abs.site_event до перехода.
@@ -534,7 +535,39 @@
     return { utm, ref };
   };
 
+  /* Событие уходит только при настроенном API: адрес берём из того же
+     site-config.json, что у формы. Без конфига относительный /api/abs/v1/event
+     на статическом хостинге — 404, а клик всё равно считался бы отправленным. */
+  let eventBase = '';
+  const PROXY_BASE = '/api/abs/v1';
+  const trustedBase = (raw) => {
+    const value = typeof raw === 'string' ? raw.trim() : '';
+    if (!value) return '';
+    /* Относительный адрес — только явно согласованный прокси. Иначе конфиг
+       уведёт событие на произвольный маршрут сайта. */
+    if (/^\//.test(value)) {
+      const clean = value.replace(/\/+$/, '');
+      return clean === PROXY_BASE ? clean : '';
+    }
+    try {
+      const url = new URL(value);
+      if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return '';
+      return url.href.replace(/\/+$/, '');
+    } catch { return ''; }
+  };
+  const card = document.getElementById('lead-card');
+  const cfgUrl = (card && card.dataset.config) || 'site-config.json';
+  fetch(cfgUrl, { cache: 'no-store', redirect: 'error' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((cfg) => {
+      if (!cfg || cfg.lead_mode !== 'api') return;
+      const base = trustedBase(cfg.api_base);
+      if (base) eventBase = base;
+    })
+    .catch(() => {});
+
   const send = (type, el) => {
+    if (!eventBase) return;
     try {
       const { utm, ref } = readUtm();
       const src = String(el.dataset.tg || el.dataset.tel || 'unknown')
@@ -542,10 +575,13 @@
       const idem = `${pageKey()}-${src}-${Date.now().toString(36)}`
         .replace(/[^a-z0-9._-]/gi, '').slice(0, 64);
       const payload = JSON.stringify({ type, page: pageKey(), src, utm, ref, idem });
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon('/api/abs/v1/event', new Blob([payload], { type: 'application/json' }));
+      /* sendBeacon не принимает redirect:'error'. Поэтому он только для
+         абсолютного https-адреса, а для относительного прокси — fetch, который
+         редирект запрещает. */
+      if (navigator.sendBeacon && /^https:/i.test(eventBase)) {
+        navigator.sendBeacon(`${eventBase}/event`, new Blob([payload], { type: 'application/json' }));
       } else {
-        fetch('/api/abs/v1/event', { method: 'POST', body: payload, keepalive: true,
+        fetch(`${eventBase}/event`, { method: 'POST', redirect: 'error', body: payload, keepalive: true,
           headers: { 'content-type': 'application/json' } }).catch(() => {});
       }
     } catch (_) { /* ссылка важнее события */ }

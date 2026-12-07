@@ -365,7 +365,10 @@ for (const page of pages) {
   checks++;
   const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
   const canonicalHref = canonical && (canonical[0].match(/href=["']([^"']+)["']/i) || [])[1];
-  const publicPath = page === 'index.html' ? '/' : '/' + dirname(page).replace(/\\/g, '/') + '/';
+  // Плоская страница (zapis.html) — путь это сам файл; каталог с index.html — путь каталога.
+  const publicPath = page === 'index.html' ? '/'
+    : dirname(page) === '.' ? '/' + page.replace(/\\/g, '/')
+    : '/' + dirname(page).replace(/\\/g, '/') + '/';
   if (!canonicalHref) {
     if (noindex && !allowIndex) warn.push(`${page}: нет canonical — станет провалом при index_allowed=true`);
     else fail.push(`${page}: нет canonical`);
