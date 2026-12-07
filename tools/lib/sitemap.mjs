@@ -41,8 +41,18 @@ export function sitemapProblems({ xml, base, pages, indexPages, redirectPages = 
     problems.push('sitemap.xml пуст (0 байт) — поиску нечего обходить, а файл опубликован');
     return problems;
   }
-  if (!/<urlset\b/i.test(raw)) problems.push('sitemap.xml: нет корня <urlset> — файл не является картой сайта');
-  if (/<urlset\b/i.test(raw) && !/<\/urlset>/i.test(raw)) problems.push('sitemap.xml: нет закрывающего </urlset> — XML обрезан');
+  // Корень проверяем разбором, а не подстрокой: `<document><urlset>…</urlset></document>`
+  // содержит все нужные <loc>, но картой сайта не является.
+  const rootName = (() => {
+    const cleaned = raw.replace(/^\uFEFF/, '').replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').trim();
+    const m = cleaned.match(/^<\s*([A-Za-z_][\w:.-]*)/);
+    return m ? m[1].split(':').pop().toLowerCase() : '';
+  })();
+  if (rootName !== 'urlset') {
+    problems.push(`sitemap.xml: корень — <${rootName || 'нет'}>, а нужен <urlset> — файл не является картой сайта`);
+  } else if (!/<\/urlset>/i.test(raw)) {
+    problems.push('sitemap.xml: нет закрывающего </urlset> — XML обрезан');
+  }
   if (!locs.length) problems.push('sitemap.xml: ни одного <loc> — карта пустая');
 
   // путь → страница сайта, чтобы понимать, куда ведёт адрес карты

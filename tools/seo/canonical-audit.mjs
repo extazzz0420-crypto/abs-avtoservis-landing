@@ -24,7 +24,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue } from '../lib/canonical.mjs';
+import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex } from '../lib/canonical.mjs';
 import { sitemapProblems, duplicateCanonicals } from '../lib/sitemap.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -71,7 +71,7 @@ for (const page of pages) {
   const distPage = join(site, 'dist', page);
   const served = existsSync(distPage) ? readFileSync(distPage, 'utf8') : html;
   stateByPage.set(page, {
-    noindex: /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(served),
+    noindex: hasNoindex(served),
     redirect: /<meta[^>]+http-equiv=["']refresh["'][^>]*>/i.test(html),
     robotsSource: existsSync(distPage) ? 'dist' : 'источник',
   });

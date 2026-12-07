@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkStructure } from './html-structure.mjs';
-import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue } from './lib/canonical.mjs';
+import { canonicalIssue, canonicalProblemText, baseIssue, hasNoindex } from './lib/canonical.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -344,7 +344,7 @@ for (const page of pages) {
   if (/(cert-[^"')\s]+)/.test(html)) fail.push(`${page}: ссылка на cert-* — сертификат истёк 27.04.2022, в прод не едет`);
 
   // ── 4. Индекс ───────────────────────────────────────────────────────────
-  const noindex = /<meta[^>]+name=["']robots["'][^>]+noindex/i.test(html);
+  const noindex = hasNoindex(html);
   if (!isMock) {
     checks++;
     if (!noindex && !allowIndex) fail.push(`${page}: нет noindex, а site-config.index_allowed=false (прайс не подтверждён)`);

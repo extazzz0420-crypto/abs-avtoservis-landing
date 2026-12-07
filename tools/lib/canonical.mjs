@@ -112,3 +112,18 @@ export function canonicalProblemText(issue, { page, href, base } = {}) {
       return `${page}: canonical в порядке`;
   }
 }
+
+/**
+ * Есть ли у страницы meta robots noindex.
+ * Порядок атрибутов не важен: `<meta content="noindex" name="robots">` — тот же
+ * запрет, что `<meta name="robots" content="noindex">`. Раньше проверка требовала
+ * name перед noindex и такой тег пропускала.
+ */
+export function hasNoindex(html) {
+  for (const m of String(html).matchAll(/<meta\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (!/\bname\s*=\s*["']robots["']/i.test(tag)) continue;
+    if (/\bnoindex\b/i.test(tag)) return true;
+  }
+  return false;
+}

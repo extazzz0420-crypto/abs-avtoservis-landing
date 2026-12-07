@@ -240,7 +240,7 @@ test('битый base_url в конфиге — провал с объяснен
 test('пустой sitemap.xml и файл без корня — провал, а не «проверять нечего»', () => {
   for (const [name, body, expect] of [
     ['пустой файл', '', /sitemap\.xml пуст/],
-    ['не карта сайта', '<html><body>oops</body></html>', /нет корня <urlset>/],
+    ['не карта сайта', '<html><body>oops</body></html>', /корень — <html>, а нужен <urlset>/],
     ['обрезанный XML', '<?xml version="1.0"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://abs.example/</loc></url>', /нет закрывающего/],
   ]) {
     const { dir, site } = makeSite(healthy({ 'sitemap.xml': body }));
@@ -251,6 +251,39 @@ test('пустой sitemap.xml и файл без корня — провал, �
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  }
+});
+
+test('карта с чужим корнем отклоняется, даже если адреса внутри верные', () => {
+  const inner = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`]);
+  const wrapped = inner.replace(/^<\?xml[^>]*\?>\s*/, '');
+  const { dir, site } = makeSite(healthy({
+    'sitemap.xml': `<?xml version="1.0" encoding="UTF-8"?>\n<document>\n${wrapped}\n</document>\n`,
+  }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /корень — <document>, а нужен <urlset>/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('noindex ловится при любом порядке атрибутов meta robots', () => {
+  // Sol: `<meta content="noindex, follow" name="robots">` проходил, потому что
+  // проверка требовала name перед noindex.
+  const { dir, site } = makeSite(healthy({
+    'kuzov/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta content="noindex, follow" name="robots">
+<link rel="canonical" href="${BASE}/kuzov/">
+</head><body><h1>t</h1></body></html>`,
+  }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /а там noindex/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
 
