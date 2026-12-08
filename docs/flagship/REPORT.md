@@ -2,7 +2,7 @@
 
 Дата: 08.12.2026. Ветка: `site/abs-flagship`, база `ca0d690` (V21 «Рабочий свет»).
 Worktree: `/home/extaz/clients/abs-avtoservis/worktrees/site-abs-flagship`.
-Опубликовано: ветка `site/abs-flagship`, коммит `40e718bb8da3b8b9ccbd916da1804be167175271`.
+Опубликовано: ветка `site/abs-flagship`, HEAD `8281800` (код `40e718b`, правки `ffe36e0`, `8281800`).
 Ссылки: [ветка](https://github.com/extazzz0420-crypto/abs-avtoservis-landing/tree/site/abs-flagship) · [видео](https://github.com/extazzz0420-crypto/abs-avtoservis-landing/blob/site/abs-flagship/docs/flagship/evidence/abs-flagship-demo.mp4) · [desktop](https://github.com/extazzz0420-crypto/abs-avtoservis-landing/blob/site/abs-flagship/docs/flagship/evidence/desktop-1440.png) · [mobile](https://github.com/extazzz0420-crypto/abs-avtoservis-landing/blob/site/abs-flagship/docs/flagship/evidence/mobile-390.png).
 Публикации сайта нет. Production, боевая автоматизация и публичный сайт не менялись.
 
@@ -55,7 +55,7 @@ Worktree: `/home/extaz/clients/abs-avtoservis/worktrees/site-abs-flagship`.
 - 3D-модель — собственная стилизованная иллюстрация, не фотореалистичный автомобиль и не фото сервиса. Это осознанная рамка; подпись на сайте обязательна.
 - Форма в этой ветке — демонстрационная. Для боевого запуска нужно снять `data-preview`, включить `lead_mode=api` и проверить `/lead` на стенде; сейчас реальные POST не отправляются.
 - Вторичные страницы (`ceny/`, `kuzov/`, `privacy/`, `zapis.html`, `order.html`) остались в стиле V21 — главная переработана, их редизайн отдельный этап.
-- Приёмка Sol не проводилась: действующий permit не подтверждён. Пакет для приёмки готовится отдельно; `done` без `review-proof.py` не ставится.
+- Приёмка Sol не проводилась: действующий permit не подтверждён. Пакет готов: `docs/flagship/REVIEW-PACKAGE.md`; `done` без `review-proof.py` не ставится.
 - Публикации/деплоя нет; ветка и артефакты опубликованы в закрытом GitHub (ссылки выше).
 
 ## Откат
