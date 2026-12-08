@@ -65,9 +65,27 @@ const indexAllowed = cfg.index_allowed === true;
 // Legacy-переезды заданы явно: назначение страницы не выводится из того, что в ней
 // случайно нашлось. Иначе обычная noindex-страница с self-canonical на месте переезда
 // проходила как «ok» — дефект ревью раунда 6.
-const redirectPages = (cfg.redirect_pages && typeof cfg.redirect_pages === 'object' && !Array.isArray(cfg.redirect_pages))
-  ? cfg.redirect_pages
-  : {};
+//
+// Контракт обязан быть явным: отсутствие ключа, опечатка верхнего ключа или неверный
+// тип не должны молча выключать проверку переездов (дефект ревью раунда 7).
+const configProblems = [];
+for (const key of Object.keys(cfg)) {
+  if (key !== 'redirect_pages' && /^redirect[_-]?pages?$/i.test(key)) {
+    configProblems.push(`site-config.json: ключ «${key}» похож на redirect_pages — опечатка контракта переездов, нужен ровно redirect_pages`);
+  }
+}
+let redirectPages = {};
+if (!Object.prototype.hasOwnProperty.call(cfg, 'redirect_pages')) {
+  configProblems.push('site-config.json: нет redirect_pages — контракт legacy-переездов должен быть явным (пустой объект {}, если переездов нет)');
+} else if (cfg.redirect_pages === null || typeof cfg.redirect_pages !== 'object' || Array.isArray(cfg.redirect_pages)) {
+  configProblems.push(`site-config.json: redirect_pages должен быть объектом {страница: цель}, а не ${Array.isArray(cfg.redirect_pages) ? 'массив' : cfg.redirect_pages === null ? 'null' : typeof cfg.redirect_pages}`);
+} else {
+  redirectPages = cfg.redirect_pages;
+  for (const [key, value] of Object.entries(redirectPages)) {
+    if (key !== key.trim() || !key) configProblems.push(`site-config.json: ключ redirect_pages «${key}» содержит пробелы по краям`);
+    if (typeof value !== 'string' || !value.trim()) configProblems.push(`site-config.json: redirect_pages["${key}"] должен быть непустой строкой-целью`);
+  }
+}
 
 const brokenBase = baseIssue(base);
 
@@ -83,7 +101,7 @@ const walk = (dir, root, out = []) => {
 // Исходники: тот же набор, что и раньше, — служебные каталоги студии в проверку не входят.
 const sourcePages = walk(site, site).filter((p) => !SKIP.test(p)).sort();
 
-const problems = [];
+const problems = [...configProblems];
 const rows = [];
 const redirectRows = [];
 
@@ -162,7 +180,60 @@ for (const page of pages) {
   });
 }
 
-// ── Страницы: canonical, переезды, robots ──────────────────────────────────
+// Разбор адреса переезда по стандарту URL: `//host/…` — другой хост, `./` и `../`
+// нормализуются, `?…` и `#…` отбрасываются. Строковая склейка принимала
+// `//kuzov/index.html` за свой путь и пропускала чужой хост (дефект ревью раунда 7).
+const baseOrigin = (() => {
+  try {
+    return base && !brokenBase ? new URL(base).origin : null;
+  } catch {
+    return null;
+  }
+})();
+const resolveUrlPage = (raw, selfPage) => {
+  const text = String(raw ?? '').trim();
+  if (!text) return { page: null, url: null, hostOk: true, invalid: true };
+  if (baseOrigin) {
+    try {
+      const u = new URL(text, `${base}${expectedCanonicalPath(selfPage)}`);
+      let path = u.pathname.replace(/^\/+/, '');
+      if (path === '' || path.endsWith('/')) path += 'index.html';
+      return { page: path, url: u.href, hostOk: u.origin === baseOrigin, invalid: false };
+    } catch {
+      return { page: null, url: text, hostOk: false, invalid: true };
+    }
+  }
+  // base_url нет или он битый: origin сверять не с чем, путь считаем прежним способом.
+  const clean = text.split('#')[0].split('?')[0].trim().replace(/^\/+/, '');
+  const asPage = clean === '' || clean.endsWith('/') ? `${clean}index.html` : clean;
+  const fromDir = dirname(selfPage) === '.' ? '' : dirname(selfPage);
+  const page = (fromDir && !clean.includes('/') ? `${fromDir}/${asPage}` : asPage).replace(/\/+/g, '/');
+  return { page, url: text, hostOk: true, invalid: false };
+};
+
+// Сеть: отказ соединения, таймаут и нечитаемый ответ — FAIL с префиксом --live:,
+// но не исключение, которое обрывает отчёт вместе с локальным диагнозом.
+const FETCH_TIMEOUT_MS = 15000;
+const fetchText = async (url) => {
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(new Error(`таймаут ${FETCH_TIMEOUT_MS / 1000} с`)), FETCH_TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { redirect: 'error', signal: ac.signal });
+    let text;
+    try {
+      text = await res.text();
+    } catch (e) {
+      throw new Error(`ответ не читается (${e.message})`);
+    }
+    return { res, text };
+  } catch (e) {
+    throw ac.signal.aborted ? new Error(`таймаут ${FETCH_TIMEOUT_MS / 1000} с`) : e;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+
 // Страница ошибки: сборщик намеренно не ставит ей canonical — такой файл не должен
 // попадать в индекс как обычный адрес. Требовать canonical здесь нельзя.
 const NO_CANONICAL = new Set(['404.html']);
@@ -207,33 +278,44 @@ for (const page of pages) {
 
   if (refresh) {
     // Переезд не индексируется: canonical ему не нужен, noindex обязателен,
-    // а цель переезда — живая индексируемая страница. Раньше эти три вещи не проверялись.
-    const content = refresh.content;
+    // а цель переезда — живая индексируемая страница. Адрес разрешается по стандарту
+    // URL и сверяется с origin: protocol-relative `//host/…` — чужой хост, а не свой путь.
     const target = refresh.target;
-    const cleanTarget = target.split('#')[0].split('?')[0].trim().replace(/^\/+/, '');
-    const asPage = cleanTarget === '' || cleanTarget.endsWith('/')
-      ? `${cleanTarget}index.html`
-      : cleanTarget;
-    const fromDir = dirname(page) === '.' ? '' : dirname(page);
-    const resolved = (fromDir && !cleanTarget.includes('/')
-      ? `${fromDir}/${asPage}`
-      : asPage).replace(/\/+/g, '/');
+    const resolvedByUrl = resolveUrlPage(target, page);
+    const resolved = resolvedByUrl.page;
 
     if (href) problems.push(`${page}: страница-переезд не должна нести canonical (${href})`);
     if (!noindex) problems.push(`${page}: страница-переезд без noindex — попадёт в индекс сама`);
     if (!target) problems.push(`${page}: во meta refresh нет адреса переезда`);
-    else if (!pages.includes(resolved)) problems.push(`${page}: переезд ведёт на ${resolved}, а такой страницы нет`);
-    else if (!indexSet.has(resolved)) problems.push(`${page}: переезд ведёт на ${resolved}, но эта страница не индексируется`);
-    else if (stateByPage.get(resolved)?.redirect) problems.push(`${page}: переезд ведёт на ${resolved}, а это ещё один переезд`);
-    else if (stateByPage.get(resolved)?.noindex) problems.push(`${page}: переезд ведёт на ${resolved}, а там noindex — цель закрыта от индекса`);
+    else if (resolvedByUrl.invalid) problems.push(`${page}: адрес переезда «${target}» не разбирается как URL`);
+    else if (!resolvedByUrl.hostOk) problems.push(`${page}: переезд ведёт на ${resolvedByUrl.url} — чужой хост; цель переезда обязана быть на ${base}`);
 
-    if (expectedRedirect !== null) {
-      const wantRaw = expectedRedirect.replace(/^\/+/, '').replace(/\/+$/, '');
-      const wantPage = wantRaw === '' ? 'index.html' : (wantRaw.endsWith('.html') ? wantRaw : `${wantRaw}/index.html`);
-      if (resolved !== wantPage) problems.push(`${page}: переезд ведёт на ${resolved}, а по site-config.json должен на ${wantPage}`);
+    if (resolved && resolvedByUrl.hostOk) {
+      if (!pages.includes(resolved)) {
+        problems.push(`${page}: переезд ведёт на ${resolved}, а такой страницы нет`);
+      } else if (!indexSet.has(resolved)) {
+        problems.push(`${page}: переезд ведёт на ${resolved}, но эта страница не индексируется`);
+      } else if (stateByPage.get(resolved)?.redirect) {
+        problems.push(`${page}: переезд ведёт на ${resolved}, а это ещё один переезд`);
+      } else if (distMode && stateByPage.get(resolved)?.noindex) {
+        // noindex исходника — демо-состояние: сборка его снимает, поэтому судить по
+        // исходнику здесь нельзя (дефект ревью раунда 7). В сборке проверка строгая.
+        problems.push(`${page}: переезд ведёт на ${resolved}, а там noindex — цель закрыта от индекса`);
+      }
     }
 
-    redirectRows.push({ page, target: resolved, href: href || null });
+    if (expectedRedirect !== null) {
+      const want = resolveUrlPage(expectedRedirect, page);
+      if (!want.hostOk) {
+        problems.push(`${page}: site-config.json redirect_pages ведёт на ${want.url} — чужой хост`);
+      } else if (!want.page) {
+        problems.push(`${page}: site-config.json redirect_pages["${page}"] не разбирается как адрес`);
+      } else if (resolved !== want.page) {
+        problems.push(`${page}: переезд ведёт на ${resolved}, а по site-config.json должен на ${want.page}`);
+      }
+    }
+
+    redirectRows.push({ page, target: resolved || target || null, href: href || null });
     rows.push({ page, href: href || '—', expected: '—', issue: 'redirect', sitemap: 'нет (переезд)' });
     continue;
   }
@@ -360,11 +442,21 @@ if (live) {
   if (!base) {
     problems.push('--live без base_url: некуда идти за картой сайта');
   } else {
-    const res = await fetch(`${base}/sitemap.xml`, { redirect: 'error' });
-    const liveSource = `${base}/sitemap.xml (${res.status})`;
-    sitemapSource = sitemapSource === '—' ? liveSource : `${sitemapSource} + ${liveSource}`;
-    if (!res.ok) problems.push(`sitemap.xml по адресу ${base}/sitemap.xml отвечает ${res.status}`);
-    else sitemapChecks.push({ label: '--live: ', xml: await res.text() });
+    // Сеть — внешняя причина: отказ соединения, таймаут и нечитаемый ответ обязаны
+    // стать FAIL с префиксом --live:, но не обрывать отчёт — локальный диагноз уже
+    // собран выше и должен быть виден (дефект ревью раунда 7).
+    const url = `${base}/sitemap.xml`;
+    try {
+      const { res, text: xml } = await fetchText(url);
+      const liveSource = `${url} (${res.status})`;
+      sitemapSource = sitemapSource === '—' ? liveSource : `${sitemapSource} + ${liveSource}`;
+      if (!res.ok) problems.push(`--live: sitemap.xml по адресу ${url} отвечает ${res.status}`);
+      else sitemapChecks.push({ label: '--live: ', xml });
+    } catch (e) {
+      const liveSource = `${url} (ошибка)`;
+      sitemapSource = sitemapSource === '—' ? liveSource : `${sitemapSource} + ${liveSource}`;
+      problems.push(`--live: ${url} не открывается (${e.message})`);
+    }
   }
 }
 
@@ -411,8 +503,9 @@ if (live && base && sitemapUrls.length) {
     if (!baseOrigin || target.origin !== baseOrigin) continue;
 
     let res;
+    let body;
     try {
-      res = await fetch(url, { redirect: 'error' });
+      ({ res, text: body } = await fetchText(url));
     } catch (e) {
       problems.push(`--live: ${url} не открывается (${e.message})`);
       continue;
@@ -431,7 +524,7 @@ if (live && base && sitemapUrls.length) {
       problems.push(`--live: ${url} отдаёт «${ctype || 'без content-type'}» — индексируемая страница должна быть HTML`);
       continue;
     }
-    const html = await res.text();
+    const html = body;
     if (hasNoindex(html)) {
       problems.push(`--live: ${url} — в HTML meta robots noindex, страница закрыта от индекса`);
       continue;

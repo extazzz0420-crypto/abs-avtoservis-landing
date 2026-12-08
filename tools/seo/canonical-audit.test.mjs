@@ -47,6 +47,8 @@ function makeSite(files, cfgOver = {}) {
     // Боевое состояние сайта: страницы из index_pages открыты, остальное закрыто.
     // Так же выглядит site-config.json проекта — сборка в тестах должна повторять её.
     index_allowed: true,
+    // Контракт переездов явный: пустой объект допустим, отсутствие ключа — провал.
+    redirect_pages: { 'kuzov.html': 'kuzov/index.html' },
     // kuzov/index.html — цель переезда kuzov.html: переезд обязан вести на индексируемую страницу
     index_pages: ['index.html', 'ceny/index.html', 'kuzov/index.html'],
     ...cfgOver,
@@ -297,14 +299,16 @@ test('карта с чужим корнем отклоняется, даже е�
 test('noindex ловится при любом порядке атрибутов meta robots', () => {
   // Sol: `<meta content="noindex, follow" name="robots">` проходил, потому что
   // проверка требовала name перед noindex.
-  const { dir, site } = makeSite(healthy({
+  const files = healthy({
     'kuzov/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <title>t</title><meta content="noindex, follow" name="robots">
 <link rel="canonical" href="${BASE}/kuzov/">
 </head><body><h1>t</h1></body></html>`,
-  }));
+  });
+  const { dir, site } = makeSite(files);
   try {
-    const res = runAudit(site);
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
     assert.equal(res.status, 1, res.stdout);
     assert.match(res.stdout, /а там noindex/);
   } finally {
@@ -313,12 +317,14 @@ test('noindex ловится при любом порядке атрибутов
 });
 
 test('цель переезда с noindex или второй переезд — провал', () => {
-  const noindexTarget = makeSite(healthy({
+  const noindexFiles = healthy({
     'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }),
-  }));
+  });
+  const noindexTarget = makeSite(noindexFiles);
   try {
-    const res = runAudit(noindexTarget.site);
-    assert.equal(res.status, 1);
+    writeDist(noindexTarget.site, noindexFiles);
+    const res = runAudit(noindexTarget.site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
     assert.match(res.stdout, /переезд ведёт на kuzov\/index\.html, а там noindex/);
   } finally {
     rmSync(noindexTarget.dir, { recursive: true, force: true });
@@ -575,14 +581,16 @@ ${body}
 
 test('robots noindex без кавычек и адрес карты в комментарии', () => {
   // meta без кавычек — тот же запрет
-  const bare = makeSite(healthy({
+  const bareFiles = healthy({
     'kuzov/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
 <title>t</title><meta name=robots content=noindex>
 <link rel=canonical href="${BASE}/kuzov/">
 </head><body><h1>t</h1></body></html>`,
-  }));
+  });
+  const bare = makeSite(bareFiles);
   try {
-    const res = runAudit(bare.site);
+    writeDist(bare.site, bareFiles);
+    const res = runAudit(bare.site, ['--dist']);
     assert.equal(res.status, 1, res.stdout);
     assert.match(res.stdout, /а там noindex/);
   } finally {
@@ -1302,5 +1310,147 @@ test('--live без сборки и без локальной карты — PAS
     rmSync(dir, { recursive: true, force: true });
     server.closeAllConnections?.();
     await new Promise((r) => server.close(r));
+  }
+});
+
+// ── Раунд 7, правка 2: пять дефектов вердикта Sol на 8c3b7c4 ─────────────────
+// (1) protocol-relative адрес переезда; (2) сетевые ошибки и таймаут не обрывают отчёт;
+// (3) префикс --live: у сетевых ошибок; (4) noindex исходника не валит цель переезда вне
+// сборки; (5) контракт redirect_pages обязан быть явным и валидным.
+
+test('переезд на protocol-relative адрес — чужой хост, провал', () => {
+  const files = healthy({ 'kuzov.html': redirectHtml({ target: '//kuzov/index.html' }) });
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.html: переезд ведёт на https:\/\/kuzov\/index\.html — чужой хост/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('переезд на относительный адрес остаётся допустимым', () => {
+  const files = healthy({ 'kuzov.html': redirectHtml({ target: './kuzov/' }) });
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('нет redirect_pages в конфиге — провал, контракт не отключается молча', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files, { redirect_pages: undefined });
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /site-config\.json: нет redirect_pages — контракт legacy-переездов должен быть явным/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('опечатка верхнего ключа redirect_pages — провал', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files, { redirect_page: { 'kuzov.html': 'kuzov/index.html' } });
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /site-config\.json: ключ «redirect_page» похож на redirect_pages — опечатка контракта переездов/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('redirect_pages неверного типа (массив) — провал', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files, { redirect_pages: ['kuzov.html', 'kuzov/index.html'] });
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /site-config\.json: redirect_pages должен быть объектом \{страница: цель\}, а не массив/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--live: отказ соединения не обрывает отчёт, локальный диагноз виден и есть префикс', async () => {
+  // Порт 1 закрыт: сеть обязана дать FAIL с --live:, а не исключение до вывода проблем.
+  const base = 'http://127.0.0.1:1';
+  const files = Object.fromEntries(Object.entries(healthy()).map(([k, v]) => [k, v.split(BASE).join(base)]));
+  const { dir, site } = makeSite(files, { base_url: base });
+  try {
+    writeDist(site, files, { omit: ['sitemap.xml'] });
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /в режиме сборки dist\/sitemap\.xml не найден/);
+    assert.match(res.stdout, /--live: http:\/\/127\.0\.0\.1:1\/sitemap\.xml не открывается \(/);
+    assert.match(res.stdout, /РАСХОЖДЕНИЯ \(2\)/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--live: карта отвечает 404 — провал с префиксом --live:', async () => {
+  const { createServer } = await import('node:http');
+  const port = 21800 + Math.floor(Math.random() * 500);
+  const base = `http://127.0.0.1:${port}`;
+  const server = createServer((req, res) => {
+    res.writeHead(404, { 'content-type': 'text/plain' });
+    res.end('not found');
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  const files = healthy();
+  const { dir, site } = makeSite(files, { base_url: base });
+  try {
+    writeDist(site, files);
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, new RegExp(`--live: sitemap\\.xml по адресу ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml отвечает 404`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('noindex исходника не валит цель переезда вне режима сборки', () => {
+  // В исходнике robots закрыт по умолчанию (демо-состояние), открывает его сборка:
+  // судить о цели переезда по исходнику нельзя, иначе `--site` падает ложно.
+  const files = healthy({
+    'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }),
+  });
+  const { dir, site } = makeSite(files);
+  try {
+    // dist/ нет — режим исходников, карта берётся из корня сайта
+    const res = runAudit(site);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.doesNotMatch(res.stdout, /а там noindex/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('в сборке noindex цели переезда по-прежнему провал', () => {
+  const files = healthy({ 'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }) });
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.html: переезд ведёт на kuzov\/index\.html, а там noindex — цель закрыта от индекса/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });
