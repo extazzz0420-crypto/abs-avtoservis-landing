@@ -1,0 +1,61 @@
+── A. страница из манифеста удалена из сборки (presentation/index.html)
+  · presentation/index.html: нет файла сборки dist/presentation/index.html — в режиме проверки сборки исходник её не заменяет
+ИТОГ: FAIL — 1 расхождений
+
+── B. в сборке лишний HTML, которого нет в манифесте (extra/index.html)
+  · dist/extra/index.html: HTML есть в сборке, но его нет ни в DEPLOY-MANIFEST.txt, ни среди страниц, которые генерирует сборщик (404.html) — лишняя страница в публикации
+  · extra/index.html: canonical https://abs.maveno.ru/zapis.html не совпадает с путём /extra/
+  · canonical https://abs.maveno.ru/zapis.html заявлен 2 страницами (extra/index.html, zapis.html) — одна выпадет из индекса
+ИТОГ: FAIL — 3 расхождений
+
+── C. в сборке нет карты: карта из исходников рядом с сайтом не подменяет её
+  · в режиме сборки dist/sitemap.xml не найден: карта из исходников сборку не заменяет — пересобери (node tools/site-build.mjs) или передай --sitemap=<файл>
+ИТОГ: FAIL — 1 расхождений
+
+── D. сборщик предусматривает 404.html (шаблон на месте), а в сборке его нет
+  · 404.html: нет файла сборки dist/404.html — в режиме проверки сборки исходник её не заменяет
+ИТОГ: FAIL — 1 расхождений
+
+── E. демо уехало в публикацию открытым (index, follow)
+  · demo/index.html: страницы нет в index_pages, но в сборке она открыта от индекса — служебная, демо и презентация едут с noindex
+ИТОГ: FAIL — 1 расхождений
+
+── F. манифеста нет — состав сборки не с чем сверять
+  · нет DEPLOY-MANIFEST.txt — состав сборки не с чем сверять: перечисли файлы или пересобери node tools/site-gate.mjs --write-manifest
+ИТОГ: FAIL — 1 расхождений
+
+── G. --sitemap указывает на карту из исходников в режиме сборки
+  · --sitemap=sitemap.xml вне dist/: в режиме сборки карта берётся только из сборки, исходник её не подменяет
+ИТОГ: FAIL — 1 расхождений
+
+── H. dist/sitemap.xml — символическая ссылка на карту из исходников
+  · dist/sitemap.xml — символическая ссылка на sitemap.xml: публикуется не тот файл, который проверен, — карту сборки надо пересобрать обычным файлом
+ИТОГ: FAIL — 1 расхождений
+
+── I. --sitemap указывает на альтернативную карту внутри сборки (dist/sitemap-alt.xml)
+  · --sitemap=dist/sitemap-alt.xml — не dist/sitemap.xml (реальный путь dist/sitemap-alt.xml): в режиме сборки проверяется только фактическая карта сборки
+ИТОГ: FAIL — 1 расхождений
+
+── J. legacy-переезд kuzov.html заменён обычной noindex-страницей с self-canonical
+  · kuzov.html: по site-config.json это legacy-переезд на kuzov/index.html, а в сборке обычная страница без meta refresh
+ИТОГ: FAIL — 1 расхождений
+
+── K. --dist --live без карты в сборке: сеть её не заменяет
+sitemap: http://127.0.0.1:21314/sitemap.xml (200), 6 адресов
+  · в режиме сборки dist/sitemap.xml не найден: карта из исходников сборку не заменяет — пересобери (node tools/site-build.mjs) или передай --sitemap=<файл>
+ИТОГ: FAIL — 1 расхождений
+
+── L. объявленный переезд kuzov.html убран из сборки и манифеста
+  · kuzov.html: объявлен legacy-переездом в site-config.json, но в сборке dist/ такой страницы нет
+ИТОГ: FAIL — 1 расхождений
+
+── M. переезд на protocol-relative адрес (//kuzov/index.html) — чужой хост
+  · kuzov.html: переезд ведёт на https://kuzov/index.html — чужой хост; цель переезда обязана быть на https://abs.maveno.ru
+  · kuzov.html: переезд ведёт на index.html, а по site-config.json должен на kuzov/index.html
+ИТОГ: FAIL — 2 расхождений
+
+── N. опечатка верхнего ключа redirect_pages молча отключала контракт
+  · site-config.json: ключ «redirect_page» похож на redirect_pages — опечатка контракта переездов, нужен ровно redirect_pages
+  · site-config.json: нет redirect_pages — контракт legacy-переездов должен быть явным (пустой объект {}, если переездов нет)
+ИТОГ: FAIL — 2 расхождений
+

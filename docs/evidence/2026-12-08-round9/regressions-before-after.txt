@@ -1,0 +1,22 @@
+Раунд 9: тот же тест-файл на базе a20d684 и на исправленном дереве.
+
+  rm -rf /tmp/abs-r9 && mkdir -p /tmp/abs-r9 && cp -r tools package.json site-config.json /tmp/abs-r9/
+  ln -s "$PWD/node_modules" /tmp/abs-r9/node_modules
+  git show a20d684:tools/seo/canonical-audit.mjs > /tmp/abs-r9/tools/seo/canonical-audit.mjs
+  cd /tmp/abs-r9 && node --test --test-concurrency=1 tools/seo/canonical-audit.test.mjs
+
+
+=== БАЗА a20d684 (до раунда 9) ===
+
+✖ --live: карта отвечает 203 с валидным телом — провал, не PASS (279.548472ms)
+ℹ tests 73
+ℹ pass 72
+ℹ fail 1
+✖ failing tests:
+✖ --live: карта отвечает 203 с валидным телом — провал, не PASS (279.548472ms)
+
+=== ИСПРАВЛЕННЫЙ КОД ===
+
+ℹ tests 73
+ℹ pass 73
+ℹ fail 0

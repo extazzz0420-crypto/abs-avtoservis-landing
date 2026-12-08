@@ -1,0 +1,22 @@
+сайт: /srv/projects/clients/abs-avtoservis/worktrees/site-demo-errors
+base_url: https://abs.maveno.ru
+проверка: сборка dist/
+состав: 13 HTML в dist/, сверено с DEPLOY-MANIFEST.txt + 404.html
+sitemap: dist/sitemap.xml + https://abs.maveno.ru/sitemap.xml (200), 6 адресов
+
+страница                   canonical                                       sitemap          итог
+404.html                   —                                               нет (страница ошибки) страница ошибки, canonical не нужен
+ceny/index.html            https://abs.maveno.ru/ceny/                     да               ok
+demo/index.html            https://abs.maveno.ru/demo/                     нет (служебная)  ok
+diagnostika/index.html     https://abs.maveno.ru/diagnostika/              да               ok
+index.html                 https://abs.maveno.ru/                          да               ok
+kuzov.html                 —                                               нет (переезд)    переезд, canonical не нужен
+kuzov/index.html           https://abs.maveno.ru/kuzov/                    да               ok
+order.html                 https://abs.maveno.ru/order.html                нет (служебная)  ok
+presentation/handout.html  https://abs.maveno.ru/presentation/handout.html нет (служебная)  ok
+presentation/index.html    https://abs.maveno.ru/presentation/             нет (служебная)  ok
+privacy/index.html         https://abs.maveno.ru/privacy/                  да               ok
+remont-hodovoy/index.html  https://abs.maveno.ru/remont-hodovoy/           да               ok
+zapis.html                 https://abs.maveno.ru/zapis.html                нет (служебная)  ok
+
+ИТОГ: PASS — canonical и sitemap сходятся с деревом сайта
