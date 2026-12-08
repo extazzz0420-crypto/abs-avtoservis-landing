@@ -8,8 +8,8 @@
 // Здесь четыре вещи:
 //   1) структурная проверка XML: обрезанный файл, нарушенная вложенность,
 //      незакрытый комментарий, второй корень, мусор внутри <url>, <url> без <loc>;
-//   2) разбор карты БЕЗ внешних зависимостей и без ложных адресов: <loc> внутри
-//      <!-- … --> не считается адресом карты;
+//   2) разбор карты строгим XML-парсером: <loc> внутри <!-- … --> не считается
+//      адресом карты, DTD и внешние сущности не разбираются вовсе;
 //   3) правила адресов: только индексируемые страницы сайта, ровно один раз, без
 //      query/hash (в том числе пустых «?» и «#»), без логина, на своём хосте,
 //      каждая ссылка ведёт на существующую страницу;
@@ -21,86 +21,131 @@
 // сознательно не поддерживает: страниц мало, вторая карта ничего не даёт, а
 // лишний уровень вложенности — лишний способ сломать обход. Это ограничение
 // контракта проекта, а не ограничение стандарта.
+//
+// Разбор — saxes (строгий XML, ISC): проверяет корректность документа по
+// стандарту и не поддерживает DTD-сущности. Своя проверка по шаблонам этого не
+// даёт: например `</urlset/>` и `</urlset invalid>` для шаблона неотличимы от
+// нормального закрывающего тега, а для парсера это ошибка.
 
+import { SaxesParser } from 'saxes';
 import { expectedCanonicalPath } from './canonical.mjs';
 
 /** Элементы, которые по контракту АБС допустимы внутри <url>. */
 const URL_CHILDREN = new Set(['loc', 'lastmod', 'changefreq', 'priority']);
 
-/** Убрать XML-комментарии: <loc> внутри комментария — не адрес карты. */
-export function stripXmlComments(xml) {
-  return String(xml ?? '').replace(/<!--[\s\S]*?-->/g, '');
-}
-
 /** Имя элемента без namespace-префикса, в нижнем регистре. */
 const bare = (name) => String(name).split(':').pop().toLowerCase();
 
+// Сообщения saxes, которые переводит наш собственный разбор дерева: незакрытые
+// элементы и второй корень называются по именам после разбора, а парсер знает
+// только позицию в строке.
+const HANDLED_BY_TREE = /documents may contain only one root|unclosed tag|unexpected end/i;
+
+/** Позиция из сообщения парсера («3:47: …») и имя закрывающего тега в этой точке. */
+function closingNameAt(raw, message) {
+  const m = String(message).match(/^(\d+):(\d+)/);
+  if (!m) return null;
+  const line = String(raw).split(/\r\n|\r|\n/)[Number(m[1]) - 1];
+  if (!line) return null;
+  const before = line.slice(0, Number(m[2]) - 1);
+  const open = before.lastIndexOf('<');
+  if (open < 0) return null;
+  const tag = line.slice(open).match(/^<\/\s*([A-Za-z_][\w.:-]*)/);
+  return tag ? tag[1] : null;
+}
+
+/** Сообщение парсера → понятная причина на русском. */
+function xmlProblemText(message) {
+  if (/disallowed character in closing tag/i.test(message)) {
+    return 'sitemap.xml: закрывающий тег с лишними символами («</urlset/>» или «</urlset invalid>») — XML некорректен';
+  }
+  if (/undefined entity/i.test(message)) {
+    return 'sitemap.xml: сущность объявлена, но не определена — карте не нужны DTD и внешние сущности';
+  }
+  return `sitemap.xml: XML некорректен (${message.replace(/\s+/g, ' ')})`;
+}
+
 /**
- * Разбор в дерево с проверкой вложенности. Возвращает корневые узлы и проблемы.
- * Своя реализация вместо XML-парсера: ноль зависимостей и предсказуемые сообщения.
+ * Разбор в дерево строгим XML-парсером. Возвращает корневые узлы и проблемы.
+ * Парсер сам сообщает о нарушении синтаксиса; вложенность, лишние закрывающие и
+ * незакрытые элементы называются по именам из нашего стека.
+ * @returns {{roots: {name: string, children: any[], text: string}[], problems: string[]}}
  */
 function parseTree(raw) {
   const problems = [];
-  const text = raw.replace(/^\uFEFF/, '').replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const seen = new Set();
+  const add = (text) => {
+    if (!seen.has(text)) {
+      seen.add(text);
+      problems.push(text);
+    }
+  };
+
   const roots = [];
   const stack = [];
-  const tagRe = /<(\/?)([A-Za-z_][\w.:-]*)([^>]*?)(\/?)>/g;
-  let last = 0;
-  let m;
+  // Имя последнего закрытого элемента: парсер закрывает «лишние» вложенные теги
+  // сам и только потом сообщает об ошибке, поэтому «ожидался» — это последний
+  // закрытый, а не текущая вершина стека.
+  let lastClosed = null;
+  const parser = new SaxesParser({ xmlns: false });
 
   const addText = (chunk) => {
     if (!chunk) return;
-    if (chunk.includes('<')) {
-      problems.push('sitemap.xml: незакрытая «<» в тексте — XML повреждён');
-      return;
-    }
     const top = stack[stack.length - 1];
     if (top) top.text += chunk;
-    else if (chunk.trim()) problems.push(`sitemap.xml: текст вне элементов («${chunk.trim().slice(0, 30)}») — XML повреждён`);
+    else if (chunk.trim()) add(`sitemap.xml: текст вне элементов («${chunk.trim().slice(0, 30)}») — XML повреждён`);
   };
 
-  while ((m = tagRe.exec(text))) {
-    addText(text.slice(last, m.index));
-    last = tagRe.lastIndex;
-    const [, closing, name, attrs, selfClose] = m;
-
-    if (!closing) {
-      if (attrs.trim() && !/^\s/.test(attrs)) {
-        problems.push(`sitemap.xml: <${name}> — атрибуты без пробела после имени тега`);
-      }
-      for (const q of ['"', "'"]) {
-        const n = attrs.split(q).length - 1;
-        if (n % 2 !== 0) problems.push(`sitemap.xml: <${name}> — кавычка в атрибутах не закрыта`);
-      }
-      const node = { name, children: [], text: '' };
-      if (stack.length) stack[stack.length - 1].children.push(node);
-      else roots.push(node);
-      if (selfClose !== '/') stack.push(node);
-      continue;
+  parser.on('error', (e) => {
+    if (HANDLED_BY_TREE.test(e.message)) return;
+    // Парсер сообщает позицию, а не имя: закрывающий тег не на своём месте и
+    // лишний закрывающий тег называем по имени из этой позиции.
+    if (/unexpected close tag/i.test(e.message)) {
+      const name = closingNameAt(raw, e.message);
+      const expected = lastClosed || stack[stack.length - 1]?.name;
+      add(name && expected
+        ? `sitemap.xml: ожидался </${expected}>, а встретился </${name}> — нарушена вложенность`
+        : `sitemap.xml: закрывающий тег не на месте — нарушена вложенность (${e.message.replace(/\s+/g, ' ')})`);
+      return;
     }
-
-    // Закрывающий тег не может нести атрибуты: `</urlset invalid>` — синтаксическая
-    // ошибка, её надо назвать до проверки адресов, а не глотать.
-    if (attrs.trim()) {
-      problems.push(`sitemap.xml: закрывающий тег </${name}${attrs}> с лишними символами — XML некорректен`);
+    if (/unmatched closing tag/i.test(e.message)) {
+      const name = (e.message.match(/unmatched closing tag:\s*([\w.:-]+?)\.?\s*$/i) || [])[1];
+      add(`sitemap.xml: лишний закрывающий тег${name ? ` </${name}>` : ''}`);
+      return;
     }
-    // Закрывающий тег: либо закрывает верхний элемент, либо (при расхождении)
-    // закрывает ближайший одноимённый — с явной ошибкой. Молча глотать нельзя.
+    add(xmlProblemText(e.message));
+  });
+  parser.on('opentag', (tag) => {
+    const node = { name: tag.name, children: [], text: '' };
+    if (stack.length) stack[stack.length - 1].children.push(node);
+    else roots.push(node);
+    stack.push(node);
+  });
+  parser.on('closetag', (tag) => {
+    lastClosed = tag.name;
     const names = stack.map((n) => n.name);
-    const idx = names.lastIndexOf(name);
+    const idx = names.lastIndexOf(tag.name);
     if (idx === -1) {
-      problems.push(`sitemap.xml: лишний закрывающий тег </${name}>`);
-    } else {
-      if (idx !== stack.length - 1) {
-        problems.push(`sitemap.xml: ожидался </${stack[stack.length - 1].name}>, а встретился </${name}> — нарушена вложенность`);
-      }
-      stack.length = idx;
+      add(`sitemap.xml: лишний закрывающий тег </${tag.name}>`);
+      return;
     }
+    if (idx !== stack.length - 1) {
+      add(`sitemap.xml: ожидался </${stack[stack.length - 1].name}>, а встретился </${tag.name}> — нарушена вложенность`);
+    }
+    stack.length = idx;
+  });
+  parser.on('text', addText);
+  parser.on('cdata', addText);
+
+  try {
+    parser.write(String(raw ?? '')).close();
+  } catch (e) {
+    add(`sitemap.xml: XML не разбирается (${String(e.message).replace(/\s+/g, ' ')})`);
   }
-  addText(text.slice(last));
+
   for (const node of stack) {
-    if (bare(node.name) === 'urlset') problems.push('sitemap.xml: нет закрывающего </urlset> — XML обрезан');
-    else problems.push(`sitemap.xml: не закрыт <${node.name}> — XML обрезан или повреждён`);
+    if (bare(node.name) === 'urlset') add('sitemap.xml: нет закрывающего </urlset> — XML обрезан');
+    else add(`sitemap.xml: не закрыт <${node.name}> — XML обрезан или повреждён`);
   }
   return { roots, problems };
 }
@@ -113,12 +158,13 @@ export function sitemapXmlProblems(xml) {
   const raw = String(xml ?? '');
   const problems = [];
 
+  // Незакрытый комментарий парсер «доедает» до конца файла и сообщает только о
+  // незакрытом корне. Причину надо назвать прямо, иначе чинить будут не то.
   const commentOpens = (raw.match(/<!--/g) || []).length;
   const commentCloses = (raw.match(/-->/g) || []).length;
   if (commentOpens !== commentCloses) problems.push('sitemap.xml: комментарий <!-- не закрыт — XML повреждён');
 
-  // Комментарии вырезаем до разбора: <loc> в комментарии — не адрес карты.
-  const { roots, problems: treeProblems } = parseTree(stripXmlComments(raw));
+  const { roots, problems: treeProblems } = parseTree(raw);
   problems.push(...treeProblems);
 
   if (!roots.length) {
@@ -165,12 +211,17 @@ export function sitemapXmlProblems(xml) {
  * Возвращает список адресов как есть (в порядке файла).
  */
 export function parseSitemap(xml) {
-  const text = stripXmlComments(xml);
+  const { roots } = parseTree(xml);
   const locs = [];
-  for (const url of text.matchAll(/<url\b[^>]*>([\s\S]*?)<\/url>/gi)) {
-    for (const m of url[1].matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/gi)) {
-      const value = m[1].trim();
-      if (value) locs.push(value);
+  for (const root of roots) {
+    if (bare(root.name) !== 'urlset') continue;
+    for (const url of root.children) {
+      if (bare(url.name) !== 'url') continue;
+      for (const loc of url.children) {
+        if (bare(loc.name) !== 'loc') continue;
+        const value = loc.text.trim();
+        if (value) locs.push(value);
+      }
     }
   }
   return locs;

@@ -6,3 +6,4 @@ design/
 .hermes.md
 assets/docs/
 dist/
+node_modules/

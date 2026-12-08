@@ -1,0 +1,14 @@
+{
+  "name": "abs-avtoservis-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Проверки и сборка сайта АБС. Зависимости — только парсеры: HTML5 (parse5) и строгий XML (saxes). Парсеры не разбирают DTD и не тянут внешние сущности.",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tools/demo-errors/ tools/seo/"
+  },
+  "dependencies": {
+    "parse5": "8.1.1",
+    "saxes": "6.0.0"
+  }
+}

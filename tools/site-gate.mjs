@@ -34,7 +34,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from '
 import { resolve, dirname, join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkStructure } from './html-structure.mjs';
-import { canonicalIssue, canonicalProblemText, baseIssue, hasNoindex } from './lib/canonical.mjs';
+import { canonicalIssue, canonicalProblemText, baseIssue, hasNoindex, readCanonical } from './lib/canonical.mjs';
 
 const argv = process.argv.slice(2);
 const arg = (name, fallback = null) => {
@@ -373,8 +373,9 @@ for (const page of pages) {
   // Ссылка должна быть абсолютной и указывать на саму страницу, иначе поиск склеит её с другой.
   if (!isMock) {
   checks++;
-  const canonical = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
-  const canonicalHref = canonical && (canonical[0].match(/href=["']([^"']+)["']/i) || [])[1];
+  // Разметку читает парсер (tools/lib/canonical.mjs): шаблон по строке находил
+  // `rel=canonical` в комментарии, в строке JS и в чужом атрибуте `data-rel`.
+  const canonicalHref = readCanonical(html);
   const issue = canonicalIssue(canonicalHref, page, base);
   if (issue === 'missing') {
     if (noindex && !allowIndex) warn.push(`${page}: нет canonical — станет провалом при index_allowed=true`);
@@ -790,7 +791,8 @@ for (const page of pages) {
 // Новый файл без пересборки манифеста = провал приёмки, чтобы «забыл добавить» не всплывало
 // на хостинге.
 const SHIP_EXCLUDE = ['qa/', 'reports/', 'design/', 'dist/', '.git/', '.git', 'tools/', 'content/', 'docs/', 'assets/docs/',
-  '.hermes.md', 'abs-prototype.zip', 'README.md', 'DEPLOY-MANIFEST.txt'];
+  'node_modules/', '.hermes.md', 'abs-prototype.zip', 'README.md', 'DEPLOY-MANIFEST.txt',
+  'package.json', 'package-lock.json'];
 // Манифест — свойство конкретного каталога сайта: в worktree он тоже нужен, иначе
 // предпросмотр v8 уезжает без новых файлов (v8.css) и «--write-manifest» молчит.
 if (!isMock || argv.includes('--write-manifest') || existsSync(join(site, 'DEPLOY-MANIFEST.txt'))) {

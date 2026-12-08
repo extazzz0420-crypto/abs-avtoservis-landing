@@ -29,7 +29,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex, readCanonical, stripComments } from '../lib/canonical.mjs';
+import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex, canonicalHrefs, readRefresh } from '../lib/canonical.mjs';
 import { sitemapProblems, duplicateCanonicals, parseSitemap } from '../lib/sitemap.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -77,7 +77,7 @@ for (const page of pages) {
   const served = existsSync(distPage) ? readFileSync(distPage, 'utf8') : html;
   stateByPage.set(page, {
     noindex: hasNoindex(served),
-    redirect: /<meta[^>]+http-equiv=["']refresh["'][^>]*>/i.test(html),
+    redirect: Boolean(readRefresh(html)),
     robotsSource: existsSync(distPage) ? 'dist' : 'источник',
   });
 }
@@ -86,16 +86,30 @@ for (const page of pages) {
 for (const page of pages) {
   const html = htmlByPage.get(page);
   const state = stateByPage.get(page);
-  const clean = stripComments(html);
-  const href = readCanonical(html);
-  const refresh = clean.match(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>/i);
+  const hrefs = canonicalHrefs(html);
+  const href = hrefs.length ? hrefs[0] : null;
+  const refresh = readRefresh(html);
   const noindex = state.noindex;
+
+  // Два разных canonical на одной странице — поиск не выбирает ни один из них:
+  // это не «второй победил», а отсутствие сигнала. Ловим до остальных проверок.
+  if (new Set(hrefs).size > 1) {
+    problems.push(`${page}: ${hrefs.length} разных rel=canonical (${hrefs.join(', ')}) — при конфликте поиск не выбирает ни один`);
+  }
+
+  // Индексируемая страница не должна быть закрыта: иначе сайт сам публикует
+  // noindex на странице, которую объявил индексируемой и обещал в карте.
+  // Судим по опубликованной сборке: в исходнике robots закрыт по умолчанию
+  // (демо-состояние), а открывает страницы site-build по index_pages.
+  if (indexSet.has(page) && noindex && state.robotsSource === 'dist') {
+    problems.push(`${page}: в сборке мета robots «noindex», хотя страница в index_pages — поиск её не увидит`);
+  }
 
   if (refresh) {
     // Переезд не индексируется: canonical ему не нужен, noindex обязателен,
     // а цель переезда — живая индексируемая страница. Раньше эти три вещи не проверялись.
-    const content = (refresh[0].match(/content=["']([^"']+)["']/i) || [])[1] || '';
-    const target = (content.match(/url=([^"']+)/i) || [])[1] || '';
+    const content = refresh.content;
+    const target = refresh.target;
     const cleanTarget = target.split('#')[0].split('?')[0].trim().replace(/^\/+/, '');
     const asPage = cleanTarget === '' || cleanTarget.endsWith('/')
       ? `${cleanTarget}index.html`
@@ -234,7 +248,11 @@ if (live && base && sitemapUrls.length) {
     // Цель переезда canonical не несёт — у неё проверяются только indices выше.
     const page = pageByPath.get(target.pathname);
     if (!page || !indexSet.has(page)) continue;
-    const href = readCanonical(html);
+    const liveHrefs = canonicalHrefs(html);
+    if (new Set(liveHrefs).size > 1) {
+      problems.push(`--live: ${url} — ${liveHrefs.length} разных rel=canonical (${liveHrefs.join(', ')}) — при конфликте поиск не выбирает ни один`);
+    }
+    const href = liveHrefs.length ? liveHrefs[0] : null;
     const issue = canonicalIssue(href, page, base);
     if (issue) problems.push(`--live: ${url} — ${canonicalProblemText(issue, { page, href, base })}`);
   }

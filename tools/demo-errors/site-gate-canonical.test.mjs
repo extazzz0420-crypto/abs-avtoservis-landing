@@ -14,7 +14,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -111,6 +111,13 @@ cpSync(site, siteCopy, {
   recursive: true,
   filter: (src) => !/[\\/](\.git|node_modules|reports|qa|dist)([\\/]|$)/.test(src),
 });
+// Аудит и гейт читают разметку парсерами (parse5, saxes) — это обычная установка
+// зависимостей (`npm ci`), как в любом клоне. Симлинк дешевле копирования и не
+// меняет смысл теста: проверяется гейт, а не установка пакетов.
+if (!existsSync(join(site, 'node_modules'))) {
+  throw new Error(`нет ${join(site, 'node_modules')} — выполни npm ci в корне сайта`);
+}
+symlinkSync(join(site, 'node_modules'), join(siteCopy, 'node_modules'), 'dir');
 const gate = join(siteCopy, 'tools/site-gate.mjs');
 const runGate = (args = []) => spawnSync(process.execPath, [gate, ...args], { encoding: 'utf8', cwd: siteCopy });
 const canonicalLink = (file) => {

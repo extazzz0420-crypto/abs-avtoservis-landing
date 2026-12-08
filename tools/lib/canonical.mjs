@@ -113,40 +113,94 @@ export function canonicalProblemText(issue, { page, href, base } = {}) {
   }
 }
 
+// ── Чтение разметки: разбор настоящим парсером, а не шаблоном по строке ─────
+//
+// Почему так: регулярное выражение видит `<link rel="canonical">` где угодно —
+// внутри строки JavaScript, внутри комментария, в чужом атрибуте (`data-rel`,
+// `data-href`). Парсер HTML5 строит дерево по стандарту: комментарий в дерево не
+// входит, содержимое `<script>` — текст, атрибут `data-rel` остаётся `data-rel`.
+// Поэтому «canonical» читается только из настоящего `<link rel=canonical>`.
+//
+// Зависимость одна — parse5 (эталонный парсер HTML5, MIT). Ничего в сеть не
+// тянет, DTD и внешние сущности в HTML не разбирает вовсе.
+
+import { parse } from 'parse5';
+
+/** Все элементы с этим именем тега, в том числе вложенные. */
+function elements(html, tagName) {
+  const found = [];
+  const visit = (node) => {
+    if (node.tagName) {
+      if (node.tagName === tagName) found.push(node);
+      // Содержимое <template> инертно: браузер и поиск его не применяют,
+      // поэтому canonical внутри шаблона — не canonical страницы.
+      if (node.tagName === 'template') return;
+    }
+    for (const child of node.childNodes || []) visit(child);
+  };
+  try {
+    visit(parse(String(html ?? '')));
+  } catch {
+    // parse5 не бросает на битом HTML, но если дерево всё же не построилось,
+    // честнее сказать «разметку не прочитать», чем гадать по строкам.
+    return found;
+  }
+  return found;
+}
+
+/** Значение атрибута по точному имени (регистр имени не важен, имя не подстрока). */
+function attr(node, name) {
+  const hit = (node.attrs || []).find((a) => a.name.toLowerCase() === name);
+  return hit ? String(hit.value).trim() : null;
+}
+
 /**
- * Есть ли у страницы meta robots noindex.
- * Порядок атрибутов не важен: `<meta content="noindex" name="robots">` — тот же
- * запрет, что `<meta name="robots" content="noindex">`. Раньше проверка требовала
- * name перед noindex и такой тег пропускала.
+ * Все адреса rel=canonical в настоящей разметке, в порядке появления.
+ * Пустой список — canonical нет.
  */
-export function stripComments(html) {
-  return String(html ?? '').replace(/<!--[\s\S]*?-->/g, '');
+export function canonicalHrefs(html) {
+  return elements(html, 'link')
+    .filter((node) => (attr(node, 'rel') || '').toLowerCase().split(/\s+/).includes('canonical'))
+    .map((node) => attr(node, 'href'))
+    .filter((href) => href);
+}
+
+/**
+ * rel=canonical из разметки. Если тегов несколько, возвращается первый: так же
+ * поступает браузер, а поиск при разных адресах не выбирает ни один — этот случай
+ * ловит canonicalHrefs.
+ */
+export function readCanonical(html) {
+  const hrefs = canonicalHrefs(html);
+  return hrefs.length ? hrefs[0] : null;
 }
 
 /**
  * Есть ли у страницы meta robots noindex.
- * Порядок атрибутов не важен, кавычки не обязательны: `<meta content="noindex" name="robots">`
- * и `<meta name=robots content=noindex>` — тот же запрет. Комментарии отбрасываются:
- * «canonical только в комментарии» — это отсутствие canonical, а не разметка.
+ * Смотрится только значение `content` тега `<meta name="robots">`: порядок
+ * атрибутов и кавычки не важны, а `noindex` в постороннем атрибуте (`data-note`)
+ * запретом не является. `content="none"` по стандарту равен `noindex, nofollow`.
  */
 export function hasNoindex(html) {
-  for (const m of stripComments(html).matchAll(/<meta\b[^>]*>/gi)) {
-    const tag = m[0];
-    if (!/\bname\s*=\s*["']?robots["']?/i.test(tag)) continue;
-    if (/\bnoindex\b/i.test(tag)) return true;
-  }
-  return false;
+  return elements(html, 'meta').some((node) => {
+    const name = (attr(node, 'name') || '').toLowerCase();
+    if (name !== 'robots' && name !== 'googlebot') return false;
+    const content = (attr(node, 'content') || '').toLowerCase();
+    return /(^|[,\s])noindex([,\s]|$)/.test(content) || /(^|[,\s])none([,\s]|$)/.test(content);
+  });
 }
 
-/** rel=canonical из настоящей разметки (последний, если тегов несколько). */
-export function readCanonical(html) {
-  const clean = stripComments(html);
-  let href = null;
-  for (const m of clean.matchAll(/<link\b[^>]*>/gi)) {
-    const tag = m[0];
-    if (!/\brel\s*=\s*["']?canonical["']?/i.test(tag)) continue;
-    const h = tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)/i);
-    if (h) href = h[1];
-  }
-  return href;
+/**
+ * meta http-equiv=refresh: содержимое и адрес переезда.
+ * @returns {null|{content: string, target: string}}
+ */
+export function readRefresh(html) {
+  const meta = elements(html, 'meta').find(
+    (node) => (attr(node, 'http-equiv') || '').toLowerCase() === 'refresh',
+  );
+  if (!meta) return null;
+  const content = attr(meta, 'content') || '';
+  // url= может быть в кавычках внутри content: `0; url='kuzov/'`.
+  const raw = (content.match(/url\s*=\s*(.+)$/i) || [])[1] || '';
+  return { content, target: raw.trim().replace(/^['"]|['"]$/g, '').trim() };
 }

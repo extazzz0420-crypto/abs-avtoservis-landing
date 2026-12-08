@@ -591,3 +591,141 @@ test('закрывающий тег карты с мусором — прова�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+// ── Раунд 4: разметку читает парсер, а не шаблон по строке ───────────────────
+// Регрессии взяты из ревью: шаблон по строке находил «canonical» и «noindex»
+// где угодно — в чужом атрибуте, внутри JS, внутри комментария.
+
+test('canonical в чужом атрибуте (data-rel / data-href) — не canonical', () => {
+  // Прежний шаблон \brel= совпадал в `data-rel`, а \bhref= — в `data-href`,
+  // поэтому ссылка из разметки для соцсетей выдавала себя за canonical.
+  const decoy = `<link rel="preconnect" data-rel="canonical" data-href="https://evil.example/stolen/">`;
+  const page = (body) => `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name="robots" content="index, follow">
+${decoy}
+${body}
+</head><body><a data-rel="canonical" data-href="https://evil.example/stolen/">x</a></body></html>`;
+  // 1) настоящий canonical есть, и он единственный
+  const ok = makeSite(healthy({
+    'ceny/index.html': page(`<link rel="alternate" href="${BASE}/other/"><link rel="canonical" href="${BASE}/ceny/">`),
+  }));
+  try {
+    const res = runAudit(ok.site);
+    assert.equal(res.status, 0, res.stdout);
+    assert.doesNotMatch(res.stdout, /evil\.example/);
+  } finally {
+    rmSync(ok.dir, { recursive: true, force: true });
+  }
+  // 2) настоящего canonical нет — чужой атрибут его не заменяет
+  const bare = makeSite(healthy({ 'ceny/index.html': page('') }));
+  try {
+    const res = runAudit(bare.site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /ceny\/index\.html: нет canonical/);
+  } finally {
+    rmSync(bare.dir, { recursive: true, force: true });
+  }
+});
+
+test('canonical внутри строки JavaScript — не разметка', () => {
+  const js = makeSite(healthy({
+    'ceny/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name="robots" content="index, follow">
+<script>window.TEMPLATE = '<link rel="canonical" href="${BASE}/ceny/">';</script>
+</head><body><h1>t</h1></body></html>`,
+  }));
+  try {
+    const res = runAudit(js.site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /ceny\/index\.html: нет canonical/);
+  } finally {
+    rmSync(js.dir, { recursive: true, force: true });
+  }
+});
+
+test('два разных canonical — провал: поиск не выбирает ни один', () => {
+  const { dir, site } = makeSite(healthy({
+    'ceny/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name="robots" content="index, follow">
+<link rel="canonical" href="${BASE}/ceny/">
+<link rel="canonical" href="${BASE}/kuzov/">
+</head><body><h1>t</h1></body></html>`,
+  }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /2 разных rel=canonical .* при конфликте поиск не выбирает ни один/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('noindex в постороннем атрибуте запретом не считается', () => {
+  // Прежний шаблон искал слово noindex во всём теге, поэтому служебная пометка
+  // `data-note="noindex"` закрывала индексируемую страницу от аудита.
+  const { dir, site } = makeSite(healthy({
+    'kuzov/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name="robots" content="index, follow" data-note="noindex">
+<link rel="canonical" href="${BASE}/kuzov/">
+</head><body><h1>t</h1></body></html>`,
+  }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('закрывающий тег карты со слешем (</urlset/>) — провал', () => {
+  // Для шаблона `</urlset/>` неотличим от нормального закрывающего тега.
+  const broken = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`])
+    .replace('</urlset>', '</urlset/>');
+  const { dir, site } = makeSite(healthy({ 'sitemap.xml': broken }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /закрывающий тег с лишними символами/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('DTD и внешние сущности не разбираются: содержимое файла в карту не попадает', () => {
+  // Карта с объявлением внешней сущности: парсер не имеет права её разрешать.
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE urlset [<!ENTITY stolen SYSTEM "file:///etc/passwd">]>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>&stolen;</loc></url>
+  <url><loc>${BASE}/</loc></url>
+</urlset>
+`;
+  const { dir, site } = makeSite(healthy({ 'sitemap.xml': xml }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /сущность объявлена, но не определена/);
+    assert.doesNotMatch(res.stdout, /root:|daemon:/, 'содержимое внешнего файла не должно попадать в вывод');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+test('индексируемая страница, опубликованная с noindex, — провал', () => {
+  // /kuzov/ объявлена индексируемой, canonical у неё верный, но сборка оставила
+  // noindex: страницу не увидят, а карта её обещает.
+  const { dir, site } = makeSite(healthy());
+  try {
+    // Сборка оставила страницу закрытой: в исходнике noindex, в dist — тоже.
+    mkdirSync(join(site, 'dist', 'kuzov'), { recursive: true });
+    writeFileSync(join(site, 'dist', 'kuzov', 'index.html'), pageHtml('/kuzov/', { noindex: true }));
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\/index\.html: в сборке мета robots «noindex»/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

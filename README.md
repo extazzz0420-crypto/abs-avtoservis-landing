@@ -11,6 +11,26 @@ python3 -m http.server 4387 --bind 127.0.0.1
 
 Выбор ситуации, форма, чат и все состояния доступны в превью. Для реальной отправки страница должна работать в контуре, где `/api/abs/v1/lead` и `/api/abs/v1/chat` проксируются в существующий API. Без API интерфейс показывает честную ошибку и не имитирует принятую заявку.
 
+## Проверки и сборка
+
+Инструменты аудита (`tools/`) читают HTML и XML настоящими парсерами (`parse5`, `saxes`), поэтому
+перед первым запуском нужны зависимости:
+
+```bash
+npm ci
+```
+
+```bash
+node --test --test-concurrency=1 tools/demo-errors/ tools/seo/   # регрессии (103)
+node tools/site-gate.mjs                                         # приёмка исходников
+node tools/site-build.mjs                                        # сборка в dist/
+node tools/seo/canonical-audit.mjs --sitemap=dist/sitemap.xml     # canonical + карта в сборке
+node tools/seo/canonical-audit.mjs --live                         # проверка опубликованного сайта
+```
+
+Сайт остаётся статическим: `dist/` — обычные файлы, в рантайме зависимостей нет. Парсеры нужны
+только инструментам. `dist/` и `node_modules/` в `.gitignore` и не входят в манифест публикации.
+
 ## Файлы
 
 - `index.html` — семантика, hero, ситуации, форма, существующий чат.
