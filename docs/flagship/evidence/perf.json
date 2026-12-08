@@ -1,0 +1,78 @@
+{
+  "base": "http://127.0.0.1:4182/",
+  "at": "2026-12-08T16:04:02.564Z",
+  "viewports": {
+    "desktop": {
+      "runs": [
+        {
+          "load": 1424,
+          "lcp": 1348,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3340
+        },
+        {
+          "load": 1504,
+          "lcp": 856,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3340
+        },
+        {
+          "load": 1571,
+          "lcp": 984,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3340
+        }
+      ],
+      "lcpMedian": 984,
+      "lcpMin": 856,
+      "lcpMax": 1348,
+      "loadMedian": 1504,
+      "clsMax": 0,
+      "transferKB": 3340,
+      "lcpElement": "IMG.car-stage__fallback",
+      "abs3d": true
+    },
+    "mobile": {
+      "runs": [
+        {
+          "load": 937,
+          "lcp": 644,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3344
+        },
+        {
+          "load": 806,
+          "lcp": 484,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3344
+        },
+        {
+          "load": 512,
+          "lcp": 452,
+          "cls": 0,
+          "el": "IMG.car-stage__fallback",
+          "ready": true,
+          "transferKB": 3344
+        }
+      ],
+      "lcpMedian": 484,
+      "lcpMin": 452,
+      "lcpMax": 644,
+      "loadMedian": 806,
+      "clsMax": 0,
+      "transferKB": 3344,
+      "lcpElement": "IMG.car-stage__fallback",
+      "abs3d": true
+    }
+  }
+}

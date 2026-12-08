@@ -1,0 +1,392 @@
+{
+  "base": "http://127.0.0.1:4182/",
+  "at": "2026-12-08T15:58:35.193Z",
+  "viewports": {
+    "desktop": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 1440,
+      "clientWidth": 1440,
+      "height": 9420,
+      "overflow": [],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 507,
+        "h": 336
+      },
+      "metrics": {
+        "lcp": 3960,
+        "cls": 0,
+        "long": [
+          2772,
+          1145,
+          2265,
+          2054
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3340,
+      "initialLcp": 0,
+      "loadMs": 11580,
+      "console": [],
+      "failed": []
+    },
+    "mobile": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 390,
+      "clientWidth": 390,
+      "height": 13161,
+      "overflow": [],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 354,
+        "h": 265
+      },
+      "metrics": {
+        "lcp": 576,
+        "cls": 0,
+        "long": [
+          436,
+          778,
+          2426,
+          2331
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3344,
+      "initialLcp": 576,
+      "loadMs": 9745,
+      "console": [],
+      "failed": []
+    },
+    "w360": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 360,
+      "clientWidth": 360,
+      "height": 13399,
+      "overflow": [],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 324,
+        "h": 243
+      },
+      "metrics": {
+        "lcp": 412,
+        "cls": 0,
+        "long": [
+          355,
+          220,
+          1947,
+          1845
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3344,
+      "initialLcp": 412,
+      "loadMs": 8399,
+      "console": [],
+      "failed": []
+    },
+    "w768": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 768,
+      "clientWidth": 768,
+      "height": 12333,
+      "overflow": [
+        {
+          "tag": "path",
+          "cls": "[object SVGAnimatedString]",
+          "right": 770,
+          "w": 666
+        }
+      ],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 706,
+        "h": 468
+      },
+      "metrics": {
+        "lcp": 1472,
+        "cls": 0,
+        "long": [
+          1591,
+          572,
+          2701,
+          1953
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3344,
+      "initialLcp": 1472,
+      "loadMs": 10444,
+      "console": [],
+      "failed": []
+    },
+    "w1024": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 1024,
+      "clientWidth": 1024,
+      "height": 9317,
+      "overflow": [],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 523,
+        "h": 346
+      },
+      "metrics": {
+        "lcp": 1228,
+        "cls": 0,
+        "long": [
+          1600,
+          597,
+          2144,
+          2104
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3340,
+      "initialLcp": 1228,
+      "loadMs": 10091,
+      "console": [],
+      "failed": []
+    },
+    "w1920": {
+      "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+      "h1": "Сумма до работ. Без сюрпризов после.",
+      "scrollWidth": 1920,
+      "clientWidth": 1920,
+      "height": 9672,
+      "overflow": [],
+      "brokenImages": [
+        {
+          "src": "http://127.0.0.1:4182/assets/img/abs-facade-1200.webp",
+          "ok": false,
+          "w": 0
+        },
+        {
+          "src": "http://127.0.0.1:4182/assets/img/map-abs-z16-720.webp",
+          "ok": false,
+          "w": 0
+        }
+      ],
+      "zones": 6,
+      "situations": 7,
+      "priceItems": 0,
+      "form": true,
+      "assistant": true,
+      "preview": "1",
+      "abs3d": {
+        "ready": true,
+        "zones": [
+          "engine",
+          "suspension",
+          "brakes",
+          "wheels",
+          "body",
+          "climate"
+        ]
+      },
+      "canvas": {
+        "w": 507,
+        "h": 336
+      },
+      "metrics": {
+        "lcp": 736,
+        "cls": 0,
+        "long": [
+          696,
+          753,
+          2117,
+          1719
+        ]
+      },
+      "assets": 20,
+      "transferKB": 3346,
+      "initialLcp": 736,
+      "loadMs": 8336,
+      "console": [],
+      "failed": []
+    }
+  },
+  "console": [],
+  "failed": [],
+  "checks": {
+    "noHorizontalOverflow": {
+      "desktop": true,
+      "mobile": true,
+      "w360": true,
+      "w768": true,
+      "w1024": true,
+      "w1920": true
+    },
+    "h1": "Сумма до работ. Без сюрпризов после.",
+    "title": "Ремонт и ТО на Полоненко, 15Б — АБС-Автосервис, Волгоград",
+    "zones": 6,
+    "situations": 7,
+    "form": true,
+    "assistant": true,
+    "abs3d": {
+      "ready": true,
+      "zones": [
+        "engine",
+        "suspension",
+        "brakes",
+        "wheels",
+        "body",
+        "climate"
+      ]
+    },
+    "consoleErrors": 0,
+    "failedRequests": 0,
+    "lcpDesktop": 3960,
+    "clsDesktop": 0,
+    "lcpMobile": 576,
+    "clsMobile": 0,
+    "transferKBDesktop": 3340,
+    "transferKBMobile": 3344
+  }
+}

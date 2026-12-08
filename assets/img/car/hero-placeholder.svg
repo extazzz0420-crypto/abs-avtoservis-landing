@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="Постер-заглушка: профиль автомобиля на светлом фоне">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.6" y2="1">
+      <stop offset="0" stop-color="#eef1f4"/>
+      <stop offset=".55" stop-color="#dfe5ea"/>
+      <stop offset="1" stop-color="#c9d2da"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0.25" y2="1">
+      <stop offset="0" stop-color="#33475b"/>
+      <stop offset=".38" stop-color="#1e2f3f"/>
+      <stop offset=".72" stop-color="#14212c"/>
+      <stop offset="1" stop-color="#0c151d"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2=".1" y2="1">
+      <stop offset="0" stop-color="#5d7488"/>
+      <stop offset=".45" stop-color="#334a5e"/>
+      <stop offset="1" stop-color="#1b2a37"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="shadow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#12202c" stop-opacity=".34"/>
+      <stop offset=".55" stop-color="#12202c" stop-opacity=".14"/>
+      <stop offset="1" stop-color="#12202c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".42" r=".55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#bg)"/>
+  <ellipse cx="800" cy="430" rx="640" ry="330" fill="url(#halo)"/>
+
+  <!-- сетка -->
+  <g stroke="#8e9caa" stroke-opacity=".28" stroke-width="1">
+    <path d="M120 120V780M280 120V780M440 120V780M600 120V780M760 120V780M920 120V780M1080 120V780M1240 120V780M1400 120V780"/>
+    <path d="M120 180H1480M120 340H1480M120 500H1480M120 660H1480"/>
+  </g>
+
+  <!-- земля -->
+  <path d="M96 700H1504" stroke="#7c8b98" stroke-opacity=".55" stroke-width="1"/>
+  <path d="M96 700v8M1504 700v8" stroke="#7c8b98" stroke-opacity=".7"/>
+  <ellipse cx="800" cy="702" rx="520" ry="30" fill="url(#shadow)"/>
+
+  <!-- автомобиль, профиль -->
+  <g transform="translate(178 268) scale(1.035)">
+    <path d="M76 344c-10-26-6-46 10-56l44-26c18-12 40-18 76-22l134-6c50-2 80-12 112-30l78-46c16-10 36-14 62-14h208c30 0 52 6 72 20l84 58c46 10 94 20 130 32 28 10 40 28 42 50l2 40z" fill="url(#body)" stroke="#3f5568" stroke-width="1.6"/>
+    <!-- блик по капоту и крыше -->
+    <path d="M96 292c40-18 96-24 168-26 66-2 108-6 146-24l84-50c16-10 34-14 58-14h196" fill="none" stroke="#9fb4c6" stroke-opacity=".55" stroke-width="2"/>
+    <path d="M118 300h190M900 190h150" stroke="url(#shine)" stroke-width="6" stroke-opacity=".5"/>
+
+    <!-- стекло -->
+    <path d="M556 164c18-8 38-10 60-10h150c24 0 40 4 54 14l50 40H532z" fill="url(#glass)" stroke="#7e94a6" stroke-width="1.2"/>
+    <path d="M700 154v54" stroke="#8fa3b3" stroke-width="2.4"/>
+    <path d="M556 164l-30 44" stroke="#7e94a6" stroke-width="1.2"/>
+
+    <!-- линии кузова -->
+    <path d="M96 320c60-8 130-12 210-12M980 300c40 2 80 8 116 18" stroke="#4e6579" stroke-width="1.2" fill="none"/>
+    <path d="M420 210c36 6 78 8 126 6" stroke="#8ea3b5" stroke-width="1.4" fill="none"/>
+    <path d="M148 300h96M1058 292h54" stroke="#b8c5d1" stroke-width="2"/>
+
+    <!-- дверные швы -->
+    <path d="M640 208v96M868 208v110" stroke="#0a1118" stroke-opacity=".55" stroke-width="1.4"/>
+
+    <!-- колёса -->
+    <g>
+      <circle cx="310" cy="330" r="74" fill="#0a1118"/>
+      <circle cx="310" cy="330" r="58" fill="#111c25" stroke="#2c3d4d" stroke-width="2"/>
+      <circle cx="310" cy="330" r="36" fill="none" stroke="#7f93a5" stroke-width="1.6"/>
+      <g stroke="#93a7b8" stroke-width="1.6" stroke-linecap="round">
+        <path d="M310 296v12M310 352v12M276 330h12M332 330h12M286 306l9 9M325 336l9 9M334 306l-9 9M295 336l-9 9"/>
+      </g>
+      <circle cx="310" cy="330" r="7" fill="#bf1a21"/>
+    </g>
+    <g>
+      <circle cx="905" cy="330" r="74" fill="#0a1118"/>
+      <circle cx="905" cy="330" r="58" fill="#111c25" stroke="#2c3d4d" stroke-width="2"/>
+      <circle cx="905" cy="330" r="36" fill="none" stroke="#7f93a5" stroke-width="1.6"/>
+      <g stroke="#93a7b8" stroke-width="1.6" stroke-linecap="round">
+        <path d="M905 296v12M905 352v12M871 330h12M927 330h12M881 306l9 9M920 336l9 9M929 306l-9 9M890 336l-9 9"/>
+      </g>
+      <circle cx="905" cy="330" r="7" fill="#bf1a21"/>
+    </g>
+
+    <!-- арки -->
+    <path d="M232 344a78 78 0 0 1 156 0" fill="none" stroke="#0a1118" stroke-opacity=".5" stroke-width="2"/>
+    <path d="M827 344a78 78 0 0 1 156 0" fill="none" stroke="#0a1118" stroke-opacity=".5" stroke-width="2"/>
+  </g>
+
+  <!-- регистрационные метки -->
+  <g stroke="#0a1118" stroke-opacity=".35" stroke-width="1">
+    <path d="M64 64h26M64 64v26M1536 64h-26M1536 64v26M64 836h26M64 836v-26M1536 836h-26M1536 836v-26"/>
+  </g>
+  <path d="M64 700h-18M64 700v0" stroke="#bf1a21" stroke-width="2"/>
+  <path d="M1504 700h24" stroke="#bf1a21" stroke-width="2"/>
+</svg>
