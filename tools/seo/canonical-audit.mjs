@@ -26,12 +26,15 @@
 //      там, где его ставит сборщик; 404 и страница-переезд его намеренно не несут.
 //
 //   node tools/seo/canonical-audit.mjs [--site=<путь>] [--sitemap=<файл>] [--live] [--dist] [--json]
-//     --sitemap=<файл>  проверить конкретный файл карты (например dist/sitemap.xml)
+//     --sitemap=<файл>  проверить конкретный файл карты (например dist/sitemap.xml);
+//                       в режиме сборки допустима только фактическая dist/sitemap.xml
 //     --live            взять карту с ${base}/sitemap.xml (нужна сеть, только чтение)
 //     --dist            проверить сборку: canonical, meta robots и meta refresh читаются
 //                       только из dist/, отсутствующий файл сборки — провал
 //   Без --sitemap берётся dist/sitemap.xml, а вне режима сборки — sitemap.xml рядом
-//   с сайтом: в режиме сборки карта из исходников сборку не подменяет.
+//   с сайтом: в режиме сборки карта из исходников сборку не подменяет. Путь сверяется
+//   по realpath: символическая ссылка вместо карты сборки и «альтернативная карта»
+//   рядом — провал, а не тихий PASS.
 //   Код 1 — есть расхождения или карта не найдена: молча пропускать проверку нельзя.
 //
 // Режим проверки выбирается по наличию dist/: если сборка есть (или задан --dist),
@@ -40,7 +43,7 @@
 //
 // Аудит ничего не меняет: только читает файлы (и, с --live, сайт).
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, existsSync, lstatSync, realpathSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex, canonicalHrefs, readRefresh } from '../lib/canonical.mjs';
@@ -235,9 +238,37 @@ for (const dup of duplicates) {
 // В режиме сборки карта берётся только из dist/. Подменять отсутствующий
 // dist/sitemap.xml картой из исходников нельзя: проверили бы файл, которого на
 // сервере нет, и «молча зелёный» аудит подтвердил бы несуществующую публикацию.
-// Явный --sitemap правило не отменяет: путь обязан лежать внутри dist/, иначе флаг
-// возвращает ровно ту подмену, которую запрещает режим (--sitemap=sitemap.xml).
+// Явный --sitemap правило не отменяет: путь обязан указывать на фактическую карту
+// сборки, иначе флаг возвращает ровно ту подмену, которую запрещает режим
+// (--sitemap=sitemap.xml, --sitemap=dist/sitemap-alt.xml, --sitemap=dist/link.xml).
 // Вне режима сборки порядок прежний: dist/ (если есть), затем корень сайта.
+//
+// Проверяется реальный путь, а не имя: dist/sitemap.xml может оказаться
+// символической ссылкой на карту из исходников или на другой файл — при публикации
+// уедет не тот файл, который проверен. Поэтому в режиме сборки карта обязана быть
+// обычным файлом ровно по адресу dist/sitemap.xml (lstat — не ссылка, realpath —
+// внутри dist и совпадает с ожидаемым путём).
+const distMap = join(distDir, 'sitemap.xml');
+const safeLstat = (p) => { try { return lstatSync(p); } catch { return null; } };
+const safeReal = (p) => { try { return realpathSync(p); } catch { return null; } };
+const distReal = distExists ? safeReal(distDir) : null;
+const distMapExists = safeReal(distMap) !== null;
+const distMapIsLink = distMapExists && Boolean(safeLstat(distMap)?.isSymbolicLink());
+const distMapReal = distMapExists ? safeReal(distMap) : null;
+const escape = (root, p) => {
+  if (!root || !p) return true;
+  const rel = relative(root, p);
+  return rel === '' || rel.startsWith('..') || isAbsolute(rel);
+};
+let sitemapRejected = false;
+if (distExists && distMapIsLink) {
+  problems.push(`${distRel}/sitemap.xml — символическая ссылка на ${relative(site, distMapReal) || distMapReal}: публикуется не тот файл, который проверен, — карту сборки надо пересобрать обычным файлом`);
+  sitemapRejected = true;
+} else if (distExists && distMapReal && escape(distReal, distMapReal)) {
+  problems.push(`${distRel}/sitemap.xml ведёт за пределы ${distRel}/ (${distMapReal}): карта сборки должна лежать в сборке`);
+  sitemapRejected = true;
+}
+
 const sitemapFile = (() => {
   if (sitemapArg) {
     const explicit = resolve(sitemapArg);
@@ -245,13 +276,29 @@ const sitemapFile = (() => {
       const inside = relative(distDir, explicit);
       if (!inside || inside.startsWith('..') || isAbsolute(inside)) {
         problems.push(`--sitemap=${sitemapArg} вне ${distRel}/: в режиме сборки карта берётся только из сборки, исходник её не подменяет`);
+        sitemapRejected = true;
         return null;
       }
+      // Внутри dist разрешена ровно фактическая карта сборки: копия под другим
+      // именем и путь через ссылку после realpath дают другой файл — это подмена.
+      const explicitReal = safeReal(explicit);
+      if (explicitReal === null) {
+        problems.push(`--sitemap=${sitemapArg}: файла нет — в режиме сборки проверяется ${distRel}/sitemap.xml`);
+        sitemapRejected = true;
+        return null;
+      }
+      if (sitemapRejected) return null;
+      if (distMapReal === null || explicitReal !== distMapReal) {
+        problems.push(`--sitemap=${sitemapArg} — не ${distRel}/sitemap.xml (реальный путь ${relative(site, explicitReal) || explicitReal}): в режиме сборки проверяется только фактическая карта сборки`);
+        sitemapRejected = true;
+        return null;
+      }
+      return explicit;
     }
     return explicit;
   }
-  const distMap = join(site, 'dist', 'sitemap.xml');
-  if (existsSync(distMap)) return distMap;
+  if (sitemapRejected) return null;
+  if (distMapReal !== null) return distMap;
   if (distMode) return null;
   const rootMap = join(site, 'sitemap.xml');
   if (existsSync(rootMap)) return rootMap;
@@ -276,10 +323,11 @@ if (live) {
   sitemapText = readFileSync(sitemapFile, 'utf8');
   sitemapChecked = true;
 } else if (sitemapArg) {
-  // Путь вне dist/ уже назван провалом выше; второй, более общий текст не добавляем.
-} else if (distMode) {
+  // Путь вне dist/ или не фактическая карта сборки уже назван провалом выше;
+  // второй, более общий текст не добавляем.
+} else if (distMode && !sitemapRejected) {
   problems.push(`в режиме сборки ${distRel}/sitemap.xml не найден: карта из исходников сборку не заменяет — пересобери (node tools/site-build.mjs) или передай --sitemap=<файл>`);
-} else {
+} else if (!sitemapRejected) {
   problems.push('sitemap.xml не найден: нет ни dist/sitemap.xml, ни sitemap.xml рядом с сайтом. Передай --sitemap=<файл> или --live');
 }
 

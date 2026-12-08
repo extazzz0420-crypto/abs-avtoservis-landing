@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -1030,6 +1030,101 @@ test('--sitemap внутри сборки работает и даёт PASS', ()
   try {
     const dist = writeDist(site, files);
     const res = runAudit(site, ['--dist', `--sitemap=${join(dist, 'sitemap.xml')}`]);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.match(res.stdout, /sitemap: dist\/sitemap\.xml, 3 адресов/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ── Раунд 6, правка 2: карта сборки — реальный путь, а не имя ────────────────
+// Ревью ChatGPT (PARTIAL): в режиме сборки проверялся путь, а не файл. Достаточно
+// было сделать dist/sitemap.xml символической ссылкой на карту из исходников или
+// подсунуть вторую карту рядом (--sitemap=dist/sitemap-alt.xml) — аудит читал не
+// тот файл, который публикуется, и давал PASS. Правило: в режиме сборки проверяется
+// ровно фактический dist/sitemap.xml — обычный файл, realpath которого совпадает
+// с ожидаемым.
+
+test('dist/sitemap.xml — символическая ссылка на карту из исходников: провал', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files, { omit: ['sitemap.xml'] });
+    // Карта исходников лежит рядом с сайтом и корректна: раньше она проходила за сборку.
+    symlinkSync(join(site, 'sitemap.xml'), join(dist, 'sitemap.xml'));
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /dist\/sitemap\.xml — символическая ссылка на sitemap\.xml/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+    assert.doesNotMatch(res.stdout, /sitemap: dist\/sitemap\.xml, 3 адресов/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('dist/sitemap.xml — ссылка на другой файл внутри сборки: тоже провал', () => {
+  // Ссылка внутрь dist выглядит безобидно, но публикуется ссылка, а не файл:
+  // проверенный realpath и опубликованный путь расходятся.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files);
+    writeFileSync(join(dist, 'sitemap-alt.xml'), files['sitemap.xml']);
+    rmSync(join(dist, 'sitemap.xml'));
+    symlinkSync('sitemap-alt.xml', join(dist, 'sitemap.xml'));
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /dist\/sitemap\.xml — символическая ссылка на dist\/sitemap-alt\.xml/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--sitemap на альтернативную карту внутри сборки — провал', () => {
+  // dist/sitemap.xml на месте и корректен, но проверять просят другую карту:
+  // флаг не должен превращаться в способ проверить непубликуемый файл.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files);
+    writeFileSync(join(dist, 'sitemap-alt.xml'), files['sitemap.xml']);
+    const res = runAudit(site, ['--dist', `--sitemap=${join(dist, 'sitemap-alt.xml')}`]);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /--sitemap=.* — не dist\/sitemap\.xml \(реальный путь dist\/sitemap-alt\.xml\)/);
+    assert.match(res.stdout, /РАСХОЖДЕНИЯ \(1\)/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--sitemap через ссылку внутри сборки на карту из исходников — провал', () => {
+  // Путь по имени лежит в dist, а realpath уводит в исходники: проверка по строке
+  // такое пропускала.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files);
+    symlinkSync(join(site, 'sitemap.xml'), join(dist, 'link.xml'));
+    const res = runAudit(site, ['--dist', `--sitemap=${join(dist, 'link.xml')}`]);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /--sitemap=.* — не dist\/sitemap\.xml \(реальный путь sitemap\.xml\)/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--sitemap на фактическую карту сборки с ./ в пути — PASS', () => {
+  // Обычный путь, просто не нормализованный: resolve приводит его к тому же файлу,
+  // ложного провала быть не должно.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files);
+    const res = runAudit(site, ['--dist', `--sitemap=${join(dist, '.', 'sitemap.xml')}`]);
     assert.equal(res.status, 0, res.stdout);
     assert.match(res.stdout, /ИТОГ: PASS/);
     assert.match(res.stdout, /sitemap: dist\/sitemap\.xml, 3 адресов/);
