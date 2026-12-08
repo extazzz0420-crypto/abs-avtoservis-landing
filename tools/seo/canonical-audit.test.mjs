@@ -44,6 +44,9 @@ function makeSite(files, cfgOver = {}) {
   mkdirSync(site, { recursive: true });
   const cfg = {
     base_url: BASE,
+    // Боевое состояние сайта: страницы из index_pages открыты, остальное закрыто.
+    // Так же выглядит site-config.json проекта — сборка в тестах должна повторять её.
+    index_allowed: true,
     // kuzov/index.html — цель переезда kuzov.html: переезд обязан вести на индексируемую страницу
     index_pages: ['index.html', 'ceny/index.html', 'kuzov/index.html'],
     ...cfgOver,
@@ -63,8 +66,13 @@ const runAudit = (site, extra = []) =>
 /**
  * Собрать dist/ из файлов фикстуры — так, как его делает site-build: страницы есть,
  * содержимое можно подменить (override) или не выпускать вовсе (omit).
+ *
+ * DEPLOY-MANIFEST.txt пишется здесь же: site-gate составляет его по дереву исходников,
+ * а аудит сверяет с ним сборку. По умолчанию в манифест идёт состав фикстуры
+ * (ожидаемое), а не то, что фактически попало в dist. manifest — для негативных
+ * сценариев: страница есть в сборке, но забыта в манифесте, или наоборот.
  */
-function writeDist(site, files, { override = {}, omit = [] } = {}) {
+function writeDist(site, files, { override = {}, omit = [], manifest = null } = {}) {
   const dist = join(site, 'dist');
   for (const [rel, body] of Object.entries({ ...files, ...override })) {
     if (omit.includes(rel)) continue;
@@ -72,6 +80,8 @@ function writeDist(site, files, { override = {}, omit = [] } = {}) {
     mkdirSync(dirname(full), { recursive: true });
     writeFileSync(full, body);
   }
+  writeFileSync(join(site, 'DEPLOY-MANIFEST.txt'),
+    `${(manifest ?? Object.keys(files)).join('\n')}\n`);
   return dist;
 }
 
@@ -827,6 +837,167 @@ test('--dist без каталога сборки — провал, а не ти
     const res = runAudit(site, ['--dist']);
     assert.equal(res.status, 1, res.stdout);
     assert.match(res.stdout, /dist\/ не найден/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+// ── Раунд 6: полнота проверки сборки, а не только найденные файлы ─────────────
+// Дефект вердикта Sol: аудит обходил дерево источника, а не сборку. Страница,
+// забытая в dist, лишний HTML в публикации, 404, демо и презентации в подкаталогах
+// в проверку не попадали вовсе. Плюс отсутствующий dist/sitemap.xml молча
+// подменялся картой из исходников.
+//
+// Ожидаемый состав — DEPLOY-MANIFEST.txt (его site-gate сверяет с исходниками) плюс
+// 404.html, который site-build генерирует из tools/seo/404.template.html.
+
+const notFoundHtml = () => `<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>404</title>
+<meta name="robots" content="noindex, nofollow">
+</head><body><h1>Страница не найдена</h1></body></html>`;
+
+/** Шаблон 404 на месте — значит сборщик обязан выпустить 404.html. */
+const with404Template = (site) => {
+  const tpl = join(site, 'tools', 'seo', '404.template.html');
+  mkdirSync(dirname(tpl), { recursive: true });
+  writeFileSync(tpl, notFoundHtml());
+};
+
+/** Полная боевая сборка: индексируемые страницы, служебные, демо, презентация и 404. */
+const fullBuild = (over = {}) => ({
+  'index.html': pageHtml('/'),
+  'ceny/index.html': pageHtml('/ceny/'),
+  'kuzov/index.html': pageHtml('/kuzov/'),
+  'kuzov.html': redirectHtml(),
+  'zapis.html': pageHtml('/zapis.html', { noindex: true }),
+  'demo/index.html': pageHtml('/demo/', { noindex: true }),
+  'presentation/index.html': pageHtml('/presentation/', { noindex: true }),
+  'sitemap.xml': sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`]),
+  ...over,
+});
+
+test('чистая сборка проходит аудит: состав, 404 и карта сходятся', () => {
+  // Позитивный сценарий: все страницы сборки из манифеста, 404 на месте и без
+  // canonical, демо и презентация в подкаталогах закрыты, карта сходится.
+  const files = fullBuild();
+  const { dir, site } = makeSite(files);
+  try {
+    with404Template(site);
+    writeDist(site, files, { override: { '404.html': notFoundHtml() } });
+    const res = runAudit(site);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.match(res.stdout, /состав: 8 HTML в dist\//);
+    assert.match(res.stdout, /404\.html .*страница ошибки, canonical не нужен/);
+    assert.match(res.stdout, /demo\/index\.html/);
+    assert.match(res.stdout, /presentation\/index\.html/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('страница из манифеста отсутствует в сборке — провал, даже из подкаталога', () => {
+  const files = fullBuild();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { omit: ['presentation/index.html'] });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /presentation\/index\.html: нет файла сборки dist\/presentation\/index\.html/);
+    assert.match(res.stdout, /РАСХОЖДЕНИЯ \(1\)/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('лишний HTML в сборке — провал: публикуется не то, что в манифесте', () => {
+  const files = fullBuild();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { override: { 'extra/index.html': pageHtml('/extra/', { noindex: true }) } });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /dist\/extra\/index\.html: HTML есть в сборке, но его нет ни в DEPLOY-MANIFEST\.txt, ни среди страниц, которые генерирует сборщик/);
+    assert.match(res.stdout, /РАСХОЖДЕНИЯ \(1\)/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('404.html предусмотрен сборщиком, но не выпущен — провал', () => {
+  const files = fullBuild();
+  const { dir, site } = makeSite(files);
+  try {
+    with404Template(site);
+    writeDist(site, files); // шаблон есть, страницы сборки нет
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /404\.html: нет файла сборки dist\/404\.html/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('без DEPLOY-MANIFEST.txt состав сборки не с чем сверять — провал', () => {
+  const files = fullBuild();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files);
+    rmSync(join(site, 'DEPLOY-MANIFEST.txt'));
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /нет DEPLOY-MANIFEST\.txt — состав сборки не с чем сверять/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('демо и презентация, уехавшие открытыми, — провал политики индексации', () => {
+  // Назначение страницы важнее: служебные экраны, демо и презентации закрыты всегда,
+  // даже когда canonical у них верный. Раньше эти каталоги вообще не проверялись.
+  const files = fullBuild({
+    'demo/index.html': pageHtml('/demo/'),
+    'presentation/index.html': pageHtml('/presentation/'),
+  });
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { override: { '404.html': notFoundHtml() } });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /demo\/index\.html: страницы нет в index_pages, но в сборке она открыта от индекса/);
+    assert.match(res.stdout, /presentation\/index\.html: страницы нет в index_pages, но в сборке она открыта от индекса/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('служебная страница открыта в сборке — провал', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { override: { 'zapis.html': pageHtml('/zapis.html') } });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /zapis\.html: страницы нет в index_pages, но в сборке она открыта от индекса/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('в режиме сборки нет dist/sitemap.xml — провал, карта из исходников не подмена', () => {
+  // Карта в корне исходников есть и корректна, но публикуется сборка: если в dist
+  // карты нет, проверять надо отсутствие, а не подставлять исходник.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { omit: ['sitemap.xml'] });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /в режиме сборки dist\/sitemap\.xml не найден: карта из исходников сборку не заменяет/);
+    assert.doesNotMatch(res.stdout, /sitemap\.xml, 3 адресов/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

@@ -16,14 +16,22 @@
 //      и «карта в карте» не проходят;
 //   6) в режиме --live помимо кода ответа и X-Robots-Tag читается сам HTML: meta robots
 //      noindex и canonical индексируемых страниц. Запросы выполняются только на хост
-//      base_url — посторонние адреса из карты не запрашиваются.
+//      base_url — посторонние адреса из карты не запрашиваются;
+//   7) состав сборки сверяется с DEPLOY-MANIFEST.txt плюс страницами, которые генерирует
+//      сборщик (404.html по tools/seo/404.template.html), а не с тем, что случайно
+//      нашлось в dist. Рекурсивный обход dist: пропавшая страница в подкаталоге и лишний
+//      HTML в публикации — провал, а не тишина;
+//   8) проверяется каждый опубликованный HTML по назначению: страницы index_pages открыты,
+//      служебные экраны, демо, презентации и страница ошибки закрыты. canonical требуется
+//      там, где его ставит сборщик; 404 и страница-переезд его намеренно не несут.
 //
 //   node tools/seo/canonical-audit.mjs [--site=<путь>] [--sitemap=<файл>] [--live] [--dist] [--json]
 //     --sitemap=<файл>  проверить конкретный файл карты (например dist/sitemap.xml)
 //     --live            взять карту с ${base}/sitemap.xml (нужна сеть, только чтение)
 //     --dist            проверить сборку: canonical, meta robots и meta refresh читаются
 //                       только из dist/, отсутствующий файл сборки — провал
-//   Без --sitemap берётся dist/sitemap.xml, затем sitemap.xml рядом с сайтом.
+//   Без --sitemap берётся dist/sitemap.xml, а вне режима сборки — sitemap.xml рядом
+//   с сайтом: в режиме сборки карта из исходников сборку не подменяет.
 //   Код 1 — есть расхождения или карта не найдена: молча пропускать проверку нельзя.
 //
 // Режим проверки выбирается по наличию dist/: если сборка есть (или задан --dist),
@@ -50,19 +58,21 @@ const cfg = JSON.parse(readFileSync(join(site, 'site-config.json'), 'utf8'));
 const base = (cfg.base_url || '').replace(/\/$/, '') || null;
 const indexPages = cfg.index_pages || [];
 const indexSet = new Set(indexPages);
+const indexAllowed = cfg.index_allowed === true;
 
 const brokenBase = baseIssue(base);
 
 const SKIP = /^(tools|demo|dist|design|reports|qa|presentation|node_modules)\//;
-const walk = (dir, out = []) => {
+const walk = (dir, root, out = []) => {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
-    if (statSync(full).isDirectory()) walk(full, out);
-    else if (name.endsWith('.html')) out.push(relative(site, full).split('\\').join('/'));
+    if (statSync(full).isDirectory()) walk(full, root, out);
+    else if (name.endsWith('.html')) out.push(relative(root, full).split('\\').join('/'));
   }
   return out;
 };
-const pages = walk(site).filter((p) => !SKIP.test(p)).sort();
+// Исходники: тот же набор, что и раньше, — служебные каталоги студии в проверку не входят.
+const sourcePages = walk(site, site).filter((p) => !SKIP.test(p)).sort();
 
 const problems = [];
 const rows = [];
@@ -81,44 +91,66 @@ const distDir = join(site, 'dist');
 const distFlag = argv.includes('--dist');
 const distMode = distFlag || existsSync(distDir);
 const distRel = relative(site, distDir).split('\\').join('/') || 'dist';
-if (distFlag && !existsSync(distDir)) {
+const distExists = existsSync(distDir);
+if (distFlag && !distExists) {
   problems.push(`${distRel}/ не найден: проверять сборку нечего, а исходником она не подменяется — сначала node tools/site-build.mjs`);
 }
+
+// ── Полнота сборки: состав берётся из манифеста, а не из того, что нашлось ────
+// DEPLOY-MANIFEST.txt — список того, что уезжает на сервер; site-gate уже сверяет его
+// с деревом исходников. Здесь он сверяется с dist: страница из манифеста, которой в
+// сборке нет, и HTML в сборке, которого нет в манифесте, — одинаковый провал. Обход
+// рекурсивный: иначе страница из подкаталога (демо, презентация, служебный экран)
+// выпадала из проверки, и аудит молчал.
+// 404.html в манифесте не лежит: его генерирует site-build из tools/seo/404.template.html,
+// поэтому он добавляется к ожидаемому составу только когда шаблон есть.
+const tpl404 = join(site, 'tools', 'seo', '404.template.html');
+const distHtml = distMode && distExists ? walk(distDir, distDir).sort() : [];
+const manifestFile = join(site, 'DEPLOY-MANIFEST.txt');
+if (distMode && distExists) {
+  if (!existsSync(manifestFile)) {
+    problems.push('нет DEPLOY-MANIFEST.txt — состав сборки не с чем сверять: перечисли файлы или пересобери node tools/site-gate.mjs --write-manifest');
+  } else {
+    const expectedHtml = readFileSync(manifestFile, 'utf8')
+      .split('\n').map((x) => x.trim())
+      .filter((f) => f && f.endsWith('.html'));
+    if (existsSync(tpl404)) expectedHtml.push('404.html');
+    const expectedSet = new Set(expectedHtml);
+    for (const page of expectedHtml) {
+      if (!distHtml.includes(page)) {
+        problems.push(`${page}: нет файла сборки ${distRel}/${page} — в режиме проверки сборки исходник её не заменяет`);
+      }
+    }
+    for (const page of distHtml) {
+      if (!expectedSet.has(page)) {
+        problems.push(`${distRel}/${page}: HTML есть в сборке, но его нет ни в DEPLOY-MANIFEST.txt, ни среди страниц, которые генерирует сборщик (404.html) — лишняя страница в публикации`);
+      }
+    }
+  }
+}
+
+// В режиме сборки проверяется ровно то, что лежит в dist, — каждая страница.
+// В режиме исходников (сборки нет) — дерево источника без служебных каталогов.
+const pages = distMode ? distHtml : sourcePages;
 
 const htmlByPage = new Map();
 const stateByPage = new Map();
 for (const page of pages) {
-  let served = readFileSync(join(site, page), 'utf8');
-  if (distMode) {
-    const distPage = join(distDir, page);
-    if (existsSync(distPage)) {
-      served = readFileSync(distPage, 'utf8');
-    } else {
-      served = null;
-      problems.push(`${page}: нет файла сборки ${distRel}/${page} — в режиме проверки сборки исходник её не заменяет`);
-    }
-  }
+  const served = readFileSync(join(distMode ? distDir : site, page), 'utf8');
   htmlByPage.set(page, served);
   stateByPage.set(page, {
-    noindex: served === null ? false : hasNoindex(served),
-    redirect: served === null ? false : Boolean(readRefresh(served)),
+    noindex: hasNoindex(served),
+    redirect: Boolean(readRefresh(served)),
   });
 }
 
 // ── Страницы: canonical, переезды, robots ──────────────────────────────────
+// Страница ошибки: сборщик намеренно не ставит ей canonical — такой файл не должен
+// попадать в индекс как обычный адрес. Требовать canonical здесь нельзя.
+const NO_CANONICAL = new Set(['404.html']);
+
 for (const page of pages) {
   const html = htmlByPage.get(page);
-  // Страницы сборки нет — провал уже записан; дальше по ней судить нечего.
-  if (html === null) {
-    rows.push({
-      page,
-      href: '—',
-      expected: (base || '') + expectedCanonicalPath(page),
-      issue: 'нет в сборке',
-      sitemap: indexSet.has(page) ? 'да' : 'нет (служебная)',
-    });
-    continue;
-  }
   const state = stateByPage.get(page);
   const hrefs = canonicalHrefs(html);
   const href = hrefs.length ? hrefs[0] : null;
@@ -131,12 +163,20 @@ for (const page of pages) {
     problems.push(`${page}: ${hrefs.length} разных rel=canonical (${hrefs.join(', ')}) — при конфликте поиск не выбирает ни один`);
   }
 
-  // Индексируемая страница не должна быть закрыта: иначе сайт сам публикует
-  // noindex на странице, которую объявил индексируемой и обещал в карте.
-  // Проверяется только сборка: в исходнике robots закрыт по умолчанию
-  // (демо-состояние), а открывает страницы site-build по index_pages.
-  if (distMode && indexSet.has(page) && noindex) {
-    problems.push(`${page}: в сборке мета robots «noindex», хотя страница в index_pages — поиск её не увидит`);
+  // Политика индексации задаётся назначением страницы: открыты только index_pages
+  // при index_allowed, всё остальное — служебные экраны (order, zapis), демо,
+  // презентации, legacy-переезд и страница ошибки — закрыто. Проверяются обе стороны:
+  // раньше ловился только noindex на индексируемой странице, а демо или презентация,
+  // уехавшие в публикацию открытыми, проходили молча. Проверяется только сборка:
+  // в исходнике robots закрыт по умолчанию (демо-состояние), а открывает его site-build.
+  const published = indexAllowed && indexSet.has(page);
+  if (distMode) {
+    if (published && noindex) {
+      problems.push(`${page}: в сборке мета robots «noindex», хотя страница в index_pages — поиск её не увидит`);
+    }
+    if (!published && !noindex && !refresh) {
+      problems.push(`${page}: страницы нет в index_pages, но в сборке она открыта от индекса — служебная, демо и презентация едут с noindex`);
+    }
   }
 
   if (refresh) {
@@ -166,6 +206,14 @@ for (const page of pages) {
     continue;
   }
 
+  // Страница ошибки не индексируется и canonical не несёт намеренно: сборщик её
+  // генерирует из 404.template.html без canonical. Требовать его здесь — ложный провал,
+  // а noindex у неё уже проверен выше строкой политики.
+  if (NO_CANONICAL.has(page)) {
+    rows.push({ page, href: href || '—', expected: '—', issue: 'no-canonical', sitemap: 'нет (страница ошибки)' });
+    continue;
+  }
+
   const issue = canonicalIssue(href, page, base);
   if (issue) problems.push(canonicalProblemText(issue, { page, href, base }));
   rows.push({
@@ -184,10 +232,15 @@ for (const dup of duplicates) {
 }
 
 // ── Настоящий sitemap.xml ──────────────────────────────────────────────────
+// В режиме сборки карта берётся только из dist/. Подменять отсутствующий
+// dist/sitemap.xml картой из исходников нельзя: проверили бы файл, которого на
+// сервере нет, и «молча зелёный» аудит подтвердил бы несуществующую публикацию.
+// Вне режима сборки порядок прежний: dist/ (если есть), затем корень сайта.
 const sitemapFile = (() => {
   if (sitemapArg) return resolve(sitemapArg);
   const distMap = join(site, 'dist', 'sitemap.xml');
   if (existsSync(distMap)) return distMap;
+  if (distMode) return null;
   const rootMap = join(site, 'sitemap.xml');
   if (existsSync(rootMap)) return rootMap;
   return null;
@@ -210,6 +263,8 @@ if (live) {
   sitemapSource = relative(site, sitemapFile) || sitemapFile;
   sitemapText = readFileSync(sitemapFile, 'utf8');
   sitemapChecked = true;
+} else if (distMode) {
+  problems.push(`в режиме сборки ${distRel}/sitemap.xml не найден: карта из исходников сборку не заменяет — пересобери (node tools/site-build.mjs) или передай --sitemap=<файл>`);
 } else {
   problems.push('sitemap.xml не найден: нет ни dist/sitemap.xml, ни sitemap.xml рядом с сайтом. Передай --sitemap=<файл> или --live');
 }
@@ -304,6 +359,9 @@ if (asJson) {
   console.log(`сайт: ${site}`);
   console.log(`base_url: ${base || '—'}${brokenBase ? ` (ошибка: ${brokenBase})` : ''}`);
   console.log(`проверка: ${distMode ? `сборка ${distRel}/` : 'исходники (сборки нет)'}`);
+  if (distMode) {
+    console.log(`состав: ${distHtml.length} HTML в ${distRel}/, сверено с DEPLOY-MANIFEST.txt${existsSync(tpl404) ? ' + 404.html' : ''}`);
+  }
   console.log(`sitemap: ${sitemapSource}${sitemapUrls.length ? `, ${sitemapUrls.length} адресов` : ''}\n`);
   console.log(`${w('страница', 26)} ${w('canonical', 47)} ${w('sitemap', 16)} итог`);
   for (const r of rows) {
@@ -311,8 +369,8 @@ if (asJson) {
       ? 'ok'
       : r.issue === 'redirect'
         ? 'переезд, canonical не нужен'
-        : r.issue === 'нет в сборке'
-          ? 'ОШИБКА: нет файла сборки'
+        : r.issue === 'no-canonical'
+          ? 'страница ошибки, canonical не нужен'
           : 'ОШИБКА: ' + r.issue;
     console.log(`${w(r.page, 26)} ${w(r.href, 47)} ${w(r.sitemap, 16)} ${verdict}`);
   }
