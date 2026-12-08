@@ -1,6 +1,8 @@
 # Доказательства раунда 6 (этап 1): полнота проверки сборки
 
-Коммит кода и документов: **`b6e48e974ba556221d985973b9b3bff32f59ed9e`** (`b6e48e9`).
+Коммиты кода: **`b6e48e974ba556221d985973b9b3bff32f59ed9e`** (`b6e48e9`, первая версия) и
+**`5f32a90b3a28c37fe4e9c465cc7001b480b5a998`** (`5f32a90`, правка по ревью Sol: флаг
+`--sitemap` больше не обходит запрет подмены карты). Доказательства ниже сняты на `5f32a90`.
 Папка лежит в git, а не в `reports/` и не в `.gitignore`: открывается по ссылке на
 GitHub, а не только на машине студии.
 
@@ -12,25 +14,25 @@ GitHub, а не только на машине студии.
 
 | Файл | Что это | Команда |
 |---|---|---|
-| `tests.log` | полный вывод тестов: **116 тестов, 116 pass, 0 fail, 0 skip** (было 108) | `node --test --test-concurrency=1 tools/demo-errors/ tools/seo/` |
+| `tests.log` | полный вывод тестов: **118 тестов, 118 pass, 0 fail, 0 skip** (было 108) | `node --test --test-concurrency=1 tools/demo-errors/ tools/seo/` |
 | `build.log` | чистая сборка: 144 файла из манифеста, 12 HTML, в `dist/` 149 | `rm -rf dist && node tools/site-build.mjs` |
 | `gate.log` | приёмка исходников: 3148 проверок, 8 страниц, 0 ошибок, 5 прежних предупреждений, «приёмка пройдена» | `node tools/site-gate.mjs` |
 | `audit-dist.log` | аудит сборки: PASS, **13 HTML из 13** (было 9), карта 6 адресов | `node tools/seo/canonical-audit.mjs --dist --sitemap=dist/sitemap.xml` |
 | `audit-dist-mode.log` | то же, режим сборки выбран по наличию `dist/`: побайтно совпадает с `audit-dist.log` | `node tools/seo/canonical-audit.mjs` |
-| `negatives.log` | шесть отрицательных сценариев на копиях дерева, каждый FAIL со своим сообщением | `bash docs/evidence/2026-12-08-round6/negatives.sh` |
+| `negatives.log` | семь отрицательных сценариев на копиях дерева, каждый FAIL со своим сообщением (G — `--sitemap` на карту из исходников) | `bash docs/evidence/2026-12-08-round6/negatives.sh` |
 | `negatives.sh` | сам сценарий: копия `dist` + конфиг + манифест + шаблон 404 во временном каталоге | — |
-| `regressions-before-after.txt` | новые регрессии на коде `136fc17` (8 падают) и на исправленном (все проходят) | см. шапку файла |
+| `regressions-before-after.txt` | новые регрессии на коде `136fc17` (9 падают) и на исправленном (49 / 49) | см. шапку файла |
 
 ## Контрольные суммы
 
 ```
-2fafa4bc2d182bdf0a2c5310d6a8f68ce4117881bf0ac715f5070168c6307c30  build.log
-83dc4fba27b68064cfe53aa997b59a7685079b1883f028c87168ac74f6dddc3c  gate.log
-d1907701f304fbe014613901cf1a55b455da0eedfa08c087f9c2d8c6e6d82d33  tests.log
 f72b0a1bafdd56c6ed194de94b5f1206ab937dd34e9e56250346ad26c25a04e9  audit-dist.log
 f72b0a1bafdd56c6ed194de94b5f1206ab937dd34e9e56250346ad26c25a04e9  audit-dist-mode.log
-4fccf419c84b6391e7a4de5fd0949af086c41038cd3cfa8d22446767d5d10d58  negatives.log
-147158803811ddaadd38cc8808e7eef886dc319caf063cc8abee86e2dcb7857d  regressions-before-after.txt
+2fafa4bc2d182bdf0a2c5310d6a8f68ce4117881bf0ac715f5070168c6307c30  build.log
+83dc4fba27b68064cfe53aa997b59a7685079b1883f028c87168ac74f6dddc3c  gate.log
+64eb73134a7a27c365d102db94d63c3ee5a77803ccc2e69fd5007ea5562d3386  negatives.log
+3f171014c560e0fcd2a090b5fd769511cdc87802601c415be1aa1ec7f0d096f7  tests.log
+a66ee96e273a227380d7417a9fb69e668080048946588888beb9d5f3abbd2dd0  regressions-before-after.txt
 ```
 
 Два журнала аудита побайтно совпадают: оба запуска идут в режиме сборки и видят один и тот же

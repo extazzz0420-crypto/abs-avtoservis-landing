@@ -40,3 +40,8 @@ run "E. демо уехало в публикацию открытым (index, f
 
 d=$(prep f); rm "$d/DEPLOY-MANIFEST.txt"
 run "F. манифеста нет — состав сборки не с чем сверять" "$d"
+
+d=$(prep g); cp "$d/dist/sitemap.xml" "$d/sitemap.xml"; rm "$d/dist/sitemap.xml"
+echo "── G. --sitemap указывает на карту из исходников в режиме сборки"
+( cd "$d" && node "$AUDIT" --site="$d" --dist --sitemap=sitemap.xml 2>&1 | grep -E "^(  · |ИТОГ)" ) || true
+echo
