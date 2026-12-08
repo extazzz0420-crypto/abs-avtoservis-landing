@@ -1,0 +1,74 @@
+{
+  "project": "abs-avtoservis",
+  "surface": "V21 «Рабочий свет» — локальный прототип, не публикация",
+  "prototype_sha": "ca0d690ea9bc1f0b7544b40c1ff385eba04a1779",
+  "branch": "site/work-light-prototype",
+  "captured_at": "2026-12-08T14:21:17Z",
+  "capture": {
+    "tool": "tools/capture-package.mjs",
+    "viewport": "1440x900, 390x844, 360x800",
+    "chromium": "159.0.8154.6 (playwright 1255)",
+    "network": "loopback only, GET/HEAD, 0 POST",
+    "frame_count": 9
+  },
+  "prototype_files_sha256": {
+    "index.html": "7b3c6f633eeb58e083d676718f15b30e348e91acd3baab4067fe99a473025f3d",
+    "styles/work-light.css": "9511939c2074928afc6d526e7c8820c7cfa9e9406d1e561131d3b3c8b7850ba6",
+    "assets/img/work-light.svg": "0a2d85eb434e37b08d4de8cd389be33672a9c9cf0eca9558adc2b5ccb97b0cb7",
+    "work-light-preview.js": "44c18e9db8a0ff617e242fbc5185583ddc1f33585ce07228454937779fbc17eb",
+    "tools/work-light-preview.mjs": "e21d64b9ac4c215809fa9dd6fc595e96b1d3883497fade4fefe9bf11f7079f83",
+    "tools/capture-package.mjs": "c181bdeacdd2e4a7dfd9c4284e65f95de2a047e190af11e922ea4ccef502ff54"
+  },
+  "prototype_files_match_worktree": true,
+  "frames": [
+    {
+      "file": "frames/bottom-compact.png",
+      "bytes": 142289,
+      "sha256": "fc4807f2fcd2dbf0ce2b36381923e48d9347bd2c53f595acfe4225d7413cc30c"
+    },
+    {
+      "file": "frames/form-selected-compact.png",
+      "bytes": 90743,
+      "sha256": "3987092c9c89e82d21b37b0844038342d355236f1299d84b2c5f47376aa43d44"
+    },
+    {
+      "file": "frames/form-selected-desktop.png",
+      "bytes": 99720,
+      "sha256": "cc25d105416423ec792315fa91c3b5ee73a8731d787336c64bd694593135a923"
+    },
+    {
+      "file": "frames/form-selected-mobile.png",
+      "bytes": 90418,
+      "sha256": "c62dd03ee4511df76089c6f6a5bbe17c260f07489316d52977e60c36591a2f54"
+    },
+    {
+      "file": "frames/hero-compact.png",
+      "bytes": 99651,
+      "sha256": "9825b55d73c9fb73b306a3e80693b5d6e918e653992f81e15b929d0106c2d746"
+    },
+    {
+      "file": "frames/hero-desktop.png",
+      "bytes": 261319,
+      "sha256": "c1aca5c3c17995bbea5fab4a83afc1658d86c0cf20b00641fce1c5a3ae2710f7"
+    },
+    {
+      "file": "frames/hero-mobile.png",
+      "bytes": 110377,
+      "sha256": "0ece09778273967b569893852944d91ca08e11aac85e5b280cb007c3c85af528"
+    },
+    {
+      "file": "frames/proof-compact.png",
+      "bytes": 156871,
+      "sha256": "91251e561028a455e90133733ca66d1d325ea930443190c7b29f7c280b7a1de1"
+    },
+    {
+      "file": "frames/proof-desktop.png",
+      "bytes": 408854,
+      "sha256": "01b7d6c1b13946ff24ec0e69df1bc93b1d372cba662d9323d82c6802649c4de6"
+    }
+  ],
+  "frames_match_capture_json": true,
+  "notes": [
+    "Кадры сняты из рабочего дерева на коммите выше; дерево совпадает с коммитом побайтно."
+  ]
+}
