@@ -346,7 +346,7 @@ test('--live: 404 и X-Robots-Tag: noindex на цели валят аудит',
       res.end('нет');
     } else {
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end('<html><body>ok</body></html>');
+      res.end(`<!DOCTYPE html><html><head><meta name="robots" content="index, follow"><link rel="canonical" href="${base}${req.url}"></head><body>ok</body></html>`);
     }
   });
   await new Promise((r) => server.listen(port, '127.0.0.1', r));
@@ -376,5 +376,146 @@ test('canonical с query прямо на странице — провал', () 
     assert.match(res.stdout, /лишние параметры запроса/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ── Раунд 3: структура карты, ложные <loc>, пустые ?/#, live-HTML ───────────
+
+test('<loc> внутри комментария не считается адресом карты', () => {
+  const inner = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`]);
+  const ghost = inner.replace('</urlset>', `  <!-- старый адрес: <loc>https://other.example/ghost/</loc> -->\n</urlset>`);
+  const { dir, site } = makeSite(healthy({ 'sitemap.xml': ghost }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.doesNotMatch(res.stdout, /other\.example/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('повреждённый XML отклоняется, а не разбирается «как получится»', () => {
+  const valid = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`]);
+  const cases = [
+    ['нарушенная вложенность', valid.replace('</url>\n  <url><loc>https://abs.example/ceny/', '</urlset>\n  <url><loc>https://abs.example/ceny/'), /ожидался <\/url>|лишний закрывающий/],
+    ['<url> без <loc>', valid.replace('<loc>https://abs.example/ceny/</loc>', '<lastmod>2026-12-01</lastmod>'), /<url> без <loc>/],
+    ['неизвестный элемент', valid.replace('<loc>https://abs.example/ceny/</loc>', '<loc>https://abs.example/ceny/</loc><ghost>x</ghost>'), /неизвестный элемент <ghost>/],
+    ['два корня', `${valid}<urlset><url><loc>${BASE}/</loc></url></urlset>`, /корневых элементов 2/],
+    ['незакрытый комментарий', `${valid}<!-- хвост`, /комментарий <!-- не закрыт/],
+  ];
+  for (const [name, body, expect] of cases) {
+    const { dir, site } = makeSite(healthy({ 'sitemap.xml': body }));
+    try {
+      const res = runAudit(site);
+      assert.equal(res.status, 1, `${name}: ожидался провал\n${res.stdout}`);
+      assert.match(res.stdout, expect, name);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('sitemapindex отклоняется как нарушение контракта АБС, а не как «не стандарт»', () => {
+  const index = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap><loc>${BASE}/sitemap-pages.xml</loc></sitemap>
+</sitemapindex>
+`;
+  const { dir, site } = makeSite(healthy({ 'sitemap.xml': index }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /корень — <sitemapindex>, а нужен <urlset>/);
+    assert.match(res.stdout, /стандарт Sitemap допускает/);
+    assert.match(res.stdout, /docs\/SITEMAP-CONTRACT\.md/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('пустые «?» и «#» в адресах карты — провал', () => {
+  const { dir, site } = makeSite(healthy({
+    'sitemap.xml': sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`, `${BASE}/ceny/?`, `${BASE}/kuzov/#`]),
+  }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /пустой «\?» в адресе/);
+    assert.match(res.stdout, /пустой «#» в адресе/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--live: meta robots noindex и чужой canonical в HTML валят аудит', async () => {
+  const { createServer } = await import('node:http');
+  const port = 19000 + Math.floor(Math.random() * 900);
+  const base = `http://127.0.0.1:${port}`;
+  const xml = sitemapXml([`${base}/`, `${base}/ceny/`]);
+  const server = createServer((req, res) => {
+    if (req.url === '/sitemap.xml') {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(xml);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    if (req.url === '/') {
+      res.end(`<!DOCTYPE html><html><head><meta content="noindex, follow" name="robots"><link rel="canonical" href="${base}/"></head><body>ok</body></html>`);
+      return;
+    }
+    // canonical ведёт на главную: страница /ceny/ заявляет чужой адрес
+    res.end(`<!DOCTYPE html><html><head><meta name="robots" content="index, follow"><link rel="canonical" href="${base}/"></head><body>ok</body></html>`);
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  const { dir, site } = makeSite(healthy(), { base_url: base });
+  try {
+    const res = await runAuditAsync(site, ['--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /в HTML meta robots noindex/);
+    assert.match(res.stdout, /canonical http:\/\/127\.0\.0\.1:\d+\/ не совпадает с путём \/ceny\//);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('--live: адреса на чужом хосте из карты не запрашиваются', async () => {
+  const { createServer } = await import('node:http');
+  let foreignHits = 0;
+  const foreign = createServer((req, res) => {
+    foreignHits += 1;
+    res.writeHead(200, { 'content-type': 'text/html' });
+    res.end('<html><body>чужой</body></html>');
+  });
+  const foreignPort = 20000 + Math.floor(Math.random() * 900);
+  await new Promise((r) => foreign.listen(foreignPort, '127.0.0.1', r));
+
+  const port = 21000 + Math.floor(Math.random() * 900);
+  const base = `http://127.0.0.1:${port}`;
+  const xml = sitemapXml([`${base}/`, `${base}/ceny/`, `${base}/kuzov/`, `http://127.0.0.1:${foreignPort}/chuzhoy/`]);
+  const server = createServer((req, res) => {
+    if (req.url === '/sitemap.xml') {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(xml);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(`<!DOCTYPE html><html><head><meta name="robots" content="index, follow"><link rel="canonical" href="${base}${req.url}"></head><body>ok</body></html>`);
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  const { dir, site } = makeSite(healthy(), { base_url: base });
+  try {
+    const res = await runAuditAsync(site, ['--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /чужой хост/);
+    assert.equal(foreignHits, 0, `аудит пошёл на посторонний хост ${foreignHits} раз`);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    foreign.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+    await new Promise((r) => foreign.close(r));
   }
 });

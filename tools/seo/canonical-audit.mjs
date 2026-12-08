@@ -10,8 +10,13 @@
 //   4) страница-переезд (meta refresh) не несёт canonical, закрыта от индекса и ведёт
 //      на существующую индексируемую страницу;
 //   5) файл sitemap.xml (настоящий, а не «ожидаемый список») сходится с деревом:
-//      только индексируемые страницы, каждая один раз, без query/hash/чужого хоста,
-//      без переездов и без адресов, которых в дереве нет.
+//      только индексируемые страницы, каждая один раз, без query/hash (включая пустые
+//      «?» и «#»), без чужого хоста, без переездов и без адресов, которых в дереве нет;
+//      структура XML проверяется отдельно — обрезанный файл, ложные <loc> в комментариях
+//      и «карта в карте» не проходят;
+//   6) в режиме --live помимо кода ответа и X-Robots-Tag читается сам HTML: meta robots
+//      noindex и canonical индексируемых страниц. Запросы выполняются только на хост
+//      base_url — посторонние адреса из карты не запрашиваются.
 //
 //   node tools/seo/canonical-audit.mjs [--site=<путь>] [--sitemap=<файл>] [--live] [--json]
 //     --sitemap=<файл>  проверить конкретный файл карты (например dist/sitemap.xml)
@@ -25,7 +30,7 @@ import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex } from '../lib/canonical.mjs';
-import { sitemapProblems, duplicateCanonicals } from '../lib/sitemap.mjs';
+import { sitemapProblems, duplicateCanonicals, parseSitemap } from '../lib/sitemap.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -161,7 +166,7 @@ if (live) {
   problems.push('sitemap.xml не найден: нет ни dist/sitemap.xml, ни sitemap.xml рядом с сайтом. Передай --sitemap=<файл> или --live');
 }
 
-const sitemapUrls = [...sitemapText.matchAll(/<loc>\s*([\s\S]*?)\s*<\/loc>/gi)].map((m) => m[1].trim());
+const sitemapUrls = parseSitemap(sitemapText);
 // Проверяем содержимое, даже если файл пустой: пустая карта — это провал, а не «проверять нечего».
 if (sitemapChecked) {
   problems.push(...sitemapProblems({
@@ -174,13 +179,31 @@ if (sitemapChecked) {
 }
 
 // ── Живая проверка: карта ведёт на реально доступные индексируемые страницы ──
-// Файл может быть безупречен, а сервер — отдавать 404 или X-Robots-Tag: noindex.
+// Файл может быть безупречен, а сервер — отдавать 404, X-Robots-Tag или HTML с
+// meta robots noindex и чужим canonical. Поэтому смотрим не только код ответа.
+// На посторонние хосты не ходим: чужой адрес в карте уже отдельная ошибка, а
+// запросы по чужим адресам из чужого файла — это уже чужой трафик.
 if (live && base && sitemapUrls.length) {
+  let baseOrigin = null;
+  try {
+    baseOrigin = new URL(base).origin;
+  } catch {
+    baseOrigin = null;
+  }
+  const pageByPath = new Map(pages.map((p) => [expectedCanonicalPath(p), p]));
   const targets = new Set(sitemapUrls);
   for (const r of redirectRows) {
     targets.add(`${base}${expectedCanonicalPath(r.target)}`);
   }
   for (const url of targets) {
+    let target;
+    try {
+      target = new URL(url);
+    } catch {
+      continue;
+    }
+    if (!baseOrigin || target.origin !== baseOrigin) continue;
+
     let res;
     try {
       res = await fetch(url, { redirect: 'error' });
@@ -193,7 +216,28 @@ if (live && base && sitemapUrls.length) {
       continue;
     }
     const robots = String(res.headers.get('x-robots-tag') || '').toLowerCase();
-    if (robots.includes('noindex')) problems.push(`--live: ${url} отдаёт X-Robots-Tag: noindex`);
+    if (robots.includes('noindex')) {
+      problems.push(`--live: ${url} отдаёт X-Robots-Tag: noindex`);
+      continue;
+    }
+    const ctype = String(res.headers.get('content-type') || '').toLowerCase();
+    if (!ctype.includes('text/html') && !ctype.includes('application/xhtml')) {
+      problems.push(`--live: ${url} отдаёт «${ctype || 'без content-type'}» — индексируемая страница должна быть HTML`);
+      continue;
+    }
+    const html = await res.text();
+    if (hasNoindex(html)) {
+      problems.push(`--live: ${url} — в HTML meta robots noindex, страница закрыта от индекса`);
+      continue;
+    }
+
+    // Цель переезда canonical не несёт — у неё проверяются только indices выше.
+    const page = pageByPath.get(target.pathname);
+    if (!page || !indexSet.has(page)) continue;
+    const tag = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
+    const href = tag && (tag[0].match(/href=["']([^"']+)["']/i) || [])[1];
+    const issue = canonicalIssue(href, page, base);
+    if (issue) problems.push(`--live: ${url} — ${canonicalProblemText(issue, { page, href, base })}`);
   }
 }
 
