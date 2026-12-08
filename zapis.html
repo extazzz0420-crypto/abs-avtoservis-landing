@@ -1,127 +1,67 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#f3efe7">
 <title>Ваша запись — АБС-Автосервис</title>
-<meta name="theme-color" content="#f2f2ee">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Ваша запись — АБС-Автосервис">
-<meta property="og:description" content="Время, адрес, маршрут и что взять. Полоненко, 15Б.">
-<meta property="og:locale" content="ru_RU">
-<meta property="og:image" content="assets/img/og-index-1200.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="АБС-Автосервис, Волгоград, ул. Полоненко, 15Б">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="assets/img/og-index-1200.jpg">
+<meta name="description" content="Время, адрес, маршрут и что взять. Полоненко, 15Б.">
+<link rel="icon" href="assets/favicon-v19.svg?v=2" type="image/svg+xml">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon-180.png">
-  <link rel="icon" href="assets/favicon-v19.svg?v=2" type="image/svg+xml">
-<link rel="stylesheet" href="styles/tokens.css">
-<link rel="stylesheet" href="styles/v18-visual.css?v=3">
+<link rel="preload" href="assets/fonts/onest-full-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/abs.css">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  /* Страница записи: один экран, три действия, ничего лишнего.
-     Данные приходят из ссылки, которую отправляет бот:
-     /zapis/?time=14:30&date=20.11&svc=Тормозная%20система&shop=Слесарный */
-  *,*::before,*::after{box-sizing:border-box}
-  body{margin:0;background:var(--porcelain);color:var(--ink);
-    font-family:var(--font-text);font-size:var(--fs-body);line-height:1.5;
-    -webkit-font-smoothing:antialiased}
-  .wrap{max-width:34rem;margin:0 auto;padding:var(--sp-2) var(--gutter) calc(var(--sp-4) + 4.5rem)}
-  .top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);
-    flex-wrap:wrap;padding:var(--sp-2) 0}
-  .brand{display:flex;align-items:center;gap:.55rem;font-family:var(--font-display);
-    font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:var(--fs-small)}
-  .brand b{display:grid;place-items:center;width:2.1rem;height:2.1rem;background:var(--scarlet);
-    color:#fff;border-radius:var(--r-1);font-size:.7rem;letter-spacing:.06em}
-  .state{display:inline-flex;align-items:center;gap:.4rem;font-size:var(--fs-small);
-    font-weight:600;color:var(--muted);white-space:nowrap}
-  .state::before{content:"";width:.5rem;height:.5rem;border-radius:50%;background:currentColor}
-  .state.is-ok{color:var(--ok)}
-  .state.is-warn{color:var(--scarlet-ink)}
-  .state.is-live{color:var(--navy)}
-  .state.is-wait{color:var(--muted)}
-  .status-note{margin:var(--sp-3) 0 0;padding:var(--sp-2);background:var(--paper);
-    border:1px solid var(--line);border-left:2px solid var(--scarlet);
-    font-size:var(--fs-small);color:var(--ink)}
-  .status-note[hidden]{display:none}
-  .status-note a{color:var(--ink);font-weight:600;text-decoration:none;
-    white-space:nowrap;border-bottom:1px solid var(--line-strong)}
-
-  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-1);
-    padding:var(--sp-3);margin-top:var(--sp-2)}
-  .when{font-family:var(--font-display);font-size:clamp(1.5rem,6.4vw,2rem);line-height:1.1;
-    letter-spacing:-.01em;margin:0;font-weight:700}
-  .when.is-time{font-size:clamp(3.5rem,18vw,5.5rem);line-height:.9;letter-spacing:-.03em;
-    font-weight:400;font-variant-numeric:tabular-nums}
-  .when small{display:block;font-family:var(--font-text);font-size:var(--fs-body);
-    font-weight:500;letter-spacing:0;color:var(--muted);margin-top:.6rem;line-height:1.4}
-  .svc{margin:var(--sp-3) 0 0;padding-top:var(--sp-2);border-top:1px solid var(--line);
-    display:flex;gap:.6rem;align-items:baseline;font-size:var(--fs-lead);font-weight:600}
+  body{background:var(--paper);color:var(--ink);font-family:var(--font-sans);font-size:1rem;line-height:1.55;margin:0;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:46rem;margin:0 auto;padding:18px var(--pad) 110px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:6px 0 16px;border-bottom:1px solid var(--line)}
+  .brand{display:block;line-height:0}
+  .brand img{width:126px;height:auto}
+  .state{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:right}
+  .state::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+  .state.is-ok{color:#2f6b4f}.state.is-warn{color:var(--brand)}.state.is-live{color:var(--brand)}.state.is-wait{color:var(--muted)}
+  .status-note{margin:16px 0 0;padding:14px 16px;background:var(--brand-soft);border-left:2px solid var(--brand);font-size:.875rem;line-height:1.5}
+  .status-note a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+  .card{background:var(--paper-2);border:1px solid var(--line);border-radius:var(--r-md);padding:clamp(20px,4vw,30px);margin-top:22px}
+  .when{margin:0;font-size:clamp(2.6rem,11vw,4.2rem);line-height:.95;letter-spacing:-.04em;font-weight:800}
+  .when.is-time{font-variant-numeric:tabular-nums}
+  .when small{display:block;margin-top:10px;font-size:1rem;line-height:1.45;letter-spacing:0;font-weight:500;color:var(--muted)}
+  .svc{display:flex;align-items:baseline;gap:10px;margin:18px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:1.0625rem;font-weight:600}
   .svc[hidden]{display:none}
-  .svc span{font-size:var(--fs-label);text-transform:uppercase;letter-spacing:.09em;
-    color:var(--muted);font-weight:600;flex:none}
-
-  h2{font-family:var(--font-display);font-size:var(--fs-h3);line-height:1.15;
-    letter-spacing:-.01em;margin:var(--sp-4) 0 var(--sp-2)}
-  .addr{font-size:var(--fs-lead);font-weight:600;margin:0 0 .35rem}
-  .meta{margin:0;color:var(--muted);font-size:var(--fs-small)}
+  .svc span{flex:none;font-family:var(--font-mono);font-size:.625rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:400}
+  h2{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin:34px 0 12px}
+  .addr{font-size:1.125rem;font-weight:700;margin:0 0 4px}
+  .meta{margin:0;color:var(--muted);font-size:.875rem;line-height:1.5}
   .meta b{color:var(--ink);font-weight:600}
-  .acts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:var(--sp-2)}
-  .acts + .acts{grid-template-columns:1fr;margin-top:.6rem}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .acts + .acts{grid-template-columns:1fr;margin-top:10px}
+  .btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 16px;border-radius:var(--r-sm);font-weight:600;font-size:.9375rem;text-decoration:none;text-align:center;border:1px solid transparent;transition:background .2s,color .2s}
+  .btn--main{background:var(--ink);color:var(--paper)}
+  .btn--main:hover{background:var(--brand);color:#fff}
+  .btn--ghost{background:transparent;border-color:var(--line-strong);color:var(--ink)}
+  .btn--ghost:hover{background:var(--paper-2);border-color:var(--ink)}
   .btn[hidden]{display:none}
-  .btn{display:flex;align-items:center;justify-content:center;min-height:3rem;padding:.9rem 1rem;
-    border-radius:var(--r-1);font-weight:600;font-size:var(--fs-body);text-decoration:none;
-    text-align:center;transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
-  .btn--main{background:var(--scarlet);color:#fff;border:1px solid var(--scarlet)}
-  .btn--main:hover{background:var(--scarlet-ink);border-color:var(--scarlet-ink)}
-  .btn--ghost{background:var(--paper);color:var(--ink);border:1px solid var(--line-control)}
-  .btn--ghost:hover{background:var(--tint)}
-  .btn:focus-visible{outline:2px solid var(--navy);outline-offset:3px}
-
-  ol.take{list-style:none;counter-reset:t;margin:0;padding:0;display:grid;gap:.65rem}
-  ol.take li{counter-increment:t;display:grid;grid-template-columns:1.6rem 1fr;gap:.6rem;
-    align-items:start;font-size:var(--fs-body)}
-  ol.take li::before{content:counter(t);font-family:var(--font-display);font-size:var(--fs-small);
-    color:var(--scarlet);font-weight:700;line-height:1.55}
+  ol.take{list-style:none;counter-reset:t;margin:0;padding:0;display:grid;gap:10px}
+  ol.take li{counter-increment:t;display:grid;grid-template-columns:1.7rem 1fr;gap:10px;align-items:start;font-size:.9375rem}
+  ol.take li::before{content:counter(t,decimal-leading-zero);font-family:var(--font-mono);font-size:.6875rem;line-height:1.7;color:var(--brand)}
   ol.take b{font-weight:600}
-  ol.take small{display:block;color:var(--muted);font-size:var(--fs-small);line-height:1.45}
-
-  .note{margin-top:var(--sp-3);padding:var(--sp-2);background:var(--tint);
-    border-left:2px solid var(--navy);font-size:var(--fs-small);color:var(--ink)}
-  .note a{color:var(--ink);font-weight:600;text-decoration:none;
-    border-bottom:1px solid var(--line-strong);white-space:nowrap}
-
-  .bar{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;
-    padding:.6rem var(--gutter) calc(.6rem + env(safe-area-inset-bottom));
-    background:rgb(242 244 247 / .94);border-top:1px solid var(--line);
-    backdrop-filter:blur(12px);z-index:5;
-    transform:translateY(110%);transition:transform var(--t-state) var(--ease);
-    visibility:hidden}
+  ol.take small{display:block;color:var(--muted);font-size:.8125rem;line-height:1.45;margin-top:1px}
+  .note{margin-top:24px;padding:14px 16px;background:var(--paper-3);border-left:2px solid var(--brand);font-size:.875rem;line-height:1.5}
+  .note a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+  .bar{position:fixed;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px var(--pad) calc(10px + env(safe-area-inset-bottom));background:rgba(243,239,231,.95);border-top:1px solid var(--line);backdrop-filter:blur(10px);z-index:5;transform:translateY(110%);transition:transform .25s ease;visibility:hidden}
   .bar.is-on{transform:none;visibility:visible}
-  .note a{display:inline-block;padding:.4rem 0;min-height:2rem}
-  .bar .btn{min-height:2.9rem}
-  .draft{margin-top:var(--sp-4);font-size:var(--fs-label);color:var(--muted);
-    letter-spacing:.04em;text-transform:uppercase}
-  @media (min-width:48rem){
-    .wrap{max-width:38rem;padding-top:var(--sp-3)}
-    .bar{display:none}
-    body{padding-bottom:var(--sp-4)}
-  }
+  .bar .btn{min-height:48px}
+  @media (min-width:48rem){.bar{display:none}.wrap{padding-bottom:40px}}
 </style>
-<link rel="stylesheet" href="styles/v19-orion.css?v=10">
-<link rel="stylesheet" href="styles/v19-pages.css?v=1">
-<link rel="stylesheet" href="styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="styles/v21.css?v=7">
 </head>
-<body class="v19 page-zapis">
+<body>
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="./" aria-label="АБС-Автосервис — на главную"><img src="assets/img/abs-logo-v19-ink-320.webp" width="240" height="128" alt="АБС-Автосервис"></a>
+    <a class="brand" href="./" aria-label="АБС-Автосервис — на главную"><img src="assets/img/abs-logo-v19-ink-320.webp" width="320" height="170" alt="АБС-Автосервис"></a>
     <div class="state" id="state" role="status" aria-live="polite">Детали записи</div>
   </header>
-
   <main>
   <section class="card" id="when-card" aria-labelledby="when-h">
     <h1 id="when-h" class="when"><span id="t">Ваша запись</span>
@@ -160,14 +100,11 @@
     <a href="tel:+79370854888">8-937-085-48-88</a></p>
 
   </main>
-
 </div>
-
 <nav class="bar" aria-label="Быстрые действия">
   <a class="btn btn--main" href="https://yandex.ru/maps/?text=%D0%90%D0%91%D0%A1%20%D0%B0%D0%B2%D1%82%D0%BE%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D0%B5%D0%BD%D0%BA%D0%BE%2015%D0%91%20%D0%92%D0%BE%D0%BB%D0%B3%D0%BE%D0%B3%D1%80%D0%B0%D0%B4" target="_blank" rel="noopener">Маршрут</a>
   <a class="btn btn--ghost" href="tel:+79370854888">Позвонить</a>
 </nav>
-
 <script>
 /* Контракт ссылки: ?d=2026-11-21&t=14%3A30&s=Услуга&k=1a2b3c4d
    k — 8 hex серверного public_token визита. Нет k / битый k — нейтральное

@@ -94,7 +94,7 @@ export function indexLinks() {
   return PRICE_SECTIONS.map((s) =>
     `<li class="pindex__i"><a class="pindex__a" href="#${s.slug}">` +
     `<span class="pindex__n">${esc(s.title)}</span>` +
-    `<span class="pindex__m">${s.items.length}\u00a0${workWord(s.items.length)} · ${money(s.from)}</span>` +
+    `<span class="pindex__m">${s.items.length}\u00a0${workWord(s.items.length)} · ${money(s.min)}</span>` +
     `</a></li>`).join('\n');
 }
 
@@ -174,6 +174,22 @@ const itemLi = (code) => {
   return `<li><span>${esc(it.title)}</span><b>${money(it.price)}</b></li>`;
 };
 
+// Машиночитаемый снимок для интерфейса «Смета»: те же данные, что в таблицах.
+export function jsonBlock() {
+  ensure();
+  const data = {
+    currency: 'RUB',
+    categories: PRICE_SECTIONS.map((s) => ({
+      category: s.category,
+      items: s.items.map((i) => ({
+        code: i.code, title: i.title, note: i.note || '',
+        price: i.price, price_from: Boolean(i.price_from),
+      })),
+    })),
+  };
+  return JSON.stringify(data).replaceAll('</', '<\\/');
+}
+
 export function renderPrices(html) {
   html = html.replace(/(<!--\s*prices:full:start\s*-->)[\s\S]*?(<!--\s*prices:full:end\s*-->)/i,
     (_, a, b) => `${a}\n${fullBlock()}\n      ${b}`);
@@ -188,6 +204,7 @@ export function renderPrices(html) {
   html = html.replace(/<!--\s*PRICES:TOTAL\s*-->/g, () => String(PRICE_SECTIONS.reduce((n, s) => n + s.items.length, 0)));
   html = html.replace(/<!--\s*PRICES:SECTIONS\s*-->/g, () => String(PRICE_SECTIONS.length));
   html = html.replace(/<!--\s*PRICES:INDEX\s*-->/g, () => indexLinks());
+  html = html.replace(/<!--\s*PRICES:JSON\s*-->/g, () => jsonBlock());
   const left = html.match(/<!--\s*PRICES:[^>]*-->/);
   if (left) throw new Error(`prices-render: не заменён маркер ${left[0]}`);
   return html;
