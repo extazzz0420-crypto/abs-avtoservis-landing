@@ -1,0 +1,32 @@
+Раунд 8: тот же тест-файл на базе 8c3b7c4 и на исправленном дереве.
+
+  rm -rf /tmp/abs-r8 && mkdir -p /tmp/abs-r8 && cp -r tools package.json site-config.json /tmp/abs-r8/
+  ln -s "$PWD/node_modules" /tmp/abs-r8/node_modules
+  git show 8c3b7c4:tools/seo/canonical-audit.mjs > /tmp/abs-r8/tools/seo/canonical-audit.mjs
+  cd /tmp/abs-r8 && node --test --test-concurrency=1 tools/seo/canonical-audit.test.mjs
+
+
+=== БАЗА 8c3b7c4 (до раунда 8) ===
+
+✖ переезд на protocol-relative адрес — чужой хост, провал (143.903276ms)
+✖ переезд на относительный адрес остаётся допустимым (131.436504ms)
+✖ нет redirect_pages в конфиге — провал, контракт не отключается молча (165.975313ms)
+✖ опечатка верхнего ключа redirect_pages — провал (131.390227ms)
+✖ redirect_pages неверного типа (массив) — провал (138.359844ms)
+✖ --live: отказ соединения не обрывает отчёт, локальный диагноз виден и есть префикс (178.292738ms)
+✖ --live: карта отвечает 404 — провал с префиксом --live: (203.275577ms)
+✖ noindex исходника не валит цель переезда вне режима сборки (130.468135ms)
+ℹ tests 71
+ℹ pass 63
+ℹ fail 8
+✖ failing tests:
+✖ переезд на protocol-relative адрес — чужой хост, провал (143.903276ms)
+✖ переезд на относительный адрес остаётся допустимым (131.436504ms)
+✖ нет redirect_pages в конфиге — провал, контракт не отключается молча (165.975313ms)
+✖ опечатка верхнего ключа redirect_pages — провал (131.390227ms)
+
+=== ИСПРАВЛЕННЫЙ КОД ===
+
+ℹ tests 71
+ℹ pass 71
+ℹ fail 0
