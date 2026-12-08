@@ -45,3 +45,14 @@ d=$(prep g); cp "$d/dist/sitemap.xml" "$d/sitemap.xml"; rm "$d/dist/sitemap.xml"
 echo "── G. --sitemap указывает на карту из исходников в режиме сборки"
 ( cd "$d" && node "$AUDIT" --site="$d" --dist --sitemap=sitemap.xml 2>&1 | grep -E "^(  · |ИТОГ)" ) || true
 echo
+
+d=$(prep h); cp "$d/dist/sitemap.xml" "$d/sitemap.xml"; rm "$d/dist/sitemap.xml"
+ln -s "$d/sitemap.xml" "$d/dist/sitemap.xml"
+echo "── H. dist/sitemap.xml — символическая ссылка на карту из исходников"
+node "$AUDIT" --site="$d" --dist 2>&1 | grep -E "^(  · |ИТОГ)" || true
+echo
+
+d=$(prep i); cp "$d/dist/sitemap.xml" "$d/dist/sitemap-alt.xml"
+echo "── I. --sitemap указывает на альтернативную карту внутри сборки (dist/sitemap-alt.xml)"
+( cd "$d" && node "$AUDIT" --site="$d" --dist --sitemap=dist/sitemap-alt.xml 2>&1 | grep -E "^(  · |ИТОГ)" ) || true
+echo
