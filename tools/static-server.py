@@ -5,6 +5,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else '.')
 PORT = int(sys.argv[2] if len(sys.argv) > 2 else 4182)
+HOST = sys.argv[3] if len(sys.argv) > 3 else '127.0.0.1'
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *a, **kw):
@@ -15,4 +16,4 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         super().end_headers()
 
-ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()
+ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()
