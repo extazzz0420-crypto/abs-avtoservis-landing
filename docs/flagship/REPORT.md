@@ -59,7 +59,7 @@
 
 - Скриншоты desktop/mobile всех 7 страниц + состояния (смета, форма, помощник, меню): `docs/flagship/qa-final/`, машинный отчёт `checks.json`.
 - Видеопроход 29 с, 1440×900, H.264: `docs/flagship/video-final/abs-flagship-walkthrough.mp4`.
-- До/после: старый первый экран — `design/flagship/qa/desktop-fold.png` (Precision Engineering), новый — `docs/flagship/qa-final/home-desktop-fold.png`.
+- До/после: `docs/flagship/before-after/` — before-desktop/mobile (Precision Engineering) и after-desktop/mobile («Цех»).
 - Правила системы для следующих страниц: `docs/flagship/PAGE-KIT.md`.
 
 ## Ограничения
