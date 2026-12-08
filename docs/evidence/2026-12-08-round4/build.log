@@ -1,0 +1,5 @@
+# прогон: 2026-12-08T05:37:00+03:00, коммит 2aff1a9760e4a746476319fe465c96dd0bd27fa4
+# команды: rm -rf dist && node tools/site-build.mjs
+site-build: 144 файлов из манифеста, HTML обработано 12, в dist/ 149
+  base_url=https://abs.maveno.ru, index=да, site_name=АБС-Автосервис
+  robots.txt=Allow + Sitemap, sitemap.xml=есть, llms.txt=есть, 404.html=есть, JSON-LD=index.html, ceny/index.html, kuzov/index.html, remont-hodovoy/index.html, diagnostika/index.html

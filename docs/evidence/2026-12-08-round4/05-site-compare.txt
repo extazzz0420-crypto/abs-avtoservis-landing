@@ -1,0 +1,64 @@
+# Сверка ветки аудита с 05-site. Только чтение: слияние не выполнялось, 05-site не изменялся.
+# прогон 2026-12-08T05:37:29+03:00, коммит 2aff1a9760e4a746476319fe465c96dd0bd27fa4
+
+== где стоим ==
+ветка:        site/demo-errors-2026-12-07 @ 2aff1a9
+05-site HEAD: 282dc41 (site/v4-feed-money)
+merge base:   282dc41
+
+== коммиты, которых у 05-site нет ==
+коммитов: 112
+2aff1a9 fix(audit): разметка и карта — через parse5 и saxes, а не шаблон по строке
+49465a9 fix(audit): комментарии, XML-закрытие, лог без тела — по ревью Sol, раунд 3
+abae9e6 docs: контракт карты сайта, план аналитики ред. 3, отчёт раунда 3
+7a9ab7d fix(audit): структура карты, ложные loc в комментариях, пустые ?/# и HTML-проверка live
+f2138f1 fix(audit): корень карты и порядок атрибутов robots — по ревью Sol, раунд 2
+1c1bfe7 fix(audit): пустая карта, цель переезда и пустые ? # — по ревью Sol
+2441340 docs: обезличенный план аналитики (этап 2, шаблон) — воронка, минимизация, 30 дней, доступы
+576f53b fix(gate): canonical — query/hash/логин, base_url, настоящий sitemap, дубли и переезды
+14a5a4c fix(gate): правило canonical — в модуль, регрессионный тест, сверка с целевыми URL
+f365881 fix(site): 9 провалов site-gate — canonical на 8 страницах, favicon в манифесте
+2193328 fix(brand): ABS favicon.ico для вкладки и превью
+2a7a43f copy(order): «ваша запись» и «ваша машина» вместо «заказа»
+551d19e feat(order): кнопки Telegram и MAX на странице статуса, иконка ABS для iOS
+939c41a fix(mobile): прайс кузовного в одну колонку на телефоне; чат берёт api_base из конфига, цены словами
+
+== обратное направление: коммиты 05-site, которых нет в ветке ==
+коммитов: 0
+
+== рабочее дерево 05-site ==
+ M app.js
+ M index.html
+ M kuzov/index.html
+ M order.html
+ M privacy/index.html
+ M site-config.json
+ M styles/site.css
+ M styles/tokens.css
+?? .review/
+
+== пересечение: грязные файлы 05-site, которые ветка тоже меняла с merge base ==
+  app.js — менялись и там, и тут
+  index.html — менялись и там, и тут
+  kuzov/index.html — менялись и там, и тут
+  order.html — менялись и там, и тут
+  privacy/index.html — менялись и там, и тут
+  site-config.json — менялись и там, и тут
+  styles/site.css — менялись и там, и тут
+  styles/tokens.css — менялись и там, и тут
+
+== конфиг 05-site отличается от ветки по ключам ==
+  1d0
+  < "api_base":
+  4d2
+  < "default_og_image":
+  6,8d3
+  < "index_pages":
+  < "lead_mode":
+  < "max_bot_username":
+  10,11d4
+  < "max_placeholder":
+  < "max_profile_url":
+  15d7
+  < "site_name":
+  значения: в 05-site base_url пуст, index_allowed=false (демо-состояние), в ветке — домен прода и index_allowed=true

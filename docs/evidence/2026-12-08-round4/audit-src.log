@@ -1,0 +1,18 @@
+# прогон: 2026-12-08T05:37:01+03:00, коммит 2aff1a9760e4a746476319fe465c96dd0bd27fa4
+# команда: node tools/seo/canonical-audit.mjs
+сайт: /srv/projects/clients/abs-avtoservis/worktrees/site-demo-errors
+base_url: https://abs.maveno.ru
+sitemap: dist/sitemap.xml, 6 адресов
+
+страница                   canonical                                       sitemap          итог
+ceny/index.html            https://abs.maveno.ru/ceny/                     да               ok
+diagnostika/index.html     https://abs.maveno.ru/diagnostika/              да               ok
+index.html                 https://abs.maveno.ru/                          да               ok
+kuzov.html                 —                                               нет (переезд)    переезд, canonical не нужен
+kuzov/index.html           https://abs.maveno.ru/kuzov/                    да               ok
+order.html                 https://abs.maveno.ru/order.html                нет (служебная)  ok
+privacy/index.html         https://abs.maveno.ru/privacy/                  да               ok
+remont-hodovoy/index.html  https://abs.maveno.ru/remont-hodovoy/           да               ok
+zapis.html                 https://abs.maveno.ru/zapis.html                нет (служебная)  ok
+
+ИТОГ: PASS — canonical и sitemap сходятся с деревом сайта

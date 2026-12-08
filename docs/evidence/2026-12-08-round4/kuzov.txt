@@ -1,0 +1,38 @@
+# /kuzov/: исходник и сборка. прогон 2026-12-08T05:37:17+03:00, коммит 2aff1a9760e4a746476319fe465c96dd0bd27fa4
+# сборка: rm -rf dist && node tools/site-build.mjs (см. build.log)
+
+== ИСХОДНИК kuzov/index.html ==
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://abs.maveno.ru/kuzov/">
+
+== СБОРКА dist/kuzov/index.html ==
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://abs.maveno.ru/kuzov/">
+
+== meta robots по всем страницам index_pages (сборка) ==
+index.html                     name="robots" content="index, follow"
+ceny/index.html                name="robots" content="index, follow"
+kuzov/index.html               name="robots" content="index, follow"
+remont-hodovoy/index.html      name="robots" content="index, follow"
+diagnostika/index.html         name="robots" content="index, follow"
+privacy/index.html             name="robots" content="index, follow"
+
+== служебные страницы остаются закрытыми (сборка) ==
+zapis.html               name="robots" content="noindex, nofollow"
+order.html               name="robots" content="noindex, nofollow"
+kuzov.html               name="robots" content="noindex, nofollow"
+demo/index.html          name="robots" content="noindex, nofollow"
+404.html                 name="robots" content="noindex, nofollow"
+
+== из чего состоит расхождение исходника и сборки (kuzov/index.html) ==
+строк только в сборке: 72
+строк только в исходнике: 18
+примеры добавленного сборкой:
+> <meta name="robots" content="index, follow">
+> <meta property="og:url" content="https://abs.maveno.ru/kuzov/">
+> <meta property="og:image:secure_url" content="https://abs.maveno.ru/assets/img/og-kuzov-1200.jpg">
+> <link rel="stylesheet" href="../styles/tokens.css?v=519e673048">
+> <link rel="stylesheet" href="../styles/v10.css?v=683c248e9f">
+> <link rel="stylesheet" href="../styles/kuzov-v10.css?v=26022c68b7">
+> <link rel="stylesheet" href="../styles/leadform.css?v=126649d9b8" media="print" onload="this.media='all'">
+> <link rel="stylesheet" href="../styles/v18-visual.css?v=a9f11806fc">
