@@ -60,6 +60,21 @@ function makeSite(files, cfgOver = {}) {
 const runAudit = (site, extra = []) =>
   spawnSync(process.execPath, [audit, `--site=${site}`, ...extra], { encoding: 'utf8' });
 
+/**
+ * Собрать dist/ из файлов фикстуры — так, как его делает site-build: страницы есть,
+ * содержимое можно подменить (override) или не выпускать вовсе (omit).
+ */
+function writeDist(site, files, { override = {}, omit = [] } = {}) {
+  const dist = join(site, 'dist');
+  for (const [rel, body] of Object.entries({ ...files, ...override })) {
+    if (omit.includes(rel)) continue;
+    const full = join(dist, rel);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, body);
+  }
+  return dist;
+}
+
 // Живой прогон нельзя запускать через spawnSync: он блокирует цикл событий, и
 // локальный сервер в этом же процессе не успевает ответить (аудит висит).
 const runAuditAsync = (site, extra = []) => new Promise((resolve) => {
@@ -314,13 +329,11 @@ test('цель переезда с noindex или второй переезд �
 
 test('устаревший noindex в исходнике не валит аудит, если сборка его снимает', () => {
   // site-build переписывает meta robots из site-config: в исходнике /kuzov/ лежит
-  // старый noindex, а на сайте страница индексируется. Судим по dist.
-  const { dir, site } = makeSite(healthy({
-    'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }),
-  }));
+  // старый noindex, а на сайте страница индексируется. Судим по сборке.
+  const files = healthy({ 'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }) });
+  const { dir, site } = makeSite(files);
   try {
-    mkdirSync(join(site, 'dist', 'kuzov'), { recursive: true });
-    writeFileSync(join(site, 'dist', 'kuzov', 'index.html'), pageHtml('/kuzov/'));
+    writeDist(site, files, { override: { 'kuzov/index.html': pageHtml('/kuzov/') } });
     const res = runAudit(site);
     assert.equal(res.status, 0, res.stdout);
     assert.match(res.stdout, /ИТОГ: PASS/);
@@ -717,14 +730,103 @@ test('DTD и внешние сущности не разбираются: сод
 test('индексируемая страница, опубликованная с noindex, — провал', () => {
   // /kuzov/ объявлена индексируемой, canonical у неё верный, но сборка оставила
   // noindex: страницу не увидят, а карта её обещает.
-  const { dir, site } = makeSite(healthy());
+  const files = healthy();
+  const { dir, site } = makeSite(files);
   try {
-    // Сборка оставила страницу закрытой: в исходнике noindex, в dist — тоже.
-    mkdirSync(join(site, 'dist', 'kuzov'), { recursive: true });
-    writeFileSync(join(site, 'dist', 'kuzov', 'index.html'), pageHtml('/kuzov/', { noindex: true }));
+    writeDist(site, files, { override: { 'kuzov/index.html': pageHtml('/kuzov/', { noindex: true }) } });
     const res = runAudit(site);
     assert.equal(res.status, 1, res.stdout);
     assert.match(res.stdout, /kuzov\/index\.html: в сборке мета robots «noindex»/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+
+// ── Раунд 5: три дефекта, подтверждённые ChatGPT/Sol ─────────────────────────
+// 1) saxes сообщает «unexpected end» об оборванной конструкции, которую наше
+//    дерево не видит вовсе; подавлять это сообщение — значит пропускать битый файл.
+// 2) DOCTYPE отклоняется по событию парсера, а не «если в нём есть сущности».
+// 3) в режиме сборки canonical, robots и refresh читаются из dist, а отсутствующая
+//    страница сборки — провал, без подмены исходником.
+
+test('оборванный комментарий после закрытого корня — провал', () => {
+  // Карта корректна, но файл оборван на комментарии после </urlset>. Случай «<!-»
+  // парсер называет «unexpected end», и раньше это сообщение подавлялось — карта
+  // считалась корректной, хотя её хвост не разбирается.
+  const valid = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`]);
+  for (const [name, tail, expect] of [
+    ['комментарий без закрытия', '<!-- старый адрес', /комментарий <!-- не закрыт/],
+    ['оборванное начало комментария', '<!-', /обрывается на незавершённой конструкции/],
+    ['оборванный тег в хвосте', '<url', /обрывается на незавершённой конструкции/],
+  ]) {
+    const { dir, site } = makeSite(healthy({ 'sitemap.xml': `${valid}${tail}` }));
+    try {
+      const res = runAudit(site);
+      assert.equal(res.status, 1, `${name}: ожидался провал\n${res.stdout}`);
+      assert.match(res.stdout, expect, name);
+      assert.doesNotMatch(res.stdout, /ИТОГ: PASS/, name);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('любой DOCTYPE отклоняется — в том числе без объявленных сущностей', () => {
+  const body = (decl) => `<?xml version="1.0" encoding="UTF-8"?>\n${decl}\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`
+    + `  <url><loc>${BASE}/</loc></url>\n  <url><loc>${BASE}/ceny/</loc></url>\n  <url><loc>${BASE}/kuzov/</loc></url>\n</urlset>\n`;
+  for (const [name, decl] of [
+    ['DOCTYPE без сущностей', '<!DOCTYPE urlset>'],
+    ['DOCTYPE с внутренним подмножеством', '<!DOCTYPE urlset [<!ELEMENT urlset ANY>]>'],
+    ['DOCTYPE с внешним DTD', '<!DOCTYPE urlset SYSTEM "https://dtd.example/sitemap.dtd">'],
+  ]) {
+    const { dir, site } = makeSite(healthy({ 'sitemap.xml': body(decl) }));
+    try {
+      const res = runAudit(site);
+      assert.equal(res.status, 1, `${name}: ожидался провал\n${res.stdout}`);
+      assert.match(res.stdout, /DOCTYPE не допускается/, name);
+      assert.doesNotMatch(res.stdout, /ИТОГ: PASS/, name);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
+});
+
+test('ошибочный canonical в сборке валит аудит, даже если исходник верен', () => {
+  // Исходник /kuzov/index.html несёт правильный canonical, а сборка — чужой путь.
+  // Аудит обязан читать canonical из dist: публикуется сборка.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { override: { 'kuzov/index.html': pageHtml('/kuzov-old/') } });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\/index\.html: canonical .*\/kuzov-old\/ не совпадает с путём \/kuzov\//);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('страницы сборки нет — провал без подмены исходником', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { omit: ['kuzov/index.html'] });
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\/index\.html: нет файла сборки dist\/kuzov\/index\.html/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--dist без каталога сборки — провал, а не тихая проверка исходников', () => {
+  const { dir, site } = makeSite(healthy());
+  try {
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /dist\/ не найден/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

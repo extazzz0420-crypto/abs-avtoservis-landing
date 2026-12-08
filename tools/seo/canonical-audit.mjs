@@ -18,11 +18,17 @@
 //      noindex и canonical индексируемых страниц. Запросы выполняются только на хост
 //      base_url — посторонние адреса из карты не запрашиваются.
 //
-//   node tools/seo/canonical-audit.mjs [--site=<путь>] [--sitemap=<файл>] [--live] [--json]
+//   node tools/seo/canonical-audit.mjs [--site=<путь>] [--sitemap=<файл>] [--live] [--dist] [--json]
 //     --sitemap=<файл>  проверить конкретный файл карты (например dist/sitemap.xml)
 //     --live            взять карту с ${base}/sitemap.xml (нужна сеть, только чтение)
+//     --dist            проверить сборку: canonical, meta robots и meta refresh читаются
+//                       только из dist/, отсутствующий файл сборки — провал
 //   Без --sitemap берётся dist/sitemap.xml, затем sitemap.xml рядом с сайтом.
 //   Код 1 — есть расхождения или карта не найдена: молча пропускать проверку нельзя.
+//
+// Режим проверки выбирается по наличию dist/: если сборка есть (или задан --dist),
+// всё, что попадёт в поиск, читается из dist/. Каталог сборки без страницы — ошибка,
+// а не повод взять исходник: исходник держится закрытым по умолчанию.
 //
 // Аудит ничего не меняет: только читает файлы (и, с --live, сайт).
 
@@ -65,26 +71,54 @@ const redirectRows = [];
 // Первый проход: текст и состояние каждой страницы (индексируется / переезд).
 // Нужен заранее, потому что переезд обязан проверять цель, которая может идти
 // в обходе позже него.
-// Индексируемость судим по опубликованной версии: site-build переписывает
-// meta robots из site-config, поэтому в исходнике может лежать устаревший
-// noindex, которого на сайте нет. Если dist/ есть — берём его.
+//
+// Режим проверки. Если сборка есть (dist/ или --dist), canonical, meta robots и
+// meta refresh читаются ТОЛЬКО из dist/: публикуется именно сборка, а исходник
+// держится закрытым по умолчанию и canonical в него подставляет та же сборка.
+// Отсутствующая страница сборки — провал, а не повод прочитать исходник: иначе
+// аудит подтверждал бы индексируемость файла, которого на сайте нет.
+const distDir = join(site, 'dist');
+const distFlag = argv.includes('--dist');
+const distMode = distFlag || existsSync(distDir);
+const distRel = relative(site, distDir).split('\\').join('/') || 'dist';
+if (distFlag && !existsSync(distDir)) {
+  problems.push(`${distRel}/ не найден: проверять сборку нечего, а исходником она не подменяется — сначала node tools/site-build.mjs`);
+}
+
 const htmlByPage = new Map();
 const stateByPage = new Map();
 for (const page of pages) {
-  const html = readFileSync(join(site, page), 'utf8');
-  htmlByPage.set(page, html);
-  const distPage = join(site, 'dist', page);
-  const served = existsSync(distPage) ? readFileSync(distPage, 'utf8') : html;
+  let served = readFileSync(join(site, page), 'utf8');
+  if (distMode) {
+    const distPage = join(distDir, page);
+    if (existsSync(distPage)) {
+      served = readFileSync(distPage, 'utf8');
+    } else {
+      served = null;
+      problems.push(`${page}: нет файла сборки ${distRel}/${page} — в режиме проверки сборки исходник её не заменяет`);
+    }
+  }
+  htmlByPage.set(page, served);
   stateByPage.set(page, {
-    noindex: hasNoindex(served),
-    redirect: Boolean(readRefresh(html)),
-    robotsSource: existsSync(distPage) ? 'dist' : 'источник',
+    noindex: served === null ? false : hasNoindex(served),
+    redirect: served === null ? false : Boolean(readRefresh(served)),
   });
 }
 
 // ── Страницы: canonical, переезды, robots ──────────────────────────────────
 for (const page of pages) {
   const html = htmlByPage.get(page);
+  // Страницы сборки нет — провал уже записан; дальше по ней судить нечего.
+  if (html === null) {
+    rows.push({
+      page,
+      href: '—',
+      expected: (base || '') + expectedCanonicalPath(page),
+      issue: 'нет в сборке',
+      sitemap: indexSet.has(page) ? 'да' : 'нет (служебная)',
+    });
+    continue;
+  }
   const state = stateByPage.get(page);
   const hrefs = canonicalHrefs(html);
   const href = hrefs.length ? hrefs[0] : null;
@@ -99,9 +133,9 @@ for (const page of pages) {
 
   // Индексируемая страница не должна быть закрыта: иначе сайт сам публикует
   // noindex на странице, которую объявил индексируемой и обещал в карте.
-  // Судим по опубликованной сборке: в исходнике robots закрыт по умолчанию
+  // Проверяется только сборка: в исходнике robots закрыт по умолчанию
   // (демо-состояние), а открывает страницы site-build по index_pages.
-  if (indexSet.has(page) && noindex && state.robotsSource === 'dist') {
+  if (distMode && indexSet.has(page) && noindex) {
     problems.push(`${page}: в сборке мета robots «noindex», хотя страница в index_pages — поиск её не увидит`);
   }
 
@@ -261,6 +295,7 @@ if (live && base && sitemapUrls.length) {
 if (asJson) {
   console.log(JSON.stringify({
     site, base, baseIssue: brokenBase,
+    mode: distMode ? `dist:${distRel}` : 'source',
     sitemap: { source: sitemapSource, urls: sitemapUrls },
     rows, redirects: redirectRows, duplicates, problems,
   }, null, 2));
@@ -268,6 +303,7 @@ if (asJson) {
   const w = (s, n) => String(s).padEnd(n);
   console.log(`сайт: ${site}`);
   console.log(`base_url: ${base || '—'}${brokenBase ? ` (ошибка: ${brokenBase})` : ''}`);
+  console.log(`проверка: ${distMode ? `сборка ${distRel}/` : 'исходники (сборки нет)'}`);
   console.log(`sitemap: ${sitemapSource}${sitemapUrls.length ? `, ${sitemapUrls.length} адресов` : ''}\n`);
   console.log(`${w('страница', 26)} ${w('canonical', 47)} ${w('sitemap', 16)} итог`);
   for (const r of rows) {
@@ -275,7 +311,9 @@ if (asJson) {
       ? 'ok'
       : r.issue === 'redirect'
         ? 'переезд, canonical не нужен'
-        : 'ОШИБКА: ' + r.issue;
+        : r.issue === 'нет в сборке'
+          ? 'ОШИБКА: нет файла сборки'
+          : 'ОШИБКА: ' + r.issue;
     console.log(`${w(r.page, 26)} ${w(r.href, 47)} ${w(r.sitemap, 16)} ${verdict}`);
   }
   const missing = indexPages.filter((p) => !pages.includes(p));
