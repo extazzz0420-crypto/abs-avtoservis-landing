@@ -1,0 +1,13 @@
+манифест: 144 файлов, расхождений 0
+site-gate: проверок 3148, страниц 8, сайт .
+состояние: index_allowed=да, max_enabled=нет, max_profile_url=—, lead_mode=api, api_base=https://hub.tail0bf343.ts.net:8443/api/abs/v1, base_url=https://abs.maveno.ru
+copy.md: content/copy.md
+
+предупреждения (5):
+  · index.html: «позвоните» всего 2 (CTA 1), остальное — в прозе; бюджет считает CTA
+  · ceny/index.html: «позвоните» всего 3 (CTA 2), остальное — в прозе; бюджет считает CTA
+  · kuzov/index.html: «позвоните» всего 3 (CTA 2), остальное — в прозе; бюджет считает CTA
+  · remont-hodovoy/index.html: «позвоните» всего 3 (CTA 2), остальное — в прозе; бюджет считает CTA
+  · diagnostika/index.html: «позвоните» всего 3 (CTA 2), остальное — в прозе; бюджет считает CTA
+
+приёмка пройдена
