@@ -1454,3 +1454,56 @@ test('в сборке noindex цели переезда по-прежнему п
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+// ── Раунд 9: карта считается здоровой только при 200 ────────────────────────
+// Sol: `res.ok` принимал HTTP 203 с валидной картой — exit 0 без диагностики.
+const sitemapServer = async (status) => {
+  const { createServer } = await import('node:http');
+  const port = 22000 + Math.floor(Math.random() * 500);
+  const base = `http://127.0.0.1:${port}`;
+  const xml = sitemapXml([`${base}/`, `${base}/ceny/`, `${base}/kuzov/`]);
+  const server = createServer((req, res) => {
+    if (req.url === '/sitemap.xml') {
+      res.writeHead(status, { 'content-type': 'application/xml' });
+      res.end(xml);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(pageAt(base, req.url));
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  return { base, server };
+};
+
+test('--live: карта отвечает 203 с валидным телом — провал, не PASS', async () => {
+  const { base, server } = await sitemapServer(203);
+  const files = liveSite(base);
+  const { dir, site } = makeSite(files, { base_url: base });
+  try {
+    writeDist(site, files);
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, new RegExp(`--live: sitemap\\.xml по адресу ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml отвечает 203`));
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
+
+test('--live: карта отвечает 200 — PASS остаётся', async () => {
+  const { base, server } = await sitemapServer(200);
+  const files = liveSite(base);
+  const { dir, site } = makeSite(files, { base_url: base });
+  try {
+    writeDist(site, files);
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});

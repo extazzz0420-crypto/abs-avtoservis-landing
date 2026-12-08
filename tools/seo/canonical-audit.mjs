@@ -450,7 +450,9 @@ if (live) {
       const { res, text: xml } = await fetchText(url);
       const liveSource = `${url} (${res.status})`;
       sitemapSource = sitemapSource === '—' ? liveSource : `${sitemapSource} + ${liveSource}`;
-      if (!res.ok) problems.push(`--live: sitemap.xml по адресу ${url} отвечает ${res.status}`);
+      // Карта считается здоровой только при ровно 200: 203 и любой другой 2xx —
+      // не тот ответ, по которому можно подтверждать публикацию (дефект раунда 8).
+      if (res.status !== 200) problems.push(`--live: sitemap.xml по адресу ${url} отвечает ${res.status}`);
       else sitemapChecks.push({ label: '--live: ', xml });
     } catch (e) {
       const liveSource = `${url} (ошибка)`;
