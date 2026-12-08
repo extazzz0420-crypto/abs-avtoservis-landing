@@ -18,6 +18,19 @@ function initHeader() {
   const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24);
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+
+  // Мобильное меню — нативный <details>: закрываем после выбора раздела,
+  // иначе панель остаётся открытой поверх страницы.
+  const menu = header.querySelector('.hd__menu');
+  if (menu) {
+    menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { menu.open = false; }));
+    document.addEventListener('click', (e) => {
+      if (menu.open && !menu.contains(e.target)) menu.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')?.focus(); }
+    });
+  }
 }
 
 /* ── появление секций ───────────────────────────────────────────────── */
