@@ -1,0 +1,35 @@
+Регрессии раунда 5: код 933df1f против исправленного.
+
+Как получено (обе команды — в worktree site-demo-errors):
+
+  rm -rf /tmp/abs-old && mkdir -p /tmp/abs-old
+  cp -r tools package.json site-config.json /tmp/abs-old/
+  ln -s "$PWD/node_modules" /tmp/abs-old/node_modules
+  git show 933df1f:tools/lib/sitemap.mjs        > /tmp/abs-old/tools/lib/sitemap.mjs
+  git show 933df1f:tools/seo/canonical-audit.mjs > /tmp/abs-old/tools/seo/canonical-audit.mjs
+  cd /tmp/abs-old && node --test --test-concurrency=1 tools/seo/canonical-audit.test.mjs
+
+Новые тесты лежат в текущем дереве, старый код — восстановлен из 933df1f; поэтому на старом
+коде новые проверки обязаны падать, а на новом — проходить.
+
+
+=== КОД 933df1f (до исправления) ===
+
+ℹ tests 39
+ℹ pass 34
+ℹ fail 5
+
+✖ оборванный комментарий после закрытого корня — провал
+✖ любой DOCTYPE отклоняется — в том числе без объявленных сущностей
+✖ ошибочный canonical в сборке валит аудит, даже если исходник верен
+✖ страницы сборки нет — провал без подмены исходником
+✖ --dist без каталога сборки — провал, а не тихая проверка исходников
+
+
+=== ИСПРАВЛЕННЫЙ КОД (текущее дерево) ===
+
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+
+Полный вывод исправленного дерева — tests.log (108 тестов: 69 demo-errors + 39 seo).
