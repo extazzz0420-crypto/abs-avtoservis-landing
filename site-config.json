@@ -3,6 +3,9 @@
   "base_url": "https://abs.maveno.ru",
   "index_allowed": true,
   "site_name": "АБС-Автосервис",
+  "redirect_pages": {
+    "kuzov.html": "kuzov/index.html"
+  },
   "index_pages": [
     "index.html",
     "ceny/index.html",

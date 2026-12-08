@@ -62,6 +62,12 @@ const base = (cfg.base_url || '').replace(/\/$/, '') || null;
 const indexPages = cfg.index_pages || [];
 const indexSet = new Set(indexPages);
 const indexAllowed = cfg.index_allowed === true;
+// Legacy-переезды заданы явно: назначение страницы не выводится из того, что в ней
+// случайно нашлось. Иначе обычная noindex-страница с self-canonical на месте переезда
+// проходила как «ok» — дефект ревью раунда 6.
+const redirectPages = (cfg.redirect_pages && typeof cfg.redirect_pages === 'object' && !Array.isArray(cfg.redirect_pages))
+  ? cfg.redirect_pages
+  : {};
 
 const brokenBase = baseIssue(base);
 
@@ -136,6 +142,15 @@ if (distMode && distExists) {
 // В режиме исходников (сборки нет) — дерево источника без служебных каталогов.
 const pages = distMode ? distHtml : sourcePages;
 
+// Объявленный переезд обязан существовать в проверяемом наборе. Иначе ключ
+// redirect_pages, которого в сборке нет (страницу убрали из dist и манифеста, или
+// опечатка в имени), молча отключал бы проверку: переезда нет — и аудит молчит.
+for (const key of Object.keys(redirectPages)) {
+  if (!pages.includes(key)) {
+    problems.push(`${key}: объявлен legacy-переездом в site-config.json, но ${distMode ? `в сборке ${distRel}/ такой страницы нет` : 'такой страницы нет среди страниц сайта'}`);
+  }
+}
+
 const htmlByPage = new Map();
 const stateByPage = new Map();
 for (const page of pages) {
@@ -182,6 +197,14 @@ for (const page of pages) {
     }
   }
 
+  // Назначение из конфига: страница обязана быть переездом, а не просто закрытой.
+  const expectedRedirect = Object.prototype.hasOwnProperty.call(redirectPages, page)
+    ? String(redirectPages[page])
+    : null;
+  if (expectedRedirect !== null && !refresh) {
+    problems.push(`${page}: по site-config.json это legacy-переезд на ${expectedRedirect}, а в сборке обычная страница без meta refresh`);
+  }
+
   if (refresh) {
     // Переезд не индексируется: canonical ему не нужен, noindex обязателен,
     // а цель переезда — живая индексируемая страница. Раньше эти три вещи не проверялись.
@@ -203,6 +226,12 @@ for (const page of pages) {
     else if (!indexSet.has(resolved)) problems.push(`${page}: переезд ведёт на ${resolved}, но эта страница не индексируется`);
     else if (stateByPage.get(resolved)?.redirect) problems.push(`${page}: переезд ведёт на ${resolved}, а это ещё один переезд`);
     else if (stateByPage.get(resolved)?.noindex) problems.push(`${page}: переезд ведёт на ${resolved}, а там noindex — цель закрыта от индекса`);
+
+    if (expectedRedirect !== null) {
+      const wantRaw = expectedRedirect.replace(/^\/+/, '').replace(/\/+$/, '');
+      const wantPage = wantRaw === '' ? 'index.html' : (wantRaw.endsWith('.html') ? wantRaw : `${wantRaw}/index.html`);
+      if (resolved !== wantPage) problems.push(`${page}: переезд ведёт на ${resolved}, а по site-config.json должен на ${wantPage}`);
+    }
 
     redirectRows.push({ page, target: resolved, href: href || null });
     rows.push({ page, href: href || '—', expected: '—', issue: 'redirect', sitemap: 'нет (переезд)' });
@@ -307,40 +336,52 @@ const sitemapFile = (() => {
 
 let sitemapSource = '—';
 let sitemapText = '';
-let sitemapChecked = false;
-if (live) {
-  if (!base) {
-    problems.push('--live без base_url: некуда идти за картой сайта');
-  } else {
-    const res = await fetch(`${base}/sitemap.xml`, { redirect: 'error' });
-    sitemapSource = `${base}/sitemap.xml (${res.status})`;
-    sitemapChecked = true;
-    if (!res.ok) problems.push(`sitemap.xml по адресу ${base}/sitemap.xml отвечает ${res.status}`);
-    else sitemapText = await res.text();
-  }
-} else if (sitemapFile) {
+const sitemapChecks = [];
+
+// Локальная карта проверяется всегда, а в режиме сборки она ещё и обязательна:
+// --live добавляет сетевую проверку, а не заменяет локальную. Иначе публикация
+// без карты проходила бы по карте из сети — дефект ревью раунда 6.
+if (sitemapFile) {
   sitemapSource = relative(site, sitemapFile) || sitemapFile;
   sitemapText = readFileSync(sitemapFile, 'utf8');
-  sitemapChecked = true;
+  sitemapChecks.push({ label: '', xml: sitemapText });
 } else if (sitemapArg) {
   // Путь вне dist/ или не фактическая карта сборки уже назван провалом выше;
   // второй, более общий текст не добавляем.
 } else if (distMode && !sitemapRejected) {
   problems.push(`в режиме сборки ${distRel}/sitemap.xml не найден: карта из исходников сборку не заменяет — пересобери (node tools/site-build.mjs) или передай --sitemap=<файл>`);
-} else if (!sitemapRejected) {
+} else if (!sitemapRejected && !live) {
+  // --live без локальной карты — не провал сам по себе: карту даёт сервер. Ветка
+  // выше (режим сборки) остаётся провалом и с --live: публикация без карты — дефект.
   problems.push('sitemap.xml не найден: нет ни dist/sitemap.xml, ни sitemap.xml рядом с сайтом. Передай --sitemap=<файл> или --live');
 }
 
-const sitemapUrls = parseSitemap(sitemapText);
-// Проверяем содержимое, даже если файл пустой: пустая карта — это провал, а не «проверять нечего».
-if (sitemapChecked) {
+if (live) {
+  if (!base) {
+    problems.push('--live без base_url: некуда идти за картой сайта');
+  } else {
+    const res = await fetch(`${base}/sitemap.xml`, { redirect: 'error' });
+    const liveSource = `${base}/sitemap.xml (${res.status})`;
+    sitemapSource = sitemapSource === '—' ? liveSource : `${sitemapSource} + ${liveSource}`;
+    if (!res.ok) problems.push(`sitemap.xml по адресу ${base}/sitemap.xml отвечает ${res.status}`);
+    else sitemapChecks.push({ label: '--live: ', xml: await res.text() });
+  }
+}
+
+// Живую проверку ведём по адресам той карты, что отдаёт сервер; без --live — по локальной.
+const sitemapUrls = parseSitemap(live
+  ? (sitemapChecks.find((c) => c.label)?.xml ?? '')
+  : sitemapText);
+// Проверяем содержимое каждой карты, даже если файл пустой: пустая карта — это
+// провал, а не «проверять нечего». Сетевая карта помечается префиксом --live.
+for (const check of sitemapChecks) {
   problems.push(...sitemapProblems({
-    xml: sitemapText,
+    xml: check.xml,
     base,
     pages,
     indexPages,
     redirectPages: redirectRows.map((r) => r.page),
-  }));
+  }).map((p) => (check.label ? check.label + p : p)));
 }
 
 // ── Живая проверка: карта ведёт на реально доступные индексируемые страницы ──

@@ -1132,3 +1132,175 @@ test('--sitemap на фактическую карту сборки с ./ в п�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+// ── Раунд 6, правка 3: локальная карта при --live и явное назначение переезда ──
+// Два дефекта вердикта Sol на becac7d: (а) с --live локальная карта не читалась
+// вовсе, поэтому сборка без карты проходила по карте из сети; (б) проверка переезда
+// включалась только при найденном meta refresh, поэтому обычная noindex-страница с
+// self-canonical на месте kuzov.html проходила как «ok».
+
+const redirectCfg = { redirect_pages: { 'kuzov.html': 'kuzov/index.html' } };
+
+test('legacy-переезд заменён обычной страницей — провал', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files, redirectCfg);
+  try {
+    writeDist(site, files, {
+      override: {
+        'kuzov.html': pageHtml('/kuzov.html', { noindex: true }), // нет meta refresh
+      },
+    });
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.html: по site-config\.json это legacy-переезд на kuzov\/index\.html, а в сборке обычная страница без meta refresh/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('legacy-переезд ведёт не туда — провал', () => {
+  const files = healthy({ 'kuzov.html': redirectHtml({ target: 'ceny/' }) });
+  const { dir, site } = makeSite(files, redirectCfg);
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.html: переезд ведёт на ceny\/index\.html, а по site-config\.json должен на kuzov\/index\.html/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ── --live: локальная карта проверяется всегда, сеть добавляется сверху ──────
+const pageAt = (base, path, { noindex = false, canonical = true } = {}) => `<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>t</title>
+<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow'}">
+${canonical ? `<link rel="canonical" href="${base}${path}">` : ''}
+</head><body><h1>t</h1></body></html>`;
+
+const liveSite = (base) => ({
+  'index.html': pageAt(base, '/'),
+  'ceny/index.html': pageAt(base, '/ceny/'),
+  'kuzov/index.html': pageAt(base, '/kuzov/'),
+  'kuzov.html': redirectHtml(),
+  'zapis.html': pageAt(base, '/zapis.html', { noindex: true }),
+  'sitemap.xml': sitemapXml([`${base}/`, `${base}/ceny/`, `${base}/kuzov/`]),
+});
+
+const liveServer = async (base) => {
+  const { createServer } = await import('node:http');
+  const port = Number(new URL(base).port);
+  const xml = sitemapXml([`${base}/`, `${base}/ceny/`, `${base}/kuzov/`]);
+  const server = createServer((req, res) => {
+    if (req.url === '/sitemap.xml') {
+      res.writeHead(200, { 'content-type': 'application/xml' });
+      res.end(xml);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(pageAt(base, req.url));
+  });
+  await new Promise((r) => server.listen(port, '127.0.0.1', r));
+  return server;
+};
+
+const withLiveSite = async (fn) => {
+  const port = 20000 + Math.floor(Math.random() * 900);
+  const base = `http://127.0.0.1:${port}`;
+  const server = await liveServer(base);
+  const files = liveSite(base);
+  const { dir, site } = makeSite(files, { base_url: base, ...redirectCfg });
+  try {
+    await fn({ site, files, base });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+};
+
+test('--dist --live без локальной карты — провал, сеть её не заменяет', async () => {
+  await withLiveSite(async ({ site, files }) => {
+    writeDist(site, files, { omit: ['sitemap.xml'] });
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /в режиме сборки dist\/sitemap\.xml не найден/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  });
+});
+
+test('--dist --live с испорченной локальной картой — провал при здоровой сети', async () => {
+  await withLiveSite(async ({ site, files }) => {
+    writeDist(site, files, {
+      override: { 'sitemap.xml': sitemapXml(['https://other.example/', 'https://other.example/ceny/']) },
+    });
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    assert.match(res.stdout, /sitemap\.xml: https:\/\/other\.example\/ — чужой хост/);
+  });
+});
+
+test('--dist --live с исправной локальной картой — PASS, проверены обе', async () => {
+  await withLiveSite(async ({ site, files, base }) => {
+    writeDist(site, files);
+    const res = await runAuditAsync(site, ['--dist', '--live']);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.match(res.stdout, new RegExp(`sitemap: dist/sitemap\\.xml \\+ ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml \\(200\\)`));
+  });
+});
+
+test('объявленный переезд убран из сборки и манифеста — провал', () => {
+  // Ключ redirect_pages, которого нет в проверяемом наборе, молча отключал бы
+  // проверку: страницу убрали — и аудит молчит. Манифест правится здесь же, чтобы
+  // дефект ловился именно проверкой контракта, а не расхождением состава.
+  const files = healthy();
+  const { dir, site } = makeSite(files, redirectCfg);
+  try {
+    writeDist(site, files, {
+      omit: ['kuzov.html'],
+      manifest: Object.keys(files).filter((k) => k !== 'kuzov.html'),
+    });
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.html: объявлен legacy-переездом в site-config\.json, но в сборке dist\/ такой страницы нет/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('опечатка в ключе redirect_pages — провал, а не тихое отключение проверки', () => {
+  const files = healthy();
+  const { dir, site } = makeSite(files, { redirect_pages: { 'kuzov.htm': 'kuzov/index.html' } });
+  try {
+    writeDist(site, files);
+    const res = runAudit(site, ['--dist']);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /kuzov\.htm: объявлен legacy-переездом в site-config\.json, но в сборке dist\/ такой страницы нет/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--live без сборки и без локальной карты — PASS: карту даёт сервер', async () => {
+  // Обратная сторона правки: --live сам по себе не требует локальной карты, иначе
+  // документированная команда падала бы в чистом клоне (dist/ в .gitignore).
+  const port = 20900 + Math.floor(Math.random() * 900);
+  const base = `http://127.0.0.1:${port}`;
+  const server = await liveServer(base);
+  const files = liveSite(base);
+  const { dir, site } = makeSite(files, { base_url: base, ...redirectCfg });
+  try {
+    rmSync(join(site, 'sitemap.xml')); // ни сборки, ни карты рядом
+    const res = await runAuditAsync(site, ['--live']);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.match(res.stdout, new RegExp(`sitemap: ${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/sitemap\\.xml \\(200\\)`));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    server.closeAllConnections?.();
+    await new Promise((r) => server.close(r));
+  }
+});
