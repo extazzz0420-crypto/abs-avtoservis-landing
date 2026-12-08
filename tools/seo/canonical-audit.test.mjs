@@ -1002,3 +1002,38 @@ test('в режиме сборки нет dist/sitemap.xml — провал, к�
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test('--sitemap вне сборки — провал: флаг не отменяет запрет подмены', () => {
+  // Найдено ревью Sol: в режиме сборки без dist/sitemap.xml вызов
+  // `--dist --sitemap=sitemap.xml` читал карту из исходников и давал PASS —
+  // ровно та подмена, которую режим запрещает.
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    writeDist(site, files, { omit: ['sitemap.xml'] }); // в сборке карты нет, в исходниках есть
+    const res = runAudit(site, ['--dist', `--sitemap=${join(site, 'sitemap.xml')}`]);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /--sitemap=.*вне dist\/: в режиме сборки карта берётся только из сборки/);
+    assert.match(res.stdout, /РАСХОЖДЕНИЯ \(1\)/);
+    assert.doesNotMatch(res.stdout, /ИТОГ: PASS/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('--sitemap внутри сборки работает и даёт PASS', () => {
+  // Явный путь разрешён, когда он указывает на файл сборки: так идут прогоны
+  // доказательств (--sitemap=dist/sitemap.xml).
+  const files = healthy();
+  const { dir, site } = makeSite(files);
+  try {
+    const dist = writeDist(site, files);
+    const res = runAudit(site, ['--dist', `--sitemap=${join(dist, 'sitemap.xml')}`]);
+    assert.equal(res.status, 0, res.stdout);
+    assert.match(res.stdout, /ИТОГ: PASS/);
+    assert.match(res.stdout, /sitemap: dist\/sitemap\.xml, 3 адресов/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
