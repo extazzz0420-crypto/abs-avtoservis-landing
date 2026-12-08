@@ -29,7 +29,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex } from '../lib/canonical.mjs';
+import { expectedCanonicalPath, canonicalIssue, canonicalProblemText, baseIssue, hasNoindex, readCanonical, stripComments } from '../lib/canonical.mjs';
 import { sitemapProblems, duplicateCanonicals, parseSitemap } from '../lib/sitemap.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -86,9 +86,9 @@ for (const page of pages) {
 for (const page of pages) {
   const html = htmlByPage.get(page);
   const state = stateByPage.get(page);
-  const tag = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
-  const href = tag && (tag[0].match(/href=["']([^"']+)["']/i) || [])[1];
-  const refresh = html.match(/<meta[^>]+http-equiv=["']refresh["'][^>]*>/i);
+  const clean = stripComments(html);
+  const href = readCanonical(html);
+  const refresh = clean.match(/<meta\b[^>]*http-equiv\s*=\s*["']?refresh["']?[^>]*>/i);
   const noindex = state.noindex;
 
   if (refresh) {
@@ -234,8 +234,7 @@ if (live && base && sitemapUrls.length) {
     // Цель переезда canonical не несёт — у неё проверяются только indices выше.
     const page = pageByPath.get(target.pathname);
     if (!page || !indexSet.has(page)) continue;
-    const tag = html.match(/<link[^>]+rel=["']canonical["'][^>]*>/i);
-    const href = tag && (tag[0].match(/href=["']([^"']+)["']/i) || [])[1];
+    const href = readCanonical(html);
     const issue = canonicalIssue(href, page, base);
     if (issue) problems.push(`--live: ${url} — ${canonicalProblemText(issue, { page, href, base })}`);
   }

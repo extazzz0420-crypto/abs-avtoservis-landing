@@ -519,3 +519,75 @@ test('--live: адреса на чужом хосте из карты не за�
     await new Promise((r) => foreign.close(r));
   }
 });
+
+test('canonical в HTML-комментарии не считается разметкой', () => {
+  const page = (body) => `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name="robots" content="index, follow">
+${body}
+</head><body><h1>t</h1></body></html>`;
+  // 1) canonical только в комментарии — его нет
+  const hidden = makeSite(healthy({
+    'ceny/index.html': page(`<!-- <link rel="canonical" href="${BASE}/ceny/"> -->`),
+  }));
+  try {
+    const res = runAudit(hidden.site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /ceny\/index\.html: нет canonical/);
+  } finally {
+    rmSync(hidden.dir, { recursive: true, force: true });
+  }
+  // 2) в комментарии «правильный», в разметке — чужой путь: побеждает разметка
+  const wrong = makeSite(healthy({
+    'ceny/index.html': page(`<!-- <link rel="canonical" href="${BASE}/ceny/"> -->
+<link rel="canonical" href="${BASE}/wrong/">`),
+  }));
+  try {
+    const res = runAudit(wrong.site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /не совпадает с путём \/ceny\//);
+  } finally {
+    rmSync(wrong.dir, { recursive: true, force: true });
+  }
+});
+
+test('robots noindex без кавычек и адрес карты в комментарии', () => {
+  // meta без кавычек — тот же запрет
+  const bare = makeSite(healthy({
+    'kuzov/index.html': `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
+<title>t</title><meta name=robots content=noindex>
+<link rel=canonical href="${BASE}/kuzov/">
+</head><body><h1>t</h1></body></html>`,
+  }));
+  try {
+    const res = runAudit(bare.site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /а там noindex/);
+  } finally {
+    rmSync(bare.dir, { recursive: true, force: true });
+  }
+
+  // <loc> внутри комментария — не адрес карты, лишней страницы быть не должно
+  const commented = makeSite(healthy({
+    'sitemap.xml': sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`])
+      .replace('</urlset>', `  <!-- <url><loc>${BASE}/net-takoy/</loc></url> -->\n</urlset>`),
+  }));
+  try {
+    const res = runAudit(commented.site);
+    assert.equal(res.status, 0, res.stdout);
+  } finally {
+    rmSync(commented.dir, { recursive: true, force: true });
+  }
+});
+
+test('закрывающий тег карты с мусором — провал до проверки адресов', () => {
+  const broken = sitemapXml([`${BASE}/`, `${BASE}/ceny/`, `${BASE}/kuzov/`])
+    .replace('</urlset>', '</urlset invalid>');
+  const { dir, site } = makeSite(healthy({ 'sitemap.xml': broken }));
+  try {
+    const res = runAudit(site);
+    assert.equal(res.status, 1, res.stdout);
+    assert.match(res.stdout, /лишними символами/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

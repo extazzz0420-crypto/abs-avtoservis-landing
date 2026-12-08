@@ -119,11 +119,34 @@ export function canonicalProblemText(issue, { page, href, base } = {}) {
  * запрет, что `<meta name="robots" content="noindex">`. Раньше проверка требовала
  * name перед noindex и такой тег пропускала.
  */
+export function stripComments(html) {
+  return String(html ?? '').replace(/<!--[\s\S]*?-->/g, '');
+}
+
+/**
+ * Есть ли у страницы meta robots noindex.
+ * Порядок атрибутов не важен, кавычки не обязательны: `<meta content="noindex" name="robots">`
+ * и `<meta name=robots content=noindex>` — тот же запрет. Комментарии отбрасываются:
+ * «canonical только в комментарии» — это отсутствие canonical, а не разметка.
+ */
 export function hasNoindex(html) {
-  for (const m of String(html).matchAll(/<meta\b[^>]*>/gi)) {
+  for (const m of stripComments(html).matchAll(/<meta\b[^>]*>/gi)) {
     const tag = m[0];
-    if (!/\bname\s*=\s*["']robots["']/i.test(tag)) continue;
+    if (!/\bname\s*=\s*["']?robots["']?/i.test(tag)) continue;
     if (/\bnoindex\b/i.test(tag)) return true;
   }
   return false;
+}
+
+/** rel=canonical из настоящей разметки (последний, если тегов несколько). */
+export function readCanonical(html) {
+  const clean = stripComments(html);
+  let href = null;
+  for (const m of clean.matchAll(/<link\b[^>]*>/gi)) {
+    const tag = m[0];
+    if (!/\brel\s*=\s*["']?canonical["']?/i.test(tag)) continue;
+    const h = tag.match(/\bhref\s*=\s*["']?([^"'\s>]+)/i);
+    if (h) href = h[1];
+  }
+  return href;
 }

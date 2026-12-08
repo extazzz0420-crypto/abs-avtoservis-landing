@@ -41,7 +41,7 @@ const bare = (name) => String(name).split(':').pop().toLowerCase();
  */
 function parseTree(raw) {
   const problems = [];
-  const text = raw.replace(/^\uFEFF/, '').replace(/<\?[\s\S]*?\?>/g, '');
+  const text = raw.replace(/^\uFEFF/, '').replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '');
   const roots = [];
   const stack = [];
   const tagRe = /<(\/?)([A-Za-z_][\w.:-]*)([^>]*?)(\/?)>/g;
@@ -79,6 +79,11 @@ function parseTree(raw) {
       continue;
     }
 
+    // Закрывающий тег не может нести атрибуты: `</urlset invalid>` — синтаксическая
+    // ошибка, её надо назвать до проверки адресов, а не глотать.
+    if (attrs.trim()) {
+      problems.push(`sitemap.xml: закрывающий тег </${name}${attrs}> с лишними символами — XML некорректен`);
+    }
     // Закрывающий тег: либо закрывает верхний элемент, либо (при расхождении)
     // закрывает ближайший одноимённый — с явной ошибкой. Молча глотать нельзя.
     const names = stack.map((n) => n.name);
