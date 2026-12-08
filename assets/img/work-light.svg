@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 680" width="820" height="680">
+  <!-- Work Light: original vector study. Generic vehicle and imagined bay. -->
+  <defs>
+    <linearGradient id="room" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#1d3553"/><stop offset=".68" stop-color="#0a1c33"/><stop offset="1" stop-color="#06172d"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#10253f"/><stop offset="1" stop-color="#263d57"/>
+    </linearGradient>
+    <linearGradient id="beam" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#c6d9e8" stop-opacity=".41"/><stop offset=".8" stop-color="#9fb9d7" stop-opacity=".075"/><stop offset="1" stop-color="#a6bad2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hood" x1=".2" x2=".72" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#8d9eb0"/><stop offset=".18" stop-color="#526779"/><stop offset=".52" stop-color="#a1b3c2"/><stop offset=".78" stop-color="#c1ccd6"/><stop offset="1" stop-color="#62788d"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".18" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#9baebd"/><stop offset=".11" stop-color="#496378"/><stop offset=".25" stop-color="#233951"/><stop offset=".9" stop-color="#14283c"/><stop offset="1" stop-color="#566b7a"/>
+    </linearGradient>
+    <linearGradient id="fascia" x2=".16" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#617589"/><stop offset=".29" stop-color="#34495d"/><stop offset=".58" stop-color="#667d92"/><stop offset=".86" stop-color="#30465d"/><stop offset="1" stop-color="#121f31"/>
+    </linearGradient>
+    <linearGradient id="light" x2="1" y2=".85" gradientUnits="objectBoundingBox">
+      <stop stop-color="#dae5ec"/><stop offset=".33" stop-color="#f2f4f7"/><stop offset="1" stop-color="#9eb4c9"/>
+    </linearGradient>
+    <pattern id="mesh" width="14" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 3.5 3.5 0h7L14 3.5 10.5 7h-7Z" fill="none" stroke="#7c8fa1" stroke-opacity=".32" stroke-width=".7"/>
+    </pattern>
+    <pattern id="tread" width="54" height="10" patternUnits="userSpaceOnUse">
+      <path d="m0 1 11 4 14-4m0 6 13-4 16 4" fill="none" stroke="#466078" stroke-opacity=".5" stroke-width="1.2"/>
+    </pattern>
+    <clipPath id="grille"><path d="M275 443Q395 459 566 443l-13 34-28 18H318l-30-18Z"/></clipPath>
+    <g id="headlamp">
+      <path d="M174 423Q215 425 280 444l-19 18-56-6-29-12Z" fill="#071829" stroke="#90a5ba" stroke-width="1.4"/>
+      <path d="m178 428 32 3 62 15-8 5-57-12-29-3Z" fill="url(#light)"/>
+      <path d="M194 442l18 3 7 8-22-5Zm27 5 17 4 6 6-16-2Zm22 5 13 3 2 4-11-1Z" fill="#7d95aa"/>
+    </g>
+    <g id="tire">
+      <path d="M165 461h58v91q0 12-10 14h-36q-12-1-12-14Z" fill="#101926" stroke="#53687d" stroke-width="1.2"/>
+      <path d="M171 488h47v64q0 8-4 10h-38q-5-3-5-9Z" fill="url(#tread)"/>
+    </g>
+  </defs>
+  <rect width="820" height="680" fill="url(#room)"/>
+  <path d="M0 0h820v98H0z" fill="#0a1c32"/>
+  <path d="M0 0h820v51H0z" fill="#081629"/>
+  <path d="M0 96h820M0 107h820M0 116l258 69h340l222-67" fill="none" stroke="#7c91a8" stroke-opacity=".32"/>
+  <path d="M0 117 258 185v310L0 562Zm820 0L598 185v310l222 67Z" fill="#142a44"/>
+  <path d="M258 185h340v310H258z" fill="#1d344e"/>
+  <path d="M0 563 258 495h340l222 68v117H0Z" fill="url(#floor)"/>
+  <g fill="none" stroke="#6e859f" stroke-opacity=".42">
+    <path d="M0 563 258 495h340l222 68M0 522l258-53h340l222 52M0 390l258-17h340l222 17M0 258l258 32h340l222-32M0 125l258 64h340l222-64"/>
+    <path d="M47 132v418m133-382v348m78-331v310m340-310v310m84-335v362m88-389v415M301 188v307m256-307v307"/>
+    <path d="M258 495 36 680m283-185L237 680m181-185v185m94-185 88 185m-2-185 208 173M0 629h820m-732-85h642"/>
+  </g>
+  <path d="M318 185h212v263H318z" fill="#13283f" stroke="#58728b" stroke-width="2"/>
+  <path d="M325 194h198v247H325z" fill="#263e57"/>
+  <g fill="none" stroke="#8195aa" opacity=".37">
+    <path d="M325 216h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198m-198 15h198"/>
+  </g>
+  <!-- The actual direction of the lamp: near ceiling, falloff down the bay. -->
+  <path d="M215 121h407l150 472H53Z" fill="url(#beam)"/>
+  <path d="M208 109h421l-7 12H215Z" fill="#526b83"/>
+  <path d="M215 118h407l-4 8H218Z" fill="url(#light)"/>
+  <path d="M218 126h400" stroke="#dde8f0" opacity=".46" stroke-width="2"/>
+  <!-- Twin unbranded lift posts in shadow. -->
+  <path d="M96 245h38v302L96 558Z" fill="#0a1e35" stroke="#506881" stroke-width="1.5"/>
+  <path d="m134 245 12 9v288l-12 5Z" fill="#57718c"/>
+  <path d="M110 279h11v225h-11Z" fill="#1b3652"/>
+  <path d="m704 246 35 7v304l-35-11Z" fill="#0d2136" stroke="#536c86" stroke-width="1.5"/>
+  <path d="m696 255 8-9v300l-8-4Z" fill="#607a96"/>
+  <path d="M718 280h9v224h-9Z" fill="#1b3652"/>
+  <path d="m105 541 114 28m515-28-114 28" stroke="#7790a9" opacity=".52" stroke-width="4"/>
+  <ellipse cx="420" cy="559" rx="268" ry="34" fill="#08182d" opacity=".72"/>
+  <path d="M155 573q265-48 530 0M166 581q254-38 508 0" fill="none" stroke="#7592b0" stroke-opacity=".31"/>
+  <!-- Front elevation drawn in planes, not a photo or identifiable model. -->
+  <use href="#tire"/><use href="#tire" transform="translate(840 0) scale(-1 1)"/>
+  <path d="M161 455q0-26 16-48l34-29 31-20 42-60q14-18 42-24 95-17 188 0 28 6 42 24l42 60 31 20 34 29q16 22 16 48v61q-10 27-43 32H203q-33-5-42-32Z" fill="#13263d" stroke="#a8b7c5" stroke-width="2"/>
+  <path d="m239 361-24-9q-18-8-30 6l-8 10q-2 9 10 10l42-3Zm362 0 24-9q18-8 30 6l8 10q2 9-10 10l-42-3Z" fill="#4a6178" stroke="#b4c3ce" stroke-width="1.5"/>
+  <path d="m242 360 44-62q13-19 44-24 90-15 180 0 31 5 44 24l44 62Z" fill="#6e869a"/>
+  <path d="m256 355 41-56q12-15 41-20 82-13 164 0 29 5 41 20l41 56q-164 18-328 0Z" fill="url(#glass)" stroke="#b4c1ce" stroke-width="2"/>
+  <path d="M299 301q121-23 242 0M269 344q148-17 302 0" fill="none" stroke="#cad8e3" stroke-opacity=".37" stroke-width="1.4"/>
+  <path d="m275 348 70-6m213 6-69-6" stroke="#0b1c2e" stroke-width="3" stroke-linecap="round"/>
+  <path d="M182 403q36-29 70-49 61 10 168 7 107 3 168-7 34 20 70 49l-17 31-76 21H275l-76-21Z" fill="url(#hood)" stroke="#c5cfd7" stroke-width="1.5"/>
+  <path d="M244 366q36 8 68 13 107 6 214 0 35-5 72-13M195 407q30-12 76-28m374 28q-30-12-76-28" fill="none" stroke="#445b73" stroke-width="1.4"/>
+  <path d="M272 407q48 12 148 12t148-12" fill="none" stroke="#d6dfe4" stroke-opacity=".89" stroke-width="2.5"/>
+  <path d="M166 444q0-14 12-26 38 7 90 23 48 9 152 9t152-9q52-16 90-23 12 12 12 26v67q-5 22-38 32H204q-33-10-38-32Z" fill="url(#fascia)" stroke="#9eb0c1" stroke-width="1.5"/>
+  <path d="M275 443Q395 459 566 443l-13 34-28 18H318l-30-18Z" fill="#0a192a" stroke="#9fb2c4" stroke-width="2"/>
+  <rect x="271" y="439" width="298" height="58" fill="url(#mesh)" clip-path="url(#grille)"/>
+  <path d="M186 472l90 11-27 28-56-7Zm468 0-90 11 27 28 56-7Z" fill="#0d2033" stroke="#8598aa" stroke-width="1.2"/>
+  <path d="m195 491 58 7m392-7-58 7M288 518h264" stroke="#c0ced8" stroke-width="2" stroke-opacity=".64"/>
+  <path d="M302 500h236l-14 30H316Z" fill="#101d2e" stroke="#60778e" stroke-width="1.5"/>
+  <path d="M315 509h210m-206 8h202m-198 7h194" stroke="#71879d" stroke-opacity=".43"/>
+  <use href="#headlamp"/><use href="#headlamp" transform="translate(840 0) scale(-1 1)"/>
+  <path d="M174 519q35 16 95 19h302q60-3 95-19M178 403q20-16 37-26m447 26q-20-16-37-26" fill="none" stroke="#d5e0e8" stroke-opacity=".74" stroke-width="1.5"/>
+  <path d="M0 665h820" stroke="#97acc2" stroke-opacity=".28"/>
+</svg>
