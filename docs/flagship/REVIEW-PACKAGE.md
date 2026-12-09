@@ -22,7 +22,7 @@
 | Главная desktop | `docs/flagship/qa-final/home-desktop.png` | `7cd2d383…e8fe` |
 | Главная mobile | `docs/flagship/qa-final/home-mobile.png` | `83eee5e9…15da` |
 
-Все скриншоты: `docs/flagship/qa-final/` (7 страниц × desktop/mobile + 4 состояния). Машинные проверки: `docs/flagship/qa-final/checks.json`. Отчёт: `docs/flagship/REPORT.md`. Правила системы: `docs/flagship/PAGE-KIT.md`.
+Все скриншоты: `docs/flagship/qa-final/` (8 страниц × desktop/mobile + 4 состояния). Машинные проверки: `docs/flagship/qa-final/checks.json`. Отчёт: `docs/flagship/REPORT.md`. Правила системы: `docs/flagship/PAGE-KIT.md`.
 
 ## Ключевые решения, которые надо оценить
 
