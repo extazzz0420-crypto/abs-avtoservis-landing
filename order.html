@@ -1,47 +1,43 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.classList.add('js');</script>
-  <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#1e1e1c">
-  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon-180.png">
-  <link rel="icon" href="assets/favicon-v19.svg?v=2" type="image/svg+xml">
-  <title>Ваша запись — АБС-Автосервис</title>
-  <meta name="description" content="Ход ремонта, стоимость и фото работ. Волгоград, ул. Полоненко, 15Б.">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Ваша запись — АБС-Автосервис">
-  <meta property="og:description" content="Статус, стоимость и фото работ. Полоненко, 15Б, ежедневно 8:00–20:00.">
-  <meta property="og:locale" content="ru_RU">
-  <meta property="og:image" content="assets/img/og-index-1200.jpg">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="АБС-Автосервис, Волгоград, ул. Полоненко, 15Б">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="assets/img/og-index-1200.jpg">
-  <link rel="preload" href="assets/fonts/onest-site-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/unbounded-site-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles/tokens.css?v=17">
-  <link rel="stylesheet" href="styles/site.css?v=17">
-  <link rel="stylesheet" href="styles/order.css?v=7">
-  <link rel="stylesheet" href="styles/v18-visual.css?v=3">
-<link rel="stylesheet" href="styles/v19-orion.css?v=10">
-<link rel="stylesheet" href="styles/v19-pages.css?v=1">
-<link rel="stylesheet" href="styles/v20-polish.css?v=1">
-<link rel="stylesheet" href="styles/v21.css?v=7">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>document.documentElement.classList.add('js');</script>
+<meta name="robots" content="noindex, nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="theme-color" content="#f3efe7">
+<title>Ваша запись — АБС-Автосервис</title>
+<meta name="description" content="Ход ремонта, стоимость и фото работ. Волгоград, ул. Полоненко, 15Б.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ваша запись — АБС-Автосервис">
+<meta property="og:description" content="Статус, стоимость и фото работ. Полоненко, 15Б, ежедневно 8:00–20:00.">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="assets/img/og-index-1200.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="АБС-Автосервис, Волгоград, ул. Полоненко, 15Б">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="assets/img/og-index-1200.jpg">
+<link rel="icon" href="assets/favicon-v19.svg?v=2" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon-180.png">
+<link rel="preload" href="assets/fonts/onest-full-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles/abs.css">
+<link rel="stylesheet" href="styles/order-abs.css">
 </head>
-<body class="v19 order-page">
+<body class="order-page">
 <a class="skip-link" href="#order">К вашей записи</a>
 
-<header class="header is-solid">
-  <div class="shell header__inner order-top">
+<header class="header">
+  <div class="shell header__inner">
     <a class="brand" href="./" aria-label="АБС-Автосервис — на главную">
-      <img src="assets/img/abs-logo-v19-ink-320.webp" width="240" height="128" alt="АБС Автосервис" decoding="async">
+      <img src="assets/img/abs-logo-v19-ink-320.webp" width="320" height="170" alt="АБС-Автосервис" decoding="async">
     </a>
-    <a class="header__phone" href="tel:+79370854888">Позвонить</a>
+    <p class="order-top-label mono">Статус записи</p>
+    <a class="btn btn--ghost btn--sm header__phone" href="tel:+79370854888">Позвонить</a>
   </div>
 </header>
+
 
 <main id="order" class="shell order">
   <!-- Состояния «ссылка неполная», «запись не найдена» и «нет связи» рисует order.js:
@@ -159,7 +155,7 @@
         <p class="order-contacts__row" id="company-address">Волгоград, ул. Полоненко, 15Б</p>
         <p class="order-contacts__row" id="company-hours">ежедневно 8:00–20:00</p>
         <p class="order-contacts__actions">
-          <a class="btn btn--small" href="tel:+79370854888" id="company-phone">Позвонить</a>
+          <a class="btn btn--small" href="tel:+79370854888" id="company-phone" aria-label="Позвонить: 8-937-085-48-88">8-937-085-48-88</a>
           <a class="btn btn--ghost btn--small" id="company-route"
              href="https://yandex.ru/maps/?text=Волгоград%2C%20улица%20Полоненко%2C%2015%D0%91"
              target="_blank" rel="noopener">Маршрут</a>
@@ -180,10 +176,11 @@
 
 <footer class="order-foot">
   <div class="shell order-foot__inner">
-    <p>АБС-Автосервис</p>
-    <p><a class="text-link" href="./">На главную</a></p>
+    <p>© 2026 АБС-Автосервис · Полоненко, 15Б, Волгоград</p>
+    <p><a href="./">На главную</a> · <a href="privacy/">Политика данных</a></p>
   </div>
 </footer>
+
 
 <script src="order.js?v=7" defer></script>
 </body>
