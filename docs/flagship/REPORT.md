@@ -1,7 +1,7 @@
 # ABS FLAGSHIP — отчёт: комплексная доработка сайта «Цех»
 
 Дата: 08.12.2026. Ветка: `site/abs-flagship`, worktree `/srv/projects/clients/abs-avtoservis/worktrees/site-abs-flagship`.
-Код: `70e85cabaf47bf9ccea4f6cc3c68269b3a2e9ac8`. Публикация сайта/деплой не выполнялись; production, `05-site`, n8n и боевые интеграции не тронуты.
+Код: `a41f4f42e4c9445d2df8176af720cfe7d7bac786`. Публикация сайта/деплой не выполнялись; production, `05-site`, n8n и боевые интеграции не тронуты.
 
 ## Главный результат
 
@@ -74,7 +74,7 @@
 
 ## Откат
 
-`git checkout <предыдущий HEAD ветки>` или `git revert 70e85cabaf47bf9ccea4f6cc3c68269b3a2e9ac8`. Публичный сайт и `05-site` не менялись. Старая главная сохранена в `design/flagship/index.precision-engineering.html`, V21 — в `design/flagship/index.v21.html`.
+`git checkout <предыдущий HEAD ветки>` или `git revert a41f4f42e4c9445d2df8176af720cfe7d7bac786`. Публичный сайт и `05-site` не менялись. Старая главная сохранена в `design/flagship/index.precision-engineering.html`, V21 — в `design/flagship/index.v21.html`.
 
 ## Вывод
 
