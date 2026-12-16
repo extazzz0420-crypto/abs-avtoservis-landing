@@ -14,6 +14,12 @@ const details: Record<string, { href: string; label: string }> = {
   diagnostics: {href:'/service/diagnostika/',label:'Как выбрать диагностику'},
   maintenance: {href:'/service/tehobsluzhivanie/',label:'Что подготовить к ТО'},
   suspension: {href:'/service/remont-hodovoj-chasti/',label:'О ремонте ходовой'},
+  brakes: {href:'/service/protochka-tormoznyh-diskov/',label:'Когда возможна проточка дисков'},
+  tires: {href:'/service/shinomontazh/',label:'Условия шиномонтажа'},
+  'air-conditioning': {href:'/service/remont-kondicionerov/',label:'О ремонте кондиционеров'},
+  'body-repair': {href:'/service/kuzovnoj-remont/',label:'О кузовном ремонте'},
+  'dent-removal': {href:'/service/udalenie-vmjatin-bez-pokraski/',label:'Когда вмятину можно убрать без покраски'},
+
 };
 const getGroup = (code:string) => {
   if (/^(brake_|susp_(rear_)?brake_)/.test(code)) return 'brakes';

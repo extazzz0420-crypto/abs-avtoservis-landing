@@ -7,12 +7,12 @@ const links: { href: string; label: string; id?: string }[] = active === 'home' 
   { href: '/services/', label: 'Услуги' },
   { href: '#prices', label: 'Цены' },
   { href: '/podbor-uslugi/', label: 'Подбор по симптомам' },
-  { href: '#contacts', label: 'Контакты' },
+  { href: '/contacts/', label: 'Контакты', id: 'contacts' },
 ] : [
   { href: '/', label: 'Главная', id: 'home' },
   { href: '/services/', label: 'Услуги', id: 'services' },
   { href: '/podbor-uslugi/', label: 'Подбор по симптомам', id: 'picker' },
-  { href: '#contacts', label: 'Контакты' },
+  { href: '/contacts/', label: 'Контакты', id: 'contacts' },
 ];
 ---
 <header class="site-header">

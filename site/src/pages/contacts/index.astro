@@ -1,0 +1,101 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import LineIcon from '../../components/LineIcon.astro';
+
+const title = 'Контакты АБС Автосервис — ул. Полоненко, 15Б, Волгоград';
+const description = 'Адрес АБС Автосервиса в Ангарском микрорайоне Волгограда, опубликованный график и маршрут на Яндекс Картах. Время визита согласовывает администратор.';
+const map = 'https://yandex.com/maps/org/abs_avtoservis/1309863484/';
+// The current UI number is listed in the map card. Do not treat it as confirmed
+// for release: the previous public contact page shows a different number.
+const telephone = '+79370854888';
+---
+<SiteLayout {title} {description} active="contacts">
+  <section class="contact-hero" aria-labelledby="contact-title">
+    <div class="shell">
+      <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a><span aria-hidden="true">/</span><span aria-current="page">Контакты</span></nav>
+      <div class="contact-intro">
+        <div>
+          <p class="contact-kicker"><span aria-hidden="true"></span> ВОЛГОГРАД · АНГАРСКИЙ</p>
+          <h1 id="contact-title">Контакты АБС Автосервиса</h1>
+          <address>Волгоград, Дзержинский район<br />ул. Полоненко, 15Б</address>
+          <a class="button button-red" href={map} target="_blank" rel="noopener noreferrer">
+            Открыть в Яндекс Картах <LineIcon name="arrow" size={20} />
+          </a>
+        </div>
+        <div class="contact-plate" aria-hidden="true">
+          <div class="plate-top"><LineIcon name="pin" size={25} /><span>ПОЛОНЕНКО</span></div>
+          <strong>15Б</strong>
+          <span class="plate-bottom">АБС / ВОЛГОГРАД</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shell contact-content" aria-labelledby="visit-title">
+    <p class="eyebrow"><span class="eyebrow-index">01</span> ПЕРЕД ПОЕЗДКОЙ</p>
+    <h2 id="visit-title">Спланируйте визит</h2>
+    <dl class="visit-list">
+      <div>
+        <dt><LineIcon name="pin" size={24} /> Как добраться</dt>
+        <dd>Откройте карточку АБС в Яндекс Картах и выберите маршрут от вашей точки.</dd>
+      </div>
+      <div>
+        <dt><LineIcon name="calendar" size={24} /> График</dt>
+        <dd>
+          Ежедневно, <time datetime="08:00">08:00</time>–<time datetime="20:00">20:00</time>
+          <small>По опубликованному графику. Перед поездкой проверьте часы в карточке.</small>
+        </dd>
+      </div>
+      <div>
+        <dt><LineIcon name="phone" size={24} /> Позвонить</dt>
+        <dd>
+          <a class="contact-phone" href={'tel:'+telephone}>+7 937 085-48-88</a>
+          <small>Номер указан в Яндекс Картах.</small>
+        </dd>
+      </div>
+    </dl>
+    <div class="contact-next">
+      <div>
+        <h3>Время визита согласовывает администратор</h3>
+        <p>Если пока не знаете, какая услуга нужна, начните с того, что заметили в машине.</p>
+      </div>
+      <a class="button button-outline" href="/podbor-uslugi/">Подобрать услугу <LineIcon name="arrow" size={18}/></a>
+    </div>
+  </section>
+</SiteLayout>
+<style>
+  .contact-hero { padding-block: 20px clamp(32px, 6vw, 82px); background:var(--blue-900); color:white; }
+  .crumb { display:flex; flex-wrap:wrap; gap:7px; color:#d5e7fb; font-size:14px; align-items:center; }
+  .crumb a { display:inline-flex; min-height:44px; align-items:center; }
+  .contact-intro { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,.65fr); align-items:center; gap:clamp(22px,6vw,96px); padding-top:clamp(14px,4vw,48px); }
+  .contact-kicker { color:#bcd8f7; font:750 11px/1.3 var(--font-display); letter-spacing:.13em; margin-bottom:16px; }
+  .contact-kicker span { background:#f86970; width:8px; height:8px; display:inline-block; margin-right:4px; }
+  h1 { font-size:clamp(36px,6.1vw,76px); line-height:1.04; letter-spacing:-.05em; }
+  address { font-size:clamp(17px,2.1vw,22px); line-height:1.4; color:#d5e7fb; font-style:normal; margin:clamp(16px,2.7vw,32px) 0 22px; }
+  .contact-plate { border:1px solid #6f9aca; padding:clamp(16px,3vw,32px); position:relative; overflow:hidden; min-height:215px;
+    background:repeating-linear-gradient(90deg,transparent 0 31px,#94bbe626 31px 32px),repeating-linear-gradient(180deg,transparent 0 31px,#94bbe626 31px 32px),#082858; }
+  .plate-top { display:flex; align-items:center; gap:8px; color:#bdd9fa; }
+  .contact-plate strong { display:block; font:800 clamp(64px,12vw,154px)/.9 var(--font-display); letter-spacing:-.085em; margin-block:12px 16px; }
+  .plate-top,.plate-bottom { font-size:11px; font-weight:700; letter-spacing:.14em; }
+  .plate-bottom { color:#c8e0fb; }
+  .contact-content { padding-block:clamp(32px,6vw,80px); }
+  .contact-content h2 { font-size:clamp(33px,4vw,52px); margin-bottom:clamp(20px,4vw,42px); }
+  .visit-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,4vw,55px); margin:0; }
+  .visit-list > div { border-top:2px solid var(--blue-800); padding-top:14px; }
+  .visit-list dt { font:800 21px/1.2 var(--font-display); display:flex; gap:10px; align-items:center; }
+  .visit-list dt :global(svg) { flex-shrink:0; color:var(--blue-800); }
+  .visit-list dd { margin:10px 0 0; max-width:32ch; }
+  .visit-list small { display:block; margin-top:7px; color:var(--muted); font-size:14px; }
+  .contact-phone { display:inline-flex; align-items:center; min-height:44px; color:var(--blue-800); font-weight:750; white-space:nowrap; }
+  .contact-next { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 24px; margin-top:clamp(24px,6vw,56px); padding:clamp(14px,3vw,28px); background:var(--paper-warm); border-left:3px solid var(--blue-800); }
+  .contact-next h3 { margin-bottom:9px; }
+  .contact-next p { margin:0; }
+  @media (max-width:760px) {
+    .visit-list { grid-template-columns:1fr; gap:20px; }
+    .visit-list dd { max-width:none; }
+  }
+  @media (max-width:620px) {
+    .contact-intro { grid-template-columns:minmax(0,1fr); align-items:start; }
+    .contact-plate { display:none; }
+  }
+</style>

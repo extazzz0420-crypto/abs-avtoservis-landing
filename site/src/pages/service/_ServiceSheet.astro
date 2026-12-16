@@ -15,6 +15,7 @@ interface Props {
   category: string;
   breadcrumb?: string;
   priceCodes?: readonly string[];
+  sourcePathOverride?: string;
   code?: string;
   leadIn: string;
   sideTitle: string;
@@ -22,13 +23,22 @@ interface Props {
   facts: { title: string; text: string }[];
   next: { href: string; text: string };
 }
-const {title, description, headline, intro, section, category, breadcrumb=category, priceCodes, code, leadIn, sideTitle, sideText, facts, next} = Astro.props;
+const {title, description, headline, intro, section, category, breadcrumb=category, priceCodes, sourcePathOverride, code, leadIn, sideTitle, sideText, facts, next} = Astro.props;
 const isDiagnosis = section === 'diagnostics';
 const isSuspension = section === 'suspension';
+const schematics: Record<string,{main:string;measure:string;x:number;y:number}> = {
+  tires:{main:'M242 44a73 73 0 1 0 0 146 73 73 0 1 0 0-146ZM242 62a55 55 0 1 0 0 110 55 55 0 1 0 0-110ZM242 105a12 12 0 1 0 0 24 12 12 0 1 0 0-24ZM202 79l25 29m30 18 24 29m-65 8 19-33m14-25 16-33m-78 53 43-7m24-4 42-7',measure:'M164 44h-25m0 0v146m0 0h25m156-146h25m0 0v146m0 0h-25',x:241,y:117},
+  brakes:{main:'M233 50a67 67 0 1 0 0 134 67 67 0 1 0 0-134ZM233 62a55 55 0 1 0 0 110 55 55 0 1 0 0-110ZM233 99a18 18 0 1 0 0 36 18 18 0 1 0 0-36ZM269 62q35 16 42 57l-22 8q-8-28-30-47Z',measure:'M178 44h110m-110-7v14m110-14v14m24 91 45 12h38m-106-30 47-17h39',x:291,y:106},
+  'air-conditioning':{main:'M164 75h155v85H164zM175 88h133m-133 14h133m-133 14h133m-133 14h133m-133 14h133M155 92h9m-9 50h9m155-56h16m-16 60h16M125 95v44m-18-33 36 22m-36 0 36-22m218-11v44m-18-33 36 22m-36 0 36-22',measure:'M164 61h155m-155-7v14m155-14v14M164 173h155',x:242,y:117},
+  'body-repair':{main:'M109 150h32l25-31 45-52h89l49 57h39l-7 34H112l-3-8Zm54-29h185m-137-54-9 54 11 38m70-92 9 54-3 38m22-27h29M173 159a20 20 0 1 0 40 0m93 0a20 20 0 1 0 40 0',measure:'M200 45h108m-108-7v14m108-14v14m-96 109 33 32h60',x:245,y:146},
+  'dent-removal':{main:'M131 76h222v87H131zm16 21h64q32 0 41 22t77 21M147 113h62q22 0 34 19t86 20m-182-71h64q36 0 50 22t68 21m-56-75-16 57',measure:'M130 61h223m-223-7v14m223-14v14m-114 71 27 43h49',x:250,y:119},
+};
+const schematic = Object.hasOwn(schematics, section) ? schematics[section] : null;
 const priceCategory = priceSnapshot.categories.find(c => c.category === category);
 const allPrices = priceCategory?.items ?? [];
 const prices = priceCodes ? allPrices.filter(item => priceCodes.includes(item.code)) : allPrices;
-const sourcePath = priceCategory?.source_paths[0];
+const sourcePath = sourcePathOverride && priceCategory?.source_paths.includes(sourcePathOverride)
+  ? sourcePathOverride : priceCategory?.source_paths[0];
 const source = sourcePath && new URL(sourcePath,priceSnapshot.source).href;
 const lead = code ? getPriceByCode(code) : null;
 const date = priceSnapshot.checked_on.split('-').reverse().join('.');
@@ -60,6 +70,11 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
                 <path d="m158 149 42 13m-33-23 42 13m-32-22 42 12m-32-22 42 12m-32-22 42 12m-32-22 42 12m-32-22 42 12" opacity=".8" stroke-width="2"/>
                 <path d="M294 70h78m-166 75h177M372 62v16m11 59v16" opacity=".7"/>
                 <circle cx="206" cy="145" r="13" stroke="white"/><circle cx="206" cy="145" r="5" fill="#ee313e" stroke="white"/>
+              </> : schematic ? <>
+                <path d={schematic.main} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d={schematic.measure} opacity=".68" />
+                <circle cx={schematic.x} cy={schematic.y} r="11" stroke="white"/>
+                <circle cx={schematic.x} cy={schematic.y} r="4" fill="#ee313e" stroke="white"/>
               </> : <>
                 <path d="M145 150c0-22 28-62 45-83 17 21 45 61 45 83a45 45 0 0 1-90 0Z" stroke-width="2.5"/>
                 <path d="M156 147q0 24 20 33M126 152h128M189 48v35" opacity=".55"/>
