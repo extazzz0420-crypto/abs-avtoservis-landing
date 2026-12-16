@@ -12,11 +12,11 @@ const { title, description, active = '' } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#082e63" />
+    <meta name="theme-color" content="#fffdf8" />
     <link rel="icon" type="image/webp" href={logo.src} />
     <Seo title={title} description={description} />
   </head>
-  <body>
+  <body data-site-view={active === "home" ? "home" : "interior"}>
     <a class="skip-link" href="#main">Перейти к содержанию</a>
     <SiteHeader active={active} />
     <main id="main"><slot /></main>

@@ -1,0 +1,37 @@
+/* Image-to-Code: a continuation of the home service line, not a second application in a card. */
+.living-conversation {
+  --lc-home-offset: clamp(24px, 2.45vw, 40px);
+  --lc-home-red:#df0a1e;
+}
+.living-conversation #consultation {
+  position:relative;padding-inline-start:var(--lc-home-offset);
+  color:#0a2744;max-width:100%;
+  --lc-primary:var(--lc-home-red);--lc-accent:#a51d31;--lc-soft:#f1f5f8;
+  --lc-divider:#9cb0c1;--lc-quiet:#395772;
+}
+.living-conversation #consultation::before,.living-conversation #consultation::after {
+  content:"";position:absolute;left:0;pointer-events:none;
+}
+.living-conversation #consultation::before { width:3px;top:17px;bottom:2px;background:var(--lc-home-red); }
+.living-conversation #consultation::after {
+  width:16px;height:16px;box-sizing:border-box;top:8px;
+  transform:translateX(-6.5px);border:3px solid var(--lc-home-red);border-radius:50%;background:#fff;
+}
+#consultation .lc-intro { max-width:650px; }
+#consultation .lc-intro :is(h2,h3) { color:#0a2744;font-size:clamp(29px,4.2vw,56px); }
+#consultation .lc-intro > p:not(.lc-kicker) { font-size:16px; }
+#consultation .lc-panel { border:0;background:transparent;padding:0;max-width:650px; }
+#consultation :is(.lc-result,.lc-summary,.lc-handoff) { border:0;padding:0;background:transparent;gap:12px; }
+#consultation :is(.lc-result,.lc-summary,.lc-handoff,.lc-composer) { scroll-margin-top:24px; }
+#consultation .lc-bubble { border-radius:0 10px 10px 0; }
+#consultation .lc-bubble[data-author="you"] { border-radius:10px 0 0 10px; }
+#consultation :is(.lc-hint,.lc-error) { font-size:15px; }
+#consultation :is(textarea,select) { border-radius:6px;border-color:#7892aa;font-size:16px; }
+#consultation :is(.lc-primary,.lc-secondary) { min-height:46px;padding-inline:14px;border-radius:6px;font-size:15px; }
+#consultation .lc-primary:hover { background:#ad172b; }
+#consultation :is(.lc-history summary,.lc-optional-fields summary) { min-height:44px;padding:8px 0;font-size:15px; }
+@media(max-width:760px){
+  .living-conversation { --lc-home-offset:22px; }
+  .living-conversation #consultation::before, .living-conversation #consultation::after { left:0; }
+  #consultation .lc-intro { margin-bottom:13px; }
+}

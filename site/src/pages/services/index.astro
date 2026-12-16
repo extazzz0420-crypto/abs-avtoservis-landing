@@ -10,6 +10,17 @@ import '../../styles/interior.css';
 const title = 'Услуги и цены автосервиса ABS в Ангарском, Волгоград';
 const description = 'Прайс ABS в Ангарском микрорайоне Волгограда. Найдите стоимость диагностики, замены масла и других работ, уточните условия для своего автомобиля.';
 const items = prices.categories.flatMap(c => c.items);
+const details: Record<string, { href: string; label: string }> = {
+  diagnostics: {href:'/service/diagnostika/',label:'Как выбрать диагностику'},
+  maintenance: {href:'/service/tehobsluzhivanie/',label:'Что подготовить к ТО'},
+  suspension: {href:'/service/remont-hodovoj-chasti/',label:'О ремонте ходовой'},
+  brakes: {href:'/service/protochka-tormoznyh-diskov/',label:'Когда возможна проточка дисков'},
+  tires: {href:'/service/shinomontazh/',label:'Условия шиномонтажа'},
+  'air-conditioning': {href:'/service/remont-kondicionerov/',label:'О ремонте кондиционеров'},
+  'body-repair': {href:'/service/kuzovnoj-remont/',label:'О кузовном ремонте'},
+  'dent-removal': {href:'/service/udalenie-vmjatin-bez-pokraski/',label:'Когда вмятину можно убрать без покраски'},
+
+};
 const getGroup = (code:string) => {
   if (/^(brake_|susp_(rear_)?brake_)/.test(code)) return 'brakes';
   const groups:Record<string,string> = { diag:'diagnostics', to:'maintenance', susp:'suspension', tire:'tires', shod:'alignment', ac:'air-conditioning', body:'body-repair', dent:'dent-removal' };
@@ -63,6 +74,7 @@ const getGroup = (code:string) => {
                   )}
                 </ul>
                 {service.id==='alignment' && <a class="manual-more" data-alignment-route href={service.href}>Как выбрать число осей <LineIcon name="arrow" size={18}/></a>}
+                {details[service.id] && <a class="manual-more" data-detail-route={service.id} href={details[service.id].href}>{details[service.id].label} <LineIcon name="arrow" size={18}/></a>}
               </details>
             )
           })}
@@ -90,6 +102,10 @@ const getGroup = (code:string) => {
   const carried = readSymptom(location.search);
   const alignment = document.querySelector<HTMLAnchorElement>('[data-alignment-route]')!;
   alignment.href = symptomHref('/services/3d-shod-razval/', matchingSymptom(carried, 'alignment'));
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-detail-route]')) {
+    const symptom = matchingSymptom(carried, link.dataset.detailRoute!);
+    if (symptom) link.setAttribute('href', link.pathname + '?' + new URLSearchParams({ symptom: symptom.id }));
+  }
   for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-picker-route], #search-help a')) {
     link.href = symptomHref('/podbor-uslugi/', carried);
   }

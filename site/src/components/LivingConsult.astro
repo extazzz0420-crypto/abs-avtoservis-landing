@@ -1,0 +1,159 @@
+---
+const stageBuild = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
+const configured = stageBuild && import.meta.env.PUBLIC_ABS_LIVING_INTAKE === 'synthetic';
+const intakeMode = configured ? 'synthetic' : stageBuild ? 'locked' : 'demo';
+---
+<section id="consultation" hidden data-lc-intake={intakeMode} class="abs-living-consult" aria-labelledby="lc-title">
+  <header class="lc-intro">
+    <p class="lc-kicker" data-lc-mode-label>ПОДБОР ПРОВЕРКИ · ДЕМО</p>
+    <h2 id="lc-title">Разберёмся, с чего начать</h2>
+    <p>Один вопрос о симптоме, затем первая проверка и ориентир, если цена есть в прайсе.</p>
+  </header>
+  <div class="lc-panel">
+    <details class="lc-history" data-lc-history hidden open>
+      <summary data-lc-history-title hidden>История подбора</summary>
+      <ol class="lc-turns" data-lc-turns aria-label="Диалог о первой проверке" aria-live="polite" aria-relevant="additions"></ol>
+    </details>
+    <form class="lc-composer" data-lc-composer autocomplete="off" hidden>
+      <label data-lc-input-label for="lc-compose">Опишите, что заметили</label>
+      <textarea id="lc-compose" data-lc-input rows="2" maxlength="230" required aria-describedby="lc-local lc-error"></textarea>
+      <p class="lc-hint" id="lc-local" data-lc-mode-description>Только пример. Текст остаётся в этом окне, не вводите телефон, госномер или VIN.</p>
+      <p class="lc-error" id="lc-error" data-lc-error role="alert"></p>
+      <div class="lc-actions">
+        <button type="submit" class="lc-primary" data-lc-send>Подобрать проверку</button>
+        <button type="button" class="lc-text" data-lc-sample>Подставить пример</button>
+        <button type="button" class="lc-text" data-lc-skip hidden>Не уверен</button>
+      </div>
+    </form>
+
+    <section class="lc-result" data-lc-result hidden>
+      <p class="lc-kicker">ПЕРВЫЙ ШАГ · НЕ ДИАГНОЗ</p>
+      <h3 data-lc-service-title tabindex="-1"></h3>
+      <p data-lc-guidance></p>
+      <p class="lc-price" data-lc-price></p>
+      <p class="lc-hint" data-lc-price-note></p>
+      <div class="lc-actions">
+        <button type="button" class="lc-primary" data-lc-open-summary>Посмотреть сводку</button>
+        <button type="button" class="lc-text" data-lc-refine>Добавить деталь</button>
+        <a class="lc-text" data-lc-services hidden>Подробнее об услуге</a>
+      </div>
+    </section>
+
+    <form class="lc-summary" data-lc-summary autocomplete="off" hidden>
+      <h3 data-lc-summary-heading tabindex="-1">Сводка для сотрудника</h3>
+      <p class="lc-hint">Поправьте описание, если нужно. Время ниже — пожелание, а не бронь.</p>
+      <label for="lc-description">Описание в сводке</label>
+      <textarea id="lc-description" data-lc-description rows="2" maxlength="230" required aria-describedby="lc-summary-error"></textarea>
+      <label for="lc-clarification">Уточнение</label>
+      <textarea id="lc-clarification" data-lc-clarification rows="2" maxlength="230" aria-describedby="lc-summary-error"></textarea>
+      <p class="lc-error" id="lc-summary-error" data-lc-summary-error role="alert"></p>
+      <details class="lc-optional-fields">
+        <summary>Добавить кузов или удобное время</summary>
+        <div class="lc-fields">
+          <label>Кузов <select data-lc-vehicle></select></label>
+          <label>Удобное время <select data-lc-time></select></label>
+        </div>
+      </details>
+      <p class="lc-hint" data-lc-preview-hint>Мессенджеры здесь не подключены. Доступен только пример переноса.</p>
+      <div class="lc-actions">
+        <button type="button" class="lc-secondary" data-lc-channel="Telegram">Пример Telegram</button>
+        <button type="button" class="lc-secondary" data-lc-channel="MAX">Пример MAX</button>
+        <button type="button" class="lc-text" data-lc-stay>Остаться на сайте</button>
+      </div>
+      {configured && <div class="lc-stage" data-lc-stage hidden>
+        <p class="lc-kicker">ИЗОЛИРОВАННЫЙ ТЕСТ · НЕ ЗАЯВКА</p>
+        <p class="lc-hint">На стенд можно передать только готовый вымышленный пример. Ваши варианты останутся на странице.</p>
+        <button type="button" class="lc-text" data-lc-stage-sample>Начать вымышленный тест вместо текущего</button>
+        <label><input type="checkbox" data-lc-stage-consent autocomplete="off" /> Это вымышленный пример. Передать его в локальный стенд.</label>
+        <button type="button" class="lc-secondary" data-lc-stage-submit disabled>Проверить приём на стенде</button>
+        <p class="lc-status" data-lc-stage-receipt role="status" tabindex="-1" hidden></p>
+      </div>}
+    </form>
+    <p class="lc-status" data-lc-site-held tabindex="-1" hidden>Сводка осталась на этой странице. Ничего не отправлено. Связаться с сервисом можно через контакты ниже.</p>
+    <section class="lc-handoff" data-lc-handoff hidden>
+      <p class="lc-kicker">ИМИТАЦИЯ · НИЧЕГО НЕ ОТПРАВЛЕНО</p>
+      <h3 data-lc-handoff-title tabindex="-1">Пример переноса</h3>
+      <p class="lc-hint">Бот не открывался, визит не забронирован.</p>
+      <dl>
+        <div data-lc-summary-key="original"><dt>Исходное описание</dt><dd></dd></div>
+        <div data-lc-summary-key="description"><dt>Описание с правками</dt><dd></dd></div>
+        <div data-lc-summary-key="clarification"><dt>Уточнение</dt><dd></dd></div>
+        <div data-lc-summary-key="vehicle"><dt>Кузов</dt><dd></dd></div>
+        <div data-lc-summary-key="requestedTime"><dt>Пожелание по времени</dt><dd></dd></div>
+        <div data-lc-summary-key="service"><dt>Обсудить с сотрудником</dt><dd></dd></div>
+        <div data-lc-summary-key="price"><dt>Ориентир из прайса</dt><dd></dd></div>
+        <div data-lc-summary-key="source"><dt>Источник</dt><dd></dd></div>
+      </dl>
+      <button type="button" class="lc-secondary" data-lc-close-handoff>Вернуться к сводке</button>
+    </section>
+    <footer class="lc-footer">
+      <a href="#contacts" data-lc-contacts>Контакты сервиса</a>
+      <a data-lc-phone hidden>Позвонить</a>
+      <a data-lc-booking hidden>К форме записи</a>
+      <button type="button" class="lc-text" data-lc-restart hidden>Очистить диалог</button>
+    </footer>
+  </div>
+</section>
+
+<style is:global>
+.abs-living-consult {
+  --lc-paper:#fbfaf6; --lc-ink:#111f2b; --lc-quiet:#465564; --lc-divider:#b6b9b8;
+  --lc-soft:#f1efe8; --lc-accent:#a1282c; --lc-primary:#8c2129; --lc-primary-ink:#fff;
+  container:living-consult / inline-size;
+  min-width:0;
+  color:var(--lc-ink);
+  overflow-wrap:anywhere;
+}
+.abs-living-consult *, .abs-living-consult *::before, .abs-living-consult *::after { box-sizing:border-box; }
+.abs-living-consult [hidden], .abs-living-consult :is(.lc-error,.lc-turns,[data-lc-price-note]):empty { display:none !important; }
+.abs-living-consult p { margin:0; }
+.abs-living-consult :is(h2,h3) { margin:0; font:inherit; font-weight:740; line-height:1.04; letter-spacing:-.03em; }
+.abs-living-consult h2 { font-size:clamp(28px,5vw,47px); }
+.abs-living-consult h3 { font-size:clamp(22px,3vw,30px); }
+.abs-living-consult .lc-intro { display:grid; gap:9px; margin:0 0 17px; }
+.abs-living-consult .lc-intro > p:not(.lc-kicker) { max-width:66ch; color:var(--lc-quiet); line-height:1.45; }
+.abs-living-consult .lc-kicker { font:750 .68rem/1.35 ui-monospace,monospace; letter-spacing:.07em; color:var(--lc-accent); }
+.abs-living-consult .lc-panel { display:grid; min-width:0; gap:13px; padding:clamp(13px,3vw,25px); background:var(--lc-paper); border:1px solid var(--lc-divider); }
+.abs-living-consult .lc-history > summary { cursor:pointer; padding:8px 0; color:var(--lc-quiet); font-size:.86rem; font-weight:700; }
+.abs-living-consult .lc-history[open] > summary:not([hidden]) { margin-bottom:8px; }
+.abs-living-consult .lc-turns { display:grid; list-style:none; margin:0; padding:0; gap:9px; }
+.abs-living-consult .lc-bubble { width:fit-content; max-width:min(100%,52ch); padding:10px 12px; border-left:2px solid #6a727a; background:var(--lc-soft); }
+.abs-living-consult .lc-bubble[data-author="you"] { margin-left:auto; background:#e9edf0; border-color:#4b6172; }
+.abs-living-consult .lc-bubble span { display:block; margin-bottom:4px; color:var(--lc-quiet); font-size:.75rem; font-weight:720; }
+.abs-living-consult .lc-bubble p, .abs-living-consult dd { white-space:pre-wrap; }
+.abs-living-consult :is(.lc-composer,.lc-result,.lc-summary,.lc-handoff) { display:grid; min-width:0; gap:9px; }
+.abs-living-consult :is(.lc-result,.lc-summary,.lc-handoff) { padding:clamp(11px,2.4vw,16px); border:1px solid var(--lc-divider); }
+.abs-living-consult .lc-result { border-left:3px solid var(--lc-accent); background:#fff; }
+.abs-living-consult .lc-summary { background:#fff; }
+.abs-living-consult .lc-stage { display:grid; gap:9px; padding-top:10px; border-top:1px solid var(--lc-divider); }
+.abs-living-consult .lc-stage label { display:flex; align-items:center; gap:9px; min-height:44px; }
+.abs-living-consult .lc-stage input { width:20px; height:20px; flex:none; accent-color:var(--lc-primary); }
+.abs-living-consult :is(.lc-handoff,.lc-status) { background:var(--lc-soft); }
+.abs-living-consult .lc-status { padding:10px 12px; }
+.abs-living-consult .lc-price { font-size:1.1rem; font-weight:770; color:#822729; }
+.abs-living-consult :is(.lc-hint,.lc-error) { line-height:1.38; color:var(--lc-quiet); font-size:.83rem; }
+.abs-living-consult .lc-error { color:#a11926; }
+.abs-living-consult label { display:grid; min-width:0; align-content:start; gap:5px; font-size:.88rem; font-weight:700; }
+.abs-living-consult :is(textarea, select) { margin:0; width:100%; min-width:0; min-height:44px; padding:8px; border:1px solid #71869b; background:#fff; color:var(--lc-ink); border-radius:3px; font:inherit; font-size:16px; }
+.abs-living-consult textarea { resize:vertical; }
+.abs-living-consult .lc-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.abs-living-consult :is(.lc-actions,.lc-footer) { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; }
+.abs-living-consult :is(button,a) { display:inline-flex; min-height:44px; justify-content:center; align-items:center; color:var(--lc-ink); font:inherit; font-size:.88rem; font-weight:720; }
+.abs-living-consult :is(.lc-primary,.lc-secondary,.lc-text) { padding:6px 11px; cursor:pointer; border:1px solid transparent; border-radius:3px; background:none; }
+.abs-living-consult .lc-primary { background:var(--lc-primary); color:var(--lc-primary-ink); }
+.abs-living-consult .lc-secondary { border-color:#71869b; justify-self:start; }
+.abs-living-consult .lc-text { text-decoration:underline; text-underline-offset:.2em; }
+.abs-living-consult :is(button,a,textarea,select):focus-visible,.abs-living-consult [tabindex="-1"]:focus-visible { outline:2px solid #244c86; outline-offset:3px; }
+@media (max-width:760px) {
+  .abs-living-consult :is(.lc-summary,.lc-handoff) { scroll-margin-block-start:18px; }
+}
+.abs-living-consult .lc-handoff dl { display:grid; gap:7px; margin:0; }
+.abs-living-consult .lc-handoff dl div { display:grid; grid-template-columns:minmax(5rem,27%) 1fr; align-items:start; gap:7px; padding:6px 0; border-bottom:1px solid var(--lc-divider); }
+.abs-living-consult dt { color:var(--lc-quiet); font-size:.83rem; }
+.abs-living-consult dd { min-width:0; margin:0; }
+.abs-living-consult .lc-footer { border-top:1px solid var(--lc-divider); padding-top:5px; }
+@container living-consult (max-width:380px) {
+  .abs-living-consult .lc-fields { grid-template-columns:1fr; }
+  .abs-living-consult .lc-handoff dl div { grid-template-columns:1fr; gap:3px; }
+}
+</style>

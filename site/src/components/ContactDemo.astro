@@ -1,5 +1,6 @@
 ---
 import LineIcon from './LineIcon.astro';
+import { bookingVehicleExamples, bookingVisitExamples } from '../lib/contact-booking.ts';
 const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 ---
 <dialog id="contact-demo" aria-labelledby="demo-heading" aria-describedby="demo-notice">
@@ -13,28 +14,51 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   <div class="demo-body">
     <div class="selected-work">
       <div><small id="chosen-symptom"></small><strong id="chosen-service"></strong></div>
-      <b id="chosen-price"></b>
+      <b id="chosen-price" aria-live="polite" aria-atomic="true"></b>
     </div>
     <section id="request-view">
       <div id="request-form">
         <p class="demo-phone">Телефон для примера <strong>{stage ? '+7 999 000-00-01' : '+7 000 000-00-00'}</strong></p>
-        <label for="visit-time">Когда вам удобно приехать?</label>
-        <select id="visit-time">
-          <option value="">Уточнить по телефону</option>
-          <option>До обеда</option><option>После обеда</option>
-        </select>
+        <div class="booking-options">
+          <label for="booking-vehicle">Автомобиль
+            <select id="booking-vehicle">
+              <option value="">Не указан</option>
+              {bookingVehicleExamples.map(({id,label})=><option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label for="visit-time">Удобное время
+            <select id="visit-time">
+              <option value="">Не указано</option>
+              {bookingVisitExamples.map(value=><option>{value}</option>)}
+            </select>
+          </label>
+        </div>
         <label class="agreement"><input type="checkbox" id="consent" />Согласен на обработку тестовых данных</label>
         <button class="demo-action" id="send-lead" disabled>Отправить тестовый запрос</button>
       </div>
       <p role="status" id="receipt" tabindex="-1"></p>
-      <p class="demo-helper">{stage ? 'Тестовый запрос не бронирует время и не поступает в автосервис.' : 'Чтобы согласовать время, позвоните в сервис.'}</p>
+      <p class="demo-helper">{stage ? 'Тестовый запрос не бронирует визит и не поступает в автосервис.' : 'Время визита и стоимость согласовывает администратор. Демо ничего не бронирует.'}</p>
       <button class="demo-link" id="open-chat">Сначала задать вопрос</button>
     </section>
     <section id="chat-view" hidden>
       <div role="log" aria-label="История тестового диалога" id="conversation" tabindex="0"></div>
       <p role="status" id="waiting" tabindex="-1"></p>
       <p class="demo-helper" role="status" id="poll-notice"></p>
-      <button class="demo-action" id="ask">Спросить об услуге</button>
+      {!stage && <>
+        <form id="free-symptom-form" class="free-symptom">
+          <label for="free-symptom">Опишите, что изменилось</label>
+          <textarea id="free-symptom" maxlength="220" rows="2" autocomplete="off" aria-describedby="free-symptom-privacy"
+            placeholder="Например: на кочках слышу стук" required></textarea>
+          <p class="demo-helper" id="free-symptom-privacy">Текст проверяется прямо в браузере. Никуда не отправляется. Не указывайте телефон, госномер или VIN.</p>
+          <button class="demo-action" type="submit">Подобрать первый шаг</button>
+        </form>
+        <section id="free-symptom-result" class="free-result" hidden>
+          <h3 id="free-symptom-title" tabindex="-1"></h3>
+          <p id="free-symptom-detail"></p>
+          <a class="demo-link" id="free-symptom-service" hidden>Открыть услугу <LineIcon name="arrow" size={16}/></a>
+        </section>
+      </>}
+      <button class:list={[stage ? 'demo-action':'demo-link']} id="ask">{stage ? 'Спросить об услуге' : 'Показать пример диалога'}</button>
       <button class="demo-link" id="back-request">Перейти к запросу</button>
     </section>
     <div class="channels">
@@ -68,13 +92,14 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 <style>
   :global(html:has(#contact-demo[open])) { overflow:hidden; }
   dialog { width:min(475px,calc(100vw - 24px)); max-width:none; max-height:94dvh; margin:auto; padding:0; border:0; border-radius:16px; background:white; color:var(--ink); font:400 15px/1.45 var(--font-body); overscroll-behavior:contain; box-shadow:0 24px 80px #0119374d; }
+  dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
   dialog::backdrop { background:#031936ad; }
   @media (prefers-reduced-motion:no-preference) {
     dialog[open] { animation:demo-arrive .22s ease-out; }
     @keyframes demo-arrive { from { opacity:0; transform:translateY(12px); } }
   }
-  .demo-header { background:var(--blue-900); color:white; padding:20px 58px 18px 24px; }
-  .demo-body { padding:18px 24px 12px; }
+  .demo-header { position:relative; flex:none; background:var(--blue-900); color:white; padding:20px 58px 18px 24px; }
+  .demo-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:8px; padding:18px 24px 12px; }
   .demo-header h2 { color:inherit; font-size:26px; letter-spacing:-.03em; margin:0; }
   p { margin:10px 0; }
   [hidden],p:empty,small:empty,b:empty,#continuation:empty,#conversation:empty { display:none !important; }
@@ -89,6 +114,8 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   .selected-work small { color:#415872; font-size:14px; }
   .selected-work strong { font:800 19px/1.25 var(--font-display); margin-top:4px; letter-spacing:-.025em; }
   .selected-work b { font-size:15px; }
+  .booking-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
+  .booking-options label { min-width:0; }
   .demo-phone { display:flex; justify-content:space-between; gap:2px 6px; flex-wrap:wrap; }
   #receipt,#continuation { border-left:3px solid var(--blue-700); padding:12px; background:#edf5ff; font-weight:600; }
   .agreement { display:flex; gap:10px; align-items:center; margin:6px 0; min-height:44px; line-height:1.35; font-size:14px; cursor:pointer; }
@@ -105,12 +132,21 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   #handoff-code { width:100%; min-height:46px; padding:6px 10px; font:inherit; font-size:16px; border:1px solid #7990ad; border-radius:7px; }
   #telegram { flex-basis:100%; border-radius:7px; background:#e7f3ff; }
   .demo-link { text-decoration:underline; text-underline-offset:3px; }
+  .free-symptom label { display:block; font-weight:700; margin-bottom:5px; }
+  .free-symptom textarea { display:block; width:100%; min-height:74px; padding:10px; resize:vertical; border:1px solid #7990ad;
+    border-radius:7px; color:var(--ink); background:white; font:inherit; font-size:16px; }
+  .free-symptom p { margin:7px 0 11px; }
+  .free-result { margin-block:12px 4px; padding:12px 14px; border-left:3px solid var(--blue-700); background:#edf5ff; }
+  .free-result h3 { margin:0; font-size:17px; line-height:1.25; }
+  .free-result p { margin:5px 0 0; }
+  #free-symptom-service { display:inline-flex; min-height:44px; align-items:center; gap:7px; margin-top:4px; color:var(--blue-800); font-weight:700; }
   #conversation,#continuation { white-space:pre-line; overflow-wrap:anywhere; }
   #conversation { max-height:32dvh; overflow-y:auto; margin-bottom:12px; }
   #conversation :global(p) { margin:0 20px 10px 0; padding:10px 14px; border-radius:10px 10px 10px 0; background:#edf3fa; }
   #conversation :global(p[data-author="user"]) { background:var(--blue-900); color:white; border-radius:10px 10px 0; margin:0 0 10px 20px; }
   #conversation :global(strong) { display:block; margin-bottom:3px; font-size:13px; }
   .demo-tests { font-size:14px; }
+  @media (max-width:360px) { .booking-options { grid-template-columns:1fr; } }
   @media (max-width:480px) {
     .demo-header { padding:18px 50px 16px 18px; }
     .demo-body { padding:16px 18px 10px; }

@@ -1,0 +1,90 @@
+---
+import strut from '../../assets/illustrations/living/strut.webp';
+import hub from '../../assets/illustrations/living/hub.webp';
+import rotor from '../../assets/illustrations/living/rotor.webp';
+import wheel from '../../assets/illustrations/living/wheel.webp';
+import air from '../../assets/illustrations/living/air.webp';
+import strutSmall from '../../assets/illustrations/living/strut-small.webp';
+import hubSmall from '../../assets/illustrations/living/hub-small.webp';
+import rotorSmall from '../../assets/illustrations/living/rotor-small.webp';
+import wheelSmall from '../../assets/illustrations/living/wheel-small.webp';
+import airSmall from '../../assets/illustrations/living/air-small.webp';
+const plates = [
+  {id:'strut',asset:strut,small:strutSmall},
+  {id:'hub',asset:hub,small:hubSmall},
+  {id:'rotor',asset:rotor,small:rotorSmall},
+  {id:'wheel',asset:wheel,small:wheelSmall},
+  {id:'air',asset:air,small:airSmall}
+];
+---
+<figure class="service-mechanic" id="mechanics" data-mechanism="overview" aria-label="Иллюстрация подвески, тормозного диска и колеса">
+  <div class="mech-viewport" aria-hidden="true">
+    <svg viewBox="0 0 640 480" preserveAspectRatio="xMidYMid slice" class="mechanic-grid" aria-hidden="true">
+      <path d="M66 303H637M283 74v334m188-288v292" stroke-dasharray="7 7" />
+      <ellipse cx="474" cy="292" rx="136" ry="153"/>
+      <ellipse cx="333" cy="250" rx="124" ry="152"/>
+      <path class="mechanic-trace" data-trace="suspension" d="M11 375h139q32 0 44-31l37-105"/><circle class="mechanic-dot" data-trace="suspension" cx="231" cy="239" r="7"/>
+      <path class="mechanic-trace" data-trace="brakes" d="M11 375h220q35 0 55-25l63-89"/><circle class="mechanic-dot" data-trace="brakes" cx="349" cy="261" r="7"/>
+      <path class="mechanic-trace" data-trace="alignment" d="M11 375h327q32 0 60-29l42-46"/><circle class="mechanic-dot" data-trace="alignment" cx="440" cy="300" r="7"/>
+      <path class="mechanic-trace" data-trace="air-conditioning" d="M11 375h202q35 0 57-30l77-101"/><circle class="mechanic-dot" data-trace="air-conditioning" cx="347" cy="244" r="7"/>
+      <path class="mechanic-trace" data-trace="body-repair" d="M11 375h202q35 0 57-30l77-101"/><circle class="mechanic-dot" data-trace="body-repair" cx="347" cy="244" r="7"/>
+    </svg>
+    {plates.map(({id,asset,small})=>(
+      <div class:list={['mech-layer','service-part','service-'+id]} data-layer={id}>
+        <img src={id==='air' ? undefined : asset.src}
+          srcset={id==='air' ? undefined : small.src+' '+small.width+'w, '+asset.src+' '+asset.width+'w'}
+          data-asset={asset.src}
+          data-candidates={small.src+' '+small.width+'w, '+asset.src+' '+asset.width+'w'}
+          sizes={id==='wheel' ? '(max-width: 760px) 36vw, 23vw' : '(max-width: 760px) 28vw, 16vw'}
+          width={asset.width} height={asset.height} decoding="async" fetchpriority={id==='wheel'?'high':undefined} alt="" />
+      </div>
+    ))}
+    <svg viewBox="0 0 320 144" class="mechanic-body service-part" data-layer="body">
+      <path d="M19 97 26 70 72 62 100 29 227 24 263 60 288 70 301 104h-42a23 23 0 0 0-46 0H107a23 23 0 0 0-46 0H25zM95 63l19-24 110-4 24 26z" />
+      <path d="M141 66v37m65-37v37"/><ellipse cx="180" cy="78" rx="16" ry="9"/>
+    </svg>
+  </div>
+</figure>
+<style>
+.service-mechanic{width:100%;margin:0;min-width:0;isolation:isolate;position:relative}
+.mech-viewport{width:100%;aspect-ratio:640/480;position:relative;overflow:clip;isolation:isolate}
+.mechanic-grid{position:absolute;inset:0;width:100%;height:100%;z-index:0;fill:none;stroke:#90b3d2;stroke-opacity:.55;stroke-width:1}
+.service-part{position:absolute;left:var(--x);bottom:var(--y);width:var(--w);transform:translate(var(--tx,0),var(--ty,0)) rotate(var(--angle,0deg)) scale(var(--scale,1));transform-origin:50% 62%;pointer-events:none}
+.service-part img{width:100%;height:auto;max-height:100%;object-fit:contain;display:block;filter:drop-shadow(3px 11px 6px #0e2d4425)}
+.service-strut{--x:11%;--y:16%;--w:23%;z-index:1}
+.service-hub{--x:29%;--y:12%;--w:22%;z-index:2}
+.service-rotor{--x:48%;--y:12%;--w:29%;z-index:3}
+.service-wheel{--x:70%;--y:5%;--w:37%;z-index:4}
+.service-air{--x:29%;--y:14%;--w:55%;visibility:hidden;z-index:6}
+.mechanic-body{--x:13%;--y:17%;--w:83%;visibility:hidden;z-index:7;stroke:#345e84;stroke-width:2;fill:#edf3f8}
+.mechanic-body ellipse{fill:#fff;stroke:#c10f2d}
+.mechanic-trace,.mechanic-dot{visibility:hidden;stroke:#c6102d;stroke-width:3;stroke-opacity:1;stroke-linecap:round}
+.mechanic-dot{fill:#c6102d;stroke:#fff;stroke-width:2}
+[data-mechanism=suspension] [data-trace=suspension],[data-mechanism=brakes] [data-trace=brakes],[data-mechanism=alignment] [data-trace=alignment],[data-mechanism=air-conditioning] [data-trace=air-conditioning],[data-mechanism=body-repair] [data-trace=body-repair]{visibility:visible}
+[data-mechanism=suspension] .service-strut{--tx:8%;--ty:0%;--angle:4deg}
+[data-mechanism=suspension] .service-wheel{--tx:5%;--ty:5%;--scale:.94}
+[data-mechanism=brakes] .service-rotor{--tx:-30%;--ty:-11%;--scale:1.13}
+[data-mechanism=brakes] .service-wheel{--tx:17%;--scale:.89}
+[data-mechanism=alignment] .service-wheel{--tx:-14%;--ty:0%;--scale:1.01;--angle:-9deg}
+[data-mechanism=alignment] .service-hub{--tx:-12%;--ty:6%;--scale:.88}
+.service-mechanic[data-pulse] .service-strut{--tx:97%;--ty:3%;--scale:.83}
+.service-mechanic[data-pulse] .service-hub{--tx:109%;--scale:.87}
+.service-mechanic[data-pulse] .service-rotor{--tx:18%;--ty:2%;--scale:.88}
+.service-mechanic[data-pulse] .service-wheel{--tx:-51%;--ty:2%;--angle:2deg;--scale:.91}
+:is([data-mechanism=air-conditioning],[data-mechanism=body-repair]) :is(.service-strut,.service-hub,.service-rotor,.service-wheel){visibility:hidden}
+[data-mechanism=air-conditioning] .service-air,[data-mechanism=body-repair] .mechanic-body{visibility:visible}
+ :global(.faithful-detail) {
+  position:relative; border-radius:50%; aspect-ratio:1; isolation:isolate; overflow:clip;
+  background:radial-gradient(ellipse at 48% 55%,#e0e8ee,#fafcfd 70%);
+  border:1px solid #8eafcc;
+ }
+ :global(.faithful-detail)::before {
+  content:'';position:absolute;inset:-1%;background-image:var(--mechanic-close);
+  background-repeat:no-repeat;background-size:85% auto;background-position:50% 49%;
+  transform:scale(1.43) rotate(-8deg);
+ }
+@media(max-width:760px){
+  .mech-viewport{aspect-ratio:640/458}
+  .service-wheel{--x:67%;--w:34%}.service-strut{--x:10%;--y:13%;--w:21%}
+}
+</style>

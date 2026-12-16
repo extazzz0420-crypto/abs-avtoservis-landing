@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -102,7 +103,8 @@ test('linking before a pending operator reply stops web delivery',()=>{
 });
 
 test('all pages have unique titles, a single H1, internal targets and the same project phone',()=>{
-  const routes=['/','/services/','/services/3d-shod-razval/','/podbor-uslugi/'];
+  const routes=readdirSync('dist',{recursive:true,encoding:'utf8'}).filter(path=>/(?:^|\/)index\.html$/.test(path)).map(path=>'/'+path.replace(/index\.html$/,''));
+  for(const path of ['/','/services/','/services/3d-shod-razval/','/podbor-uslugi/']) assert.ok(routes.includes(path),path);
   const pages = new Map(routes.map(path=>[path,readFileSync('dist'+path+'index.html','utf8')]));
   const titles=new Set();
   for(const [path,page] of pages){
@@ -119,11 +121,12 @@ test('all pages have unique titles, a single H1, internal targets and the same p
       if(href.startsWith('tel:')) assert.equal(href,'tel:+79370854888');
       else if(!href.startsWith('https:')){
         const [to,hash]=href.split('#');
-        const target=pages.get(to||path);
+        const pathname=to.split("?")[0];
+        const target=pages.get(pathname||path);
         assert.ok(target,href);
         if(hash) assert.ok(target.includes('id="'+hash+'"'),href);
       }
     }
   }
-  assert.equal(titles.size,4);
+  assert.equal(titles.size,routes.length);
 });
