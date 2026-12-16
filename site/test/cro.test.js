@@ -51,5 +51,5 @@ test('home SSR exposes call and catalog without treating any symptom as chosen',
   assert.match(page, /<option value="">Не выбрано<\/option>/);
   assert.doesNotMatch(page, /data-part="[^"]+"[^>]*aria-current=/);
   assert.equal((page.match(/data-choice="[^"]+"[^>]*hidden/g) ?? []).length, 6);
-  assert.match(page, /<a class="offer-known" href="\/services\/">Знаю услугу<\/a>/);
+  assert.match(page, /<nav[^>]*aria-label="Основная навигация"[^>]*>[^<]*<a href="\/services\/">Услуги<\/a>/u);
 });

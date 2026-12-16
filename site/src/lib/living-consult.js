@@ -1,3 +1,6 @@
+import { canonicalLivingQuote, createLivingIntake, intakeTimes, intakeVehicles, livingIntakeExamples, parseDemoText } from './living-intake.js';
+export { parseDemoText } from './living-intake.js';
+
 const topics = [
   {id:'suspension-knock',label:'Стук на неровностях',rules:[/стук|стуч/u,/кочк|неровност|ям/u],question:'Стук слышен на мелких неровностях или только на глубоких ямах?',example:'На небольших кочках'},
   {id:'crooked-steering-wheel',label:'Руль стоит неровно',rules:[/рул[ьяеюи]|рулев/u,/крив|неровн|перекос|не ровно/u],question:'Машину тянет в сторону или только руль стоит неровно?',example:'На прямой не тянет'},
@@ -7,8 +10,7 @@ const topics = [
   {id:'body-dent',label:'Вмятина на кузове',rules:[/вмятин/u,/кузов|двер|крыл|бампер|капот|кры[шж]/u],question:'Вмятина меньше 3 см или крупнее? Если не уверены, оценивать на глаз не нужно.',example:'Около 5 см'},
 ];
 const unknown = {id:'unknown',label:'Причина пока неясна',question:'В какой момент это заметнее: во время движения, при торможении или на стоянке?',example:'Слышно, когда машина стоит'};
-const vehicles = ['Седан','Кроссовер','Хэтчбек','Другой кузов'];
-const times = ['Утром','После обеда','Ближе к вечеру'];
+const vehicles=intakeVehicles, times=intakeTimes;
 const mounts = new WeakMap();
 const unknownResult = {
   title:'Обсудить с администратором',
@@ -16,17 +18,8 @@ const unknownResult = {
   price:null, href:null,
 };
 const priceMissing = 'Стоимость проверки уточните в сервисе.';
-const privatePattern = /@|(?:https?:|www\.)|(?:\d[\s()+-]*){7}|гос[\s-]*номер|\bvin\b|(?:^|[^а-я])вин(?:[^а-я]|$)|\b[A-HJ-NPR-Z0-9]{17}\b|(?:^|[^а-яa-z0-9])[АВЕКМНОРСТУХABEKMHOPCTYX]\s?\d{3}\s?[АВЕКМНОРСТУХABEKMHOPCTYX]{2}(?:\s?\d{2,3})?(?:$|[^а-яa-z0-9])/iu;
 const normalize = text => text.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/\s+/gu,' ').trim();
 const byTopic = id => topics.find(s=>s.id===id) || unknown;
-
-export function parseDemoText(value, min=5) {
-  if (typeof value !== 'string' || value.trim().length < min || value.length > 230)
-    return {ok:false,message:'Напишите короткое описание проблемы (до 230 символов).'};
-  if (privatePattern.test(value))
-    return {ok:false,message:'Не вводите контакты, ссылку, госномер или VIN. Для примера опишите только проблему.'};
-  return {ok:true,value};
-}
 
 export function selectTopic(note, visualHint) {
   const clean = normalize(note);
@@ -50,14 +43,12 @@ function inferredVehicle(note) {
 export function recommendationFor(id, rules={}, checkedOn, vehicle, note='') {
   const item = id==='unknown' ? null : Object.hasOwn(rules,id) && rules[id];
   if (!item || !item.serviceTitle || !item.detail) return {...unknownResult, fallback:priceMissing};
-  const compatible = !vehicle || vehicle==='Седан' || !/седан/iu.test(item.priceNote ?? '');
-  const tooLarge = id==='body-dent' && [...note.matchAll(/(\d{1,2})(?:[.,]\d+)?\s?см/giu)].some(m=>Number(m[0].replace(/\s?см$/iu,'').replace(',','.'))>3);
-  const date = typeof checkedOn==='string' && /^\d{4}-\d{2}-\d{2}$/.test(checkedOn) ? checkedOn.split('-').reverse().join('.') : '';
-  // Only service data from the pinned supplier snapshot can produce a price; no substitutes for an inspection.
-  const price = compatible && !tooLarge && date && Number.isSafeInteger(item.price) && item.price>0 && !['brake-noise','ac-warm-air'].includes(id)
-    ? {amount:item.price,condition:item.priceNote || '',date} : null;
-  const fallback = !compatible ? 'Для выбранного кузова стоимость уточнит сотрудник.'
-    : tooLarge ? 'Для такого размера стоимость уточнят после осмотра.' : priceMissing;
+  const quote=canonicalLivingQuote(id,item,checkedOn,vehicle,note);
+  const price=quote.price ? {
+    amount:quote.price.amount,condition:quote.price.condition,date:quote.price.checked_on.split('-').reverse().join('.'),
+  } : null;
+  const fallback = quote.reason==='vehicle' ? 'Для выбранного кузова стоимость уточнит сотрудник.'
+    : quote.reason==='size' ? 'Для такого размера стоимость уточнят после осмотра.' : priceMissing;
   return {title:item.serviceTitle,guidance:item.detail,href:safeLocal(item.href),price,fallback};
 }
 
@@ -78,16 +69,44 @@ function fillSelect(select, options, placeholder) {
 const money = value => new Intl.NumberFormat('ru-RU').format(value).replace(/[\u00a0\u202f]/g,' ')+' ₽';
 
 export function mountLivingConsult(root,{
-  recommendations={}, priceCheckedOn, contactsHref='#contacts', bookingHref, phoneHref,
+  recommendations={}, priceCheckedOn, contactsHref='#contacts', bookingHref, phoneHref, intakeMode,
 }={}) {
   if (!root || !root.querySelector('[data-lc-composer]')) return null;
   if (mounts.has(root)) return mounts.get(root);
   const el = key => root.querySelector('[data-lc-'+key+']');
   const composer = el('composer'), input = el('input'), summaryForm = el('summary'), noteField = el('description'), clarificationField = el('clarification');
-  const conversation = el('turns');
+  const conversation = el('turns'), history=el('history'), historyTitle=el('history-title');
+  const compactScreen=matchMedia('(max-width:760px)'), reduceMotion=matchMedia('(prefers-reduced-motion: reduce)');
+  function focusPanel(heading,panel) {
+    if (!compactScreen.matches) { heading.focus();return; }
+    heading.focus({preventScroll:true});
+    panel.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  }
+  function showHistory(compact=false) {
+    history.hidden=!conversation.childElementCount;
+    historyTitle.hidden=!compact;
+    history.open=!compact;
+  }
   let session;
   let mode;
   let draftInitialized=false;
+  const requestedMode=root.dataset.lcIntake || 'demo';
+  // A caller can narrow, never upgrade, the mode compiled into the component.
+  const allowedMode=intakeMode===undefined || intakeMode===requestedMode ? requestedMode : 'locked';
+  const createIntake=()=>createLivingIntake({mode:allowedMode,origin:location.origin,catalog:{recommendations,priceCheckedOn}});
+  const actualMode=createIntake().mode;
+  const stageSection=el('stage'),stageConsent=el('stage-consent'),stageSubmit=el('stage-submit'),stageReceipt=el('stage-receipt');
+  if (actualMode!=='demo') {
+    el('mode-label').textContent=actualMode==='synthetic' ? 'ПОДБОР ПРОВЕРКИ · СТЕНД' : 'ПОДБОР ПРОВЕРКИ · БЕЗ ОТПРАВКИ';
+    el('mode-description').textContent=actualMode==='synthetic'
+      ? 'Произвольное описание остаётся в этом окне. Отправка на локальный стенд доступна только для готового вымышленного примера.'
+      : 'Текст остаётся в этом окне. Отправка на стенд недоступна.';
+  }
+  if (stageSection) stageSection.hidden=actualMode!=='synthetic';
+  if (actualMode==='locked') {
+    el('preview-hint').hidden=true;
+    for (const button of root.querySelectorAll('[data-lc-channel]')) button.hidden=true;
+  }
   for (const link of root.querySelectorAll('[data-lc-contacts]')) link.href=safeLocal(contactsHref) || '#contacts';
   if (/^tel:\+?[0-9]{7,15}$/.test(phoneHref || '')) {
     for (const link of root.querySelectorAll('[data-lc-phone]')) {
@@ -109,6 +128,7 @@ export function mountLivingConsult(root,{
     p.textContent=text;
     row.append(label,p);
     conversation.append(row);
+    history.hidden=false;
     if(focus) {
       p.tabIndex=-1;
       p.focus();
@@ -144,10 +164,14 @@ export function mountLivingConsult(root,{
     session=undefined;
     draftInitialized=false;
     conversation.replaceChildren();
+    showHistory();
     summaryForm.reset();
     noteField.removeAttribute('aria-invalid');
     clarificationField.removeAttribute('aria-invalid');
     el('summary-error').textContent='';
+    if (stageConsent) stageConsent.checked=false;
+    if (stageSubmit) {stageSubmit.disabled=true;stageSubmit.textContent='Проверить приём на стенде';}
+    if (stageReceipt) {stageReceipt.hidden=true;stageReceipt.textContent='';}
     clearHandoff();
     summaryForm.hidden=true;
     el('result').hidden=true;
@@ -158,8 +182,8 @@ export function mountLivingConsult(root,{
   }
 
   function resume() {
-    if (!el('handoff').hidden) el('handoff-title').focus();
-    else if (!summaryForm.hidden) el('summary-heading').focus();
+    if (!el('handoff').hidden) focusPanel(el('handoff-title'),el('handoff'));
+    else if (!summaryForm.hidden) focusPanel(el('summary-heading'),summaryForm);
     else if (!composer.hidden) input.focus();
     else if (!el('result').hidden) el('service-title').focus();
   }
@@ -173,7 +197,7 @@ export function mountLivingConsult(root,{
       return {ok:true,question:matched.question,topic:matched.id,reused:true};
     }
     reset();
-    session={original:checked.value, description:checked.value, seedTopic:matched, topic:matched, clarification:'', vehicle:inferredVehicle(checked.value), time:''};
+    session={original:checked.value, description:checked.value, seedTopic:matched, topic:matched, clarification:'', vehicle:inferredVehicle(checked.value), time:'',intake:createIntake(), sending:false};
     el('restart').hidden=false;
     setMode('question');
     bubble('you',checked.value,false,'original');
@@ -183,7 +207,7 @@ export function mountLivingConsult(root,{
 
   function latestResult({focus=false}={}) {
     const id=session.topic.id;
-    const output=recommendationFor(id,recommendations,priceCheckedOn,session.vehicle,[session.description,session.clarification].join(' '));
+    const output=recommendationFor(id,recommendations,priceCheckedOn,session.vehicle,[session.original,session.description,session.clarification].join(' '));
     el('service-title').textContent=output.title;
     el('guidance').textContent=output.guidance;
     el('price').textContent=output.price ? 'от '+money(output.price.amount) : output.fallback;
@@ -199,12 +223,12 @@ export function mountLivingConsult(root,{
     return output;
   }
 
-  function finish(answer) {
+  function finish(answer,{focus=true}={}) {
     if (answer) bubble('you',answer,false,'answer');
     session.clarification=answer || '';
     if (answer) session.vehicle=inferredVehicle(answer) || session.vehicle;
     setMode('result');
-    latestResult({focus:true});
+    latestResult({focus});
   }
 
   composer.addEventListener('submit', event=>{
@@ -243,6 +267,7 @@ export function mountLivingConsult(root,{
   });
   el('refine').addEventListener('click',()=>{
     summaryForm.hidden=true;
+    showHistory();
     clearHandoff();
     if (mode!=='refine') setMode('refine');
     else composer.hidden=false;
@@ -262,7 +287,8 @@ export function mountLivingConsult(root,{
     }
     composer.hidden=true;
     summaryForm.hidden=false;
-    el('summary-heading').focus();
+    showHistory(true);
+    focusPanel(el('summary-heading'),summaryForm);
   }
   function saveContext() {
     const detail=parseDemoText(noteField.value);
@@ -278,7 +304,10 @@ export function mountLivingConsult(root,{
     session.time=el('time').value;
     if (moved) session.topic=selectTopic(detail.value);
     latestResult();
-    return contextFor(session);
+    return {
+      original:session.original,description:session.description,answer:session.clarification,
+      symptom_id:session.topic.id,vehicle:session.vehicle,preferred_time:session.time,
+    };
   }
 
   el('open-summary').addEventListener('click',openSummary);
@@ -295,12 +324,15 @@ export function mountLivingConsult(root,{
   });
   for (const action of root.querySelectorAll('[data-lc-channel]')) {
     action.addEventListener('click',()=>{
-      const snap=saveContext();
-      if (!snap || !['Telegram','MAX'].includes(action.dataset.lcChannel)) return;
+      const raw=saveContext();
+      const snap=raw && session.intake.preview(action.dataset.lcChannel,raw);
+      if (!snap) return;
       const result=latestResult();
       const quote=result.price
         ? ['от '+money(result.price.amount),result.price.condition,'Прайс на '+result.price.date].filter(Boolean).join(' · ') : '';
-      const values={...snap,description:snap.description===snap.original?'':snap.description,service:result.title,price:quote,source:'Сайт АБС · демо'};
+      const values={original:snap.original,description:snap.description===snap.original?'':snap.description,
+        clarification:snap.answer,vehicle:snap.vehicle,requestedTime:snap.preferred_time,
+        service:result.title,price:quote,source:'Сайт АБС · демо'};
       for(const field of el('handoff').querySelectorAll('[data-lc-summary-key]')){
         field.querySelector('dd').textContent=values[field.dataset.lcSummaryKey] || '';
         field.hidden=!values[field.dataset.lcSummaryKey];
@@ -308,12 +340,57 @@ export function mountLivingConsult(root,{
       el('handoff-title').textContent='Пример переноса в '+action.dataset.lcChannel;
       el('site-held').hidden=true;
       el('handoff').hidden=false;
-      el('handoff-title').focus();
+      focusPanel(el('handoff-title'),el('handoff'));
     });
   }
+  if (actualMode==='synthetic' && stageSection && stageConsent && stageSubmit && stageReceipt) {
+    el('stage-sample').addEventListener('click',()=>{
+      const example=livingIntakeExamples[0];
+      reset();
+      const started=start(example.original,{topic:example.symptom_id,focus:false});
+      if(!started.ok) return;
+      finish(example.answer,{focus:false});
+      session.description=example.description;
+      session.vehicle=example.vehicle;
+      session.time=example.preferred_time;
+      latestResult();
+      openSummary();
+    });
+    stageConsent.addEventListener('change',()=>{stageSubmit.disabled=!stageConsent.checked || session?.sending===true;});
+    stageSubmit.addEventListener('click',async ()=>{
+      const active=session;
+      if (!stageConsent.checked || !active || active.sending) return;
+      const payload=saveContext();
+      if (!payload) return;
+      active.sending=true;
+      stageSubmit.disabled=true;
+      stageReceipt.hidden=false;
+      stageReceipt.textContent='Проверяем приём вымышленного примера на локальном стенде…';
+      const result=await active.intake.submit(payload,{synthetic:stageConsent.checked});
+      if (session!==active) return; // Clearing the dialogue also discards its pending UI result.
+      active.sending=false;
+      stageSubmit.disabled=!stageConsent.checked;
+      if (result.error!=='fixture_required') stageSubmit.textContent='Повторить ту же проверку';
+      if (result.ok) {
+        stageReceipt.textContent=result.status==='duplicate'
+          ? 'Стенд распознал повтор. Номер теста: '+result.receipt_id+'. Второй записи нет.'
+          : 'Стенд принял вымышленный пример. Номер теста: '+result.receipt_id+'. Визит не забронирован.';
+      } else {
+        stageReceipt.textContent=result.error==='fixture_required'
+          ? 'Этот текст остался на странице. Чтобы проверить приём, начните готовый вымышленный тест.'
+          : result.error==='changed_snapshot'
+          ? 'Сводка изменилась. Для повтора верните прежние значения или начните новый тест.'
+          : result.error==='conflict'
+            ? 'Стенд отклонил повтор с изменениями. Новое поступление не подтверждено.'
+            : 'Стенд не подтвердил приём. Можно повторить тот же тест, не меняя сводку.';
+      }
+      stageReceipt.focus();
+    });
+  }
+
   el('close-handoff').addEventListener('click',()=>{
     clearHandoff();
-    el('summary-heading').focus();
+    focusPanel(el('summary-heading'),summaryForm);
   });
   const api={start,resume,reset:()=>reset()};
   mounts.set(root,api);

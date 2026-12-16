@@ -21,25 +21,28 @@ try{for(const [width,height] of [[1440,940],[390,844],[320,667]]){
   return r.fulfill({body:await readFile(f),contentType:mime[extname(f)]??'text/plain'});
  });
  await page.goto(origin+'/',{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready);
- const pos=await page.evaluate(()=>Object.fromEntries(['#living-note','.living-start button','#mechanics .mech-viewport','#mechanics .mech-wheel img','#sheet'].map(s=>[s,[Math.round(document.querySelector(s).getBoundingClientRect().top),Math.round(document.querySelector(s).getBoundingClientRect().bottom)]])));
- assert.ok(pos['.living-start button'][1]<=height,'input action above fold');
- assert.ok(Math.min(height,pos['#mechanics .mech-wheel img'][1])-Math.max(0,pos['#mechanics .mech-wheel img'][0])>=65,'recognizable part visible in first view');
+ const pos=await page.evaluate(()=>Object.fromEntries(['#living-note','#living-entry button[type=submit]','#mechanics .mech-viewport','#mechanics .service-wheel img','#sheet'].map(s=>[s,[Math.round(document.querySelector(s).getBoundingClientRect().top),Math.round(document.querySelector(s).getBoundingClientRect().bottom)]])));
+ assert.ok(pos['#living-note'][1]<=height,'editable first prompt accessible without scrolling');
+ assert.equal(await page.locator('#assemble').count(),0,'no control is needed to bring the mechanics to life');
  await page.screenshot({path:out+'/landing-'+width+'.png'});
- const before=await page.locator('.mech-wheel').evaluate(el=>getComputedStyle(el).transform);
- await page.locator('#assemble').click();
- assert.equal(await page.locator('#mechanics').getAttribute('data-assembled'),'true');
- const after=await page.locator('.mech-wheel').evaluate(el=>getComputedStyle(el).transform);
+ const before=await page.locator('.service-wheel').evaluate(el=>getComputedStyle(el).transform);
+ await page.locator('[data-quick="brake-noise"]').click();
+
+ await page.locator('#mechanics[data-mechanism=brakes]').waitFor();
+ await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const after=await page.locator('.service-wheel').evaluate(el=>getComputedStyle(el).transform);
  assert.notEqual(before,after);
  assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
- await page.locator('#assemble').click();
- await page.locator('[data-quick="brake-noise"]').click();
- assert.equal(await page.locator('#mechanics').getAttribute('data-mechanism'),'brakes');
- await page.locator('[data-quick="ac-warm-air"]').click();
- assert.equal(await page.locator('#mechanics').getAttribute('data-mechanism'),'air-conditioning');
- assert.equal(await page.locator('.mech-air').evaluate(el=>getComputedStyle(el).visibility),'visible');
+
+ await page.locator('.question summary').click();
+ await page.locator('#issue').selectOption('ac-warm-air');
+
+ await page.locator('#mechanics[data-mechanism=air-conditioning]').waitFor();
+ assert.equal(await page.locator('.service-air').evaluate(el=>getComputedStyle(el).visibility),'visible');
  const original='На небольших кочках слышу стук спереди.';
  await page.locator('#living-note').fill(original);await page.locator('#living-entry button[type=submit]').click();
- assert.equal(await page.locator('#mechanics').getAttribute('data-mechanism'),'suspension');
+
+ await page.locator('#mechanics[data-mechanism=suspension]').waitFor();
  assert.match(await page.locator('.recommend:not([hidden])').textContent(),/600 ₽/u);
  await page.screenshot({path:out+'/symptom-'+width+'.png'});
  await page.locator('#living-resume').click();
@@ -65,6 +68,12 @@ try{for(const [width,height] of [[1440,940],[390,844],[320,667]]){
  if(process.env.ABS_AXE){
   await page.addScriptTag({url:origin+'/__qa-axe.js'});
   violations=await page.evaluate(async ()=>(await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa']}})).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
+ }
+ if (width===1440) {
+   await page.emulateMedia({reducedMotion:'no-preference'});
+   await page.locator('[data-quick="brake-noise"]').click();
+   const motion=await page.locator('#mechanics').evaluate(el=>el.getAnimations({subtree:true}).map(a=>a.effect.getKeyframes().length));
+   assert.ok(motion.filter(k=>k===3).length>=4,'four real layers pass through three distinct poses');
  }
  rows.push({width,pos,transforms:[before,after],violations,net,errors});
  await page.screenshot({path:out+'/summary-'+width+'.png'}); await page.close();

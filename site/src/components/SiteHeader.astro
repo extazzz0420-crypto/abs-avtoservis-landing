@@ -7,7 +7,6 @@ const current = Astro.url.pathname;
 const links: { href: string; label: string; id?: string }[] = active === 'home' ? [
   { href: '/services/', label: 'Услуги' },
   { href: '#prices', label: 'Цены' },
-  { href: '/podbor-uslugi/', label: 'Подбор по симптомам' },
   { href: '/contacts/', label: 'Контакты', id: 'contacts' },
 ] : [
   { href: '/', label: 'Главная', id: 'home' },
@@ -23,7 +22,7 @@ const linkState = (href: string, id?: string) =>
     <a class="brand" href="/">
       <img src={logo.src} width="104" height="56" alt="Автосервис ABS" />
       <span class="brand-divider" aria-hidden="true"></span>
-      <span class="brand-caption">Автосервис · Ангарский</span>
+      {active === 'home' ? <span class="brand-caption brand-address">Ангарский · Полоненко, 15Б</span> : <span class="brand-caption">Автосервис · Ангарский</span>}
     </a>
     <nav class="desktop-nav" aria-label="Основная навигация">
       {links.map(({ href, label, id }) => <a href={href} aria-current={linkState(href,id)}>{label}</a>)}

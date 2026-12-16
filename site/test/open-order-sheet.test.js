@@ -2,13 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 const home=()=>readFileSync('dist/index.html','utf8');
-test('the service line has one functional entry and a layered mechanism before the result',()=>{
+test('the service line has one entry and continuous milestones without an empty result card',()=>{
  const h=home();
  assert.equal((h.match(/id="sheet"/g)??[]).length,1);
  assert.equal((h.match(/id="issue"/g)??[]).length,1);
  assert.match(h,/living-workshop[\s\S]*id="living-entry"[\s\S]*Узнать, что проверить[\s\S]*id="mechanics"[\s\S]*id="sheet"/u);
- assert.doesNotMatch(h,/order-clip|order-mark|heroSuspension/);
- for(const id of ['strut','hub','rotor','wheel','air'])assert.match(h,new RegExp('mech-'+id));
+ assert.match(h,/offer-summary[^>]*>Что беспокоит в машине\?/u);
+ assert.match(h,/living-intake faithful-step[\s\S]*worksheet-result faithful-step[\s\S]*living-contact faithful-step/);
+ assert.match(h,/id="mechanics-detail" hidden aria-hidden="true"/);
+ assert.doesNotMatch(h,/order-clip|order-mark|heroSuspension|id="sheet-empty"/);
+ for(const id of ['strut','hub','rotor','wheel','air'])assert.match(h,new RegExp('data-layer="'+id+'"'));
  assert.match(h,/id="consultation" hidden/);
 });
 test('recommendation, known service, call and simulated consultation are distinct',()=>{

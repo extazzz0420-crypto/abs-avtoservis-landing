@@ -70,15 +70,16 @@ try {
       if (delay) {
         await requested;
         const preJS = await page.evaluate(()=>{
-          const canSee = id => {const e=document.getElementById(id);return !e.closest('details:not([open])') && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;};
+          const canSee = id => {const e=document.getElementById(id);return !!e && !e.closest('details:not([open])') && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;};
           const focusable = ['issue','enquire','ask-assistant','living-note','assemble'].some(id=>{
             const control = document.getElementById(id);
+            if(!control)return false;
             control.focus();
             return document.activeElement === control;
           });
           return {
             select:canSee('issue'),enquire:canSee('enquire'),chat:canSee('ask-assistant'),inactive:['issue','enquire','ask-assistant','living-note'].every(id=>document.getElementById(id).disabled),focusable,
-            empty:canSee('sheet-empty'),phone:!!document.querySelector('.order-call[href^="tel:"]')?.getClientRects().length,
+            empty:canSee('sheet-empty'),phone:!!document.querySelector('.header-call[href^="tel:"]')?.getClientRects().length,
           };
         });
         assert.deepEqual({select:preJS.select,phone:preJS.phone,inactive:preJS.inactive,focusable:preJS.focusable},
@@ -110,7 +111,7 @@ try {
     const noJS = await demoPage(width,height,false);
     await routeBuild(noJS,0);
     await noJS.goto(origin+'/');
-    await noJS.locator('.order-call[href^="tel:"]').waitFor();
+    await noJS.locator('.header-call[href^="tel:"]').waitFor();
     assert.equal(await noJS.locator('#issue').isVisible(),false);
     assert.equal(await noJS.locator('#enquire').isVisible(),false);
     assert.equal(await noJS.locator('#ask-assistant').isVisible(),false);
@@ -123,7 +124,7 @@ try {
     assert.ok(cls < .1,`homepage CLS ${cls.toFixed(3)} at ${width}px / ${delay}ms must be < .1`);
   }
   for (const {width,preJS} of measurements.filter(m => m.preJS)) {
-    assert.equal(preJS.empty,true,`worksheet should explain the empty result before modules at ${width}px`);
+    assert.equal(preJS.empty,false,`no empty result is rendered before input at ${width}px`);
   }
 } finally {
   await browser.close();
