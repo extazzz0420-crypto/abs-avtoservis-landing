@@ -1,0 +1,48 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import CarOutline from '../../../components/CarOutline.astro';
+import { getAnchorPrice, getPriceByCode, formatRubles } from '../../../data/services.js';
+
+const oneAxle = getAnchorPrice('alignment');
+const twoAxles = getPriceByCode('shod_razval_two_axles_sedan');
+const title = oneAxle ? `3D сход-развал в Ангарском — цена от ${formatRubles(oneAxle.amount)} | ABS` : '3D сход-развал в Ангарском | ABS';
+const description = '3D сход-развал в автосервисе ABS в Ангарском микрорайоне Волгограда. Условия и ориентировочные цены для седана за одну и две оси.';
+---
+<SiteLayout title={title} description={description} active="services">
+  <section class="alignment-hero">
+    <div class="shell alignment-hero-grid">
+      <div>
+        <p class="eyebrow eyebrow-light"><span class="eyebrow-index">УСЛУГА / 06</span> ГЕОМЕТРИЯ КОЛЁС</p>
+        <h1>3D<br /><span>сход-развал.</span></h1>
+        <p class="alignment-lede">Проверка углов установки колёс по выбранной для автомобиля процедуре. Схема показывает принцип, а не измерения конкретной машины.</p>
+        <a class="button button-red" href="tel:+79370854888">Уточнить цену и условия <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="alignment-hero-art"><CarOutline /><span class="diagram-index">MEASUREMENT CONCEPT / 01</span></div>
+    </div>
+  </section>
+  <section class="shell section alignment-details">
+    <div class="alignment-price-block">
+      <p class="eyebrow"><span class="eyebrow-index">01</span> ЦЕНА ПО ПРАЙСУ</p>
+      <h2>Стоимость зависит<br />от числа осей.</h2>
+      <p class="muted-copy">Опубликованный прайс от 13 декабря 2026 года. Уточните применимость к вашему автомобилю по телефону.</p>
+      <div class="alignment-price-list">
+        {oneAxle?.from && <div><span>Седан, одна ось</span><b>от {formatRubles(oneAxle.amount)}</b></div>}
+        {twoAxles?.from && <div><span>Седан, две оси</span><b>от {formatRubles(twoAxles.amount)}</b></div>}
+      </div>
+      <p class="fine-print">Другие типы автомобилей и состав работ уточняйте у автосервиса.</p>
+      <a class="button button-blue" href="tel:+79370854888">Позвонить в ABS <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="alignment-explainer">
+      <p class="eyebrow"><span class="eyebrow-index">02</span> КОГДА ОБСУДИТЬ ПРОВЕРКУ</p>
+      <h2>Есть повод<br />посмотреть точнее.</h2>
+      <ul class="signal-list">
+        <li><span>01</span>Руль в прямолинейном движении стоит неровно</li>
+        <li><span>02</span>Появился необычный износ шин</li>
+        <li><span>03</span>Изменилось поведение автомобиля на дороге</li>
+      </ul>
+      <p class="caution-note"><span aria-hidden="true">i</span> Эти признаки не подтверждают неисправность и могут быть связаны с разными причинами. Сначала обсудим жалобу и определим нужную проверку.</p>
+    </div>
+  </section>
+  <section class="alignment-process-band"><div class="shell process-inner"><div><p class="eyebrow eyebrow-light"><span class="eyebrow-index">03</span> ПОРЯДОК РАБОТЫ</p><h2>Без работ<br />без согласования.</h2></div><div class="process-steps"><article><span>01</span><h3>Уточняем автомобиль</h3><p>Сверяем комплектацию и вариант услуги по вашему автомобилю.</p></article><article><span>02</span><h3>Обсуждаем состав</h3><p>Поясняем, какая позиция прайса относится к запросу.</p></article><article><span>03</span><h3>Согласуем дополнения</h3><p>Дополнительные работы — только после согласования с клиентом.</p></article></div></div></section>
+  <section class="shell section closing-cta"><div><p class="eyebrow"><span class="eyebrow-index">NEXT</span> ЕСТЬ ВОПРОС?</p><h2>Спросите перед визитом.</h2></div><div><p>Цена в прайсе — ориентир для указанного автомобиля и числа осей. По телефону уточним, какая позиция подходит к вашему вопросу.</p><a class="button button-red" href="tel:+79370854888">+7 937 085-48-88 <span aria-hidden="true">↗</span></a></div></section>
+</SiteLayout>

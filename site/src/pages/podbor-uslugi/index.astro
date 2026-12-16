@@ -1,0 +1,73 @@
+---
+import { symptoms } from '../../lib/symptoms.ts';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import { services, formatRubles } from '../../data/services.js';
+
+const title = 'Подбор услуги по симптому — автосервис ABS в Ангарском';
+const description = 'Опишите, что происходит с автомобилем. Подбор ABS подскажет направление и цену по опубликованному прайсу, но не заменяет диагностику.';
+---
+<SiteLayout title={title} description={description} active="picker">
+  <section class="picker-hero">
+    <div class="shell picker-hero-grid">
+      <div><p class="eyebrow eyebrow-light"><span class="eyebrow-index">ЛИСТ / 01</span> ПОДБОР НАПРАВЛЕНИЯ</p><h1>Что беспокоит<br /><span>в автомобиле?</span></h1><p class="picker-intro">Выберите наиболее близкий симптом. Мы подскажем направление, с которого можно начать разговор с автосервисом.</p></div>
+      <div class="picker-stamp"><span>ABS</span><small>ПОДБОР<br />УСЛУГИ</small><b>01 / 04</b></div>
+    </div>
+  </section>
+  <section class="shell section picker-section" aria-labelledby="picker-title">
+    <div class="picker-layout">
+      <div class="picker-form-wrap">
+        <div class="picker-form-heading"><span class="step-marker">01</span><div><p class="eyebrow">СИМПТОМ</p><h2 id="picker-title">Выберите, что<br />заметили.</h2></div></div>
+        <form class="symptom-form" data-symptom-form>
+          <label for="symptom">Что происходит с автомобилем?</label>
+          <select id="symptom" name="symptom" required>
+            <option value="" selected disabled>Выберите из списка</option>
+            {symptoms.map(({ id, label }) => <option value={id}>{label}</option>)}
+          </select>
+          <button class="button button-red picker-submit" type="submit">Показать направление <span aria-hidden="true">↗</span></button>
+        </form>
+        <p class="picker-privacy-note">Выбор остаётся в браузере. Ориентировочные цены по прайсу от 13.12.2026.</p>
+      </div>
+      <aside class="picker-help" aria-label="Как работает подбор">
+        <p class="eyebrow"><span class="eyebrow-index">02</span> ВАЖНО</p>
+        <div class="help-symbol" aria-hidden="true">i</div>
+        <h3>Это не диагноз.</h3>
+        <p>Один симптом может быть связан с разными причинами. Подбор лишь помогает выбрать направление для разговора, а не определяет неисправность.</p>
+        <a class="text-link" href="tel:+79370854888">Обсудить с автосервисом <span aria-hidden="true">↗</span></a>
+      </aside>
+    </div>
+    <div class="recommendation" data-recommendation hidden aria-live="polite" aria-atomic="true">
+      <div class="recommendation-top"><span class="step-marker">03</span><p class="eyebrow">ВОЗМОЖНОЕ НАПРАВЛЕНИЕ</p></div>
+      <div class="recommendation-content"><div><h2 data-result-title></h2><p data-result-detail></p><p class="recommendation-warning" data-result-warning></p></div><div class="recommendation-action"><span class="result-price" data-result-price></span><a class="button button-blue" data-result-link href="/services/">Открыть услугу <span aria-hidden="true">↗</span></a><a class="text-link" href="tel:+79370854888">Позвонить <span aria-hidden="true">↗</span></a></div></div>
+    </div>
+    <noscript><p class="noscript-note">Чтобы получить направление подбора, включите JavaScript. Каталог услуг доступен на <a href="/services/">отдельной странице</a>; также можно позвонить по номеру <a href="tel:+79370854888">+7 937 085-48-88</a>.</p></noscript>
+  </section>
+  <section class="picker-bottom-band"><div class="shell"><span>ЕСЛИ СОМНЕВАЕТЕСЬ — НЕ ВЫБИРАЙТЕ НАУГАД</span><p>Опишите наблюдение по телефону, и администратор поможет сориентироваться.</p><a href="tel:+79370854888">+7 937 085-48-88 <span aria-hidden="true">↗</span></a></div></section>
+  <script>
+    import { getSymptomRecommendation } from '../../lib/symptoms.ts';
+    import { formatRubles } from '../../data/services.ts';
+
+    const form = document.querySelector('[data-symptom-form]');
+    const result = document.querySelector('[data-recommendation]');
+
+    if (form instanceof HTMLFormElement && result instanceof HTMLElement) {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(form);
+        const recommendation = getSymptomRecommendation(String(data.get('symptom') ?? ''));
+        if (!recommendation) return;
+
+        result.querySelector('[data-result-title]').textContent = recommendation.serviceTitle;
+        result.querySelector('[data-result-detail]').textContent = recommendation.detail;
+        result.querySelector('[data-result-warning]').textContent = recommendation.description;
+        result.querySelector('[data-result-price]').textContent = recommendation.price
+          ? `Ориентир от ${formatRubles(recommendation.price)}${recommendation.priceNote ? ` · ${recommendation.priceNote}` : ''}`
+          : 'Стоимость проверки уточните по телефону';
+        const serviceLink = result.querySelector('[data-result-link]');
+        serviceLink.setAttribute('href', recommendation.href);
+        serviceLink.firstChild.textContent = recommendation.serviceId === 'alignment' ? 'Страница 3D сход-развала ' : 'Открыть каталог ';
+        result.hidden = false;
+        result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
+      });
+    }
+  </script>
+</SiteLayout>

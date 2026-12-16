@@ -1,0 +1,62 @@
+<dialog id="contact-demo" aria-labelledby="demo-heading" aria-describedby="demo-notice">
+  <form method="dialog"><button class="dismiss" aria-label="Закрыть">×</button></form>
+  <h2 id="demo-heading">Запрос в сервис</h2>
+  <p id="demo-notice">Тестовый режим. Данные вымышлены, в сервис и мессенджеры ничего не отправляется.</p>
+  <p class="selected-work"></p>
+  <section id="request-view">
+    <div id="request-form">
+      <p>Телефон для примера <strong>+7 000 000-00-00</strong></p>
+      <details>
+        <summary>Сценарий проверки</summary>
+        <select aria-label="Ответ тестового сервера" id="scenario">
+          <option value="ok">Обычный ответ</option>
+          <option value="lost">Потеря ответа и повтор</option>
+          <option value="empty">Нет номера запроса</option>
+          <option value="422">Ошибка телефона · 422</option>
+          <option value="429">Слишком частые запросы · 429</option>
+          <option value="502">Сервис недоступен · 502</option>
+        </select>
+      </details>
+      <label class="agreement"><input type="checkbox" id="consent" />Имитировать согласие на обработку тестовых данных</label>
+      <button class="demo-action" id="send-lead" disabled>Отправить тестовый запрос</button>
+    </div>
+    <p role="status" id="receipt" tabindex="-1"></p>
+    <p>Запись на визит подтвердит администратор.</p>
+    <button class="demo-link" id="open-chat">Задать вопрос в тестовом чате</button>
+  </section>
+  <section id="chat-view" hidden>
+    <div role="log" aria-label="История тестового диалога" id="conversation"></div>
+    <p role="status" id="waiting"></p>
+    <label class="agreement" id="loss-option"><input id="chat-loss" type="checkbox" />Проверить потерю первого ответа</label>
+    <button class="demo-action" id="ask">Спросить об услуге</button>
+    <button class="demo-link" id="back-request">Вернуться к запросу</button>
+  </section>
+  <div class="channels">
+    <span>MAX · Пока недоступен</span>
+    <button class="demo-link" id="telegram" hidden>Telegram</button>
+  </div>
+  <p role="status" id="continuation"></p>
+  <a href="tel:+79370854888">Позвонить в сервис</a>
+</dialog>
+<style>
+  dialog { width:min(460px,94%); max-height:92dvh; border:0; border-radius:14px; padding:24px; color:var(--ink); font-size:15px; }
+  dialog::backdrop { background:#041a38aa; }
+  h2 { font-size:26px; padding-right:34px; margin-bottom:16px; }
+  p { margin:10px 0; }
+  p:empty { display:none; }
+  button,summary,select { cursor:pointer; }
+  summary { padding:9px 0; }
+  select { width:100%; min-height:44px; }
+  button { border:none; background:none; color:var(--blue-800); min-height:44px; padding:0; font-weight:600; }
+  .dismiss { position:absolute; top:10px; right:10px; font-size:30px; width:44px; }
+  #demo-notice { background:var(--blue-100); padding:12px; font-size:14px; }
+  .selected-work,#receipt { font-weight:700; }
+  .agreement { display:flex; gap:9px; align-items:start; margin:14px 0; cursor:pointer; }
+  input { width:20px; height:20px; flex:none; }
+  .demo-action { width:100%; border-radius:6px; background:var(--blue-900); color:white; padding:9px; }
+  button:disabled,.channels span { color:#52647a; background:#edf2f8; cursor:default; }
+  .channels { border-top:1px solid var(--line); margin-block:12px; padding-top:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .channels span { padding:8px; border-radius:5px; font-size:14px; }
+  .demo-link { text-decoration:underline; text-underline-offset:3px; }
+  #conversation { white-space:pre-wrap; overflow-wrap:anywhere; }
+</style>
