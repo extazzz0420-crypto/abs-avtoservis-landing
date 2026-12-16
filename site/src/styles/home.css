@@ -36,6 +36,10 @@ body:has(.workshop) .shell { width:min(1280px,calc(100% - 104px)); }
 }
 .order-sheet::after { content:''; position:absolute; z-index:-1; pointer-events:none; inset:0; border-radius:4px; background:inherit; }
 .order-sheet [hidden] { display:none !important; }
+/* Keep the enhanced geometry from the first paint. Hidden controls remain unfocusable
+   and unclickable until their module sets them up; noscript removes these slots. */
+.order-sheet #issue[hidden] { display:inline-block !important; visibility:hidden; pointer-events:none; }
+.order-sheet :is(#enquire,#ask-assistant)[hidden] { display:inline-flex !important; visibility:hidden; pointer-events:none; }
 .order-clip { position:absolute; z-index:1; width:59px; height:14px; right:12%; top:-7px; border:1px solid #6c5e46; border-radius:4px 4px 3px 3px;
   background:linear-gradient(180deg,#564b3b,#aa9771 37%,#393121 64%,#8c7c5e); box-shadow:0 2px 3px #3027186e; pointer-events:none;
 }

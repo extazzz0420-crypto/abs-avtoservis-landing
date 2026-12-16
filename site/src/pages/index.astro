@@ -8,6 +8,7 @@ import sedan from '../../assets/illustrations/sedan.webp';
 import small from '../../assets/illustrations/sedan-small.webp';
 import heroSuspension from '../../assets/illustrations/order-suspension.webp';
 import heroSuspensionSmall from '../../assets/illustrations/order-suspension-small.webp';
+import heroSuspensionMedium from '../../assets/illustrations/order-suspension-medium.webp';
 import bodyworkDetail from '../../assets/illustrations/bodywork-editorial.webp';
 import '../styles/home.css';
 
@@ -58,7 +59,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           <div class="worksheet-result" data-stage="service">
             <p class="result-caption">С чего начать</p>
           <div class="outcome" aria-live="polite" aria-atomic="true">
-            <p id="sheet-empty" class="sheet-empty" hidden>Здесь появится подходящая проверка и ориентир цены, если он есть.</p>
+            <p id="sheet-empty" class="sheet-empty">Здесь появится подходящая проверка и ориентир цены, если он есть.</p>
             {choices.map(({ id,node,part,result }) => (
               <div class="recommend" data-choice={id} data-base-href={result.href} hidden>
                 <LineIcon name={node} size={29} />
@@ -91,13 +92,17 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           </div>
         </div>
       <noscript>
-        <style>.sheet-grid .question,.worksheet-result,.sheet-grid .sheet-forward{display:none}.sheet-grid{display:none}.diagnostic noscript{display:block}</style>
+        <style>
+          .order-sheet .sheet-grid,.order-sheet .order-demo-marker{display:none}
+          .order-sheet :is(#enquire,#ask-assistant)[hidden]{display:none !important}
+          .order-sheet noscript{display:block}
+        </style>
         {choices.map(({label,result}) => <details><summary>{label}</summary><a href={result.href}>{result.serviceTitle} · {result.price ? 'от '+formatRubles(result.price) : 'уточнить цену'} {result.priceNote}</a></details>)}
       </noscript>
       </section>
     </div>
     <div class="order-art" aria-hidden="true">
-      <img src={heroSuspension.src} srcset={heroSuspensionSmall.src+' 560w, '+heroSuspension.src+' 1000w'}
+      <img src={heroSuspension.src} srcset={heroSuspensionSmall.src+' 560w, '+heroSuspensionMedium.src+' 768w, '+heroSuspension.src+' 1000w'}
         sizes="(max-width: 760px) 100vw, 55vw" width={heroSuspension.width} height={heroSuspension.height}
         alt="" loading="lazy" decoding="async" />
       <p class="order-art-label"><strong>Стойка подвески</strong>Помогает гасить колебания.<span class="order-art-pointer"></span></p>
