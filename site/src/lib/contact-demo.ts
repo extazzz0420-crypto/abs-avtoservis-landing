@@ -492,7 +492,7 @@ function controller(panel:HTMLDialogElement) {
     refreshBookingQuote();
     showChat(openChat);
     panel.showModal();
-    panel.scrollTop = 0;
+    el('.demo-body').scrollTop = 0;
     schedule();
   };
 }

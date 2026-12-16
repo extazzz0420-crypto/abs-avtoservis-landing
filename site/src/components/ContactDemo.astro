@@ -92,13 +92,14 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 <style>
   :global(html:has(#contact-demo[open])) { overflow:hidden; }
   dialog { width:min(475px,calc(100vw - 24px)); max-width:none; max-height:94dvh; margin:auto; padding:0; border:0; border-radius:16px; background:white; color:var(--ink); font:400 15px/1.45 var(--font-body); overscroll-behavior:contain; box-shadow:0 24px 80px #0119374d; }
+  dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
   dialog::backdrop { background:#031936ad; }
   @media (prefers-reduced-motion:no-preference) {
     dialog[open] { animation:demo-arrive .22s ease-out; }
     @keyframes demo-arrive { from { opacity:0; transform:translateY(12px); } }
   }
-  .demo-header { background:var(--blue-900); color:white; padding:20px 58px 18px 24px; }
-  .demo-body { padding:18px 24px 12px; }
+  .demo-header { position:relative; flex:none; background:var(--blue-900); color:white; padding:20px 58px 18px 24px; }
+  .demo-body { min-height:0; overflow-y:auto; overscroll-behavior:contain; scroll-padding-block:8px; padding:18px 24px 12px; }
   .demo-header h2 { color:inherit; font-size:26px; letter-spacing:-.03em; margin:0; }
   p { margin:10px 0; }
   [hidden],p:empty,small:empty,b:empty,#continuation:empty,#conversation:empty { display:none !important; }
