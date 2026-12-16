@@ -1,0 +1,84 @@
+---
+import SiteLayout from '../../../layouts/SiteLayout.astro';
+import ContactDemo from '../../../components/ContactDemo.astro';
+import LineIcon from '../../../components/LineIcon.astro';
+import { getAnchorPrice, getPriceByCode, formatRubles } from '../../../data/services.ts';
+import sedan from '../../../../assets/illustrations/sedan.webp';
+import small from '../../../../assets/illustrations/sedan-small.webp';
+import '../../../styles/interior.css';
+
+const one = getAnchorPrice('alignment');
+const two = getPriceByCode('shod_razval_two_axles_sedan');
+const variants = [
+  { title: 'Седан, одна ось', price: one },
+  { title: 'Седан, две оси', price: two }
+];
+const title = '3D сход-развал в Волгограде, Ангарский'+(one?' от '+formatRubles(one.amount):'')+' | ABS';
+const description = 'Сравните цены на 3D сход-развал для седана на одну и две оси в ABS, Ангарский микрорайон Волгограда. Когда стоит обсудить проверку геометрии колёс.';
+---
+<SiteLayout title={title} description={description} active="services">
+  <div class="manual">
+    <section class="manual-blue">
+      <div class="shell axle-hero">
+        <div>
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / 3D сход-развал</nav>
+          <h1>3D сход-развал</h1>
+          <p>Проверка и регулировка углов установки колёс. Сравните цены для седана.</p>
+        </div>
+        <div class="axle-art" aria-hidden="true">
+          <img width="720" height="240" src={small.src} srcset={small.src+' 720w, '+sedan.src+' 1440w'} sizes="(max-width: 860px) 94vw, 52vw" fetchpriority="high" alt=""/>
+          <svg viewBox="0 0 720 320" fill="none" stroke="white">
+            <path d="M5 240h710M141 262v28m431-28v28M141 278h431" opacity=".8"/>
+            <path stroke-width="2" d="m134 285 14-14m417 14 14-14"/>
+            {[141,572].map((x,i)=><g transform={'translate('+x+' 190)'} class:list={['axle-target',i===1&&'axle-back']}>
+              <circle r="49" fill="#1464abe6" stroke="#e6f4ff" stroke-width="1.5"/>
+              <circle r="40" stroke-dasharray="2 7.67" stroke-width="6" />
+              <circle r="30" stroke-width="1" />
+              <path d="M-70 0H70M0 -95V65" stroke="#d5ecff" stroke-dasharray="5 5"/>
+              <path d="M0 -68V68" stroke-width="2" stroke="#99dfff" transform="rotate(10)"/>
+              <circle r="10" stroke-width="3" fill="#e52431"/>
+            </g>)}
+          </svg>
+        </div>
+        <div class="axle-pricing">
+          <fieldset>
+            <legend class="manual-caption">Выберите вариант для сравнения</legend>
+            {variants.map(({title:variant,price},index)=>
+              <label class="axle-option" data-axle={index+1}>
+                <input type="radio" name="axle" value={index+1} checked={index===0}/>
+                <span>{variant}</span><b>{price?'от '+formatRubles(price.amount):'Уточнить'}</b>
+              </label>
+            )}
+          </fieldset>
+          <div class="manual-actions">
+            <button type="button" class="button button-red" hidden data-consult aria-haspopup="dialog">Запись · демо <LineIcon name="arrow" size={18}/></button>
+            <a class="manual-more" href="tel:+79370854888"><LineIcon name="phone" size={18}/> Позвонить</a>
+          </div>
+          <p class="axle-note">Ориентиры на 13.12.2026. Нужный объём работ зависит от модели автомобиля.</p>
+        </div>
+      </div>
+    </section>
+    <div class="shell manual-faq">
+      <div>
+        <p class="manual-caption">Геометрия колёс</p>
+        <h2>Когда стоит обсудить проверку?</h2>
+      </div>
+      <div>
+        <p>Если руль стоит неровно при движении прямо или шины стираются неравномерно, опишите это мастеру. У одного симптома могут быть разные причины.</p>
+        <details open><summary>Как понять, сколько осей нужно?</summary><p>Назовите марку, модель и год выпуска. Мастер уточнит, какие регулировки предусмотрены для вашего автомобиля. Схема выше показывает только пример.</p></details>
+        <details><summary>Если у меня не седан?</summary><p>В прайсе указаны цены для седана. Стоимость для другого типа автомобиля уточните в ABS перед визитом.</p></details>
+        <details><summary>А если при этом слышен стук?</summary><p>Сообщите, когда он появляется. Возможно, стоит начать с <a href="/services/#diagnostics">диагностики подвески</a>, а не с регулировки углов.</p></details>
+      </div>
+    </div>
+  </div>
+  <ContactDemo />
+</SiteLayout>
+<script>
+  import {initDemo} from '../../../lib/contact-demo.ts';
+  const trigger=document.querySelector<HTMLButtonElement>('.axle-pricing [data-consult]')!;
+  initDemo(trigger,()=>{
+    const option=document.querySelector<HTMLInputElement>('.axle-option input:checked')!;
+    const label=option.closest('label')!;
+    return {id:'alignment-'+option.value, symptom:label.querySelector('span')!.textContent!,service:'3D сход-развал',price:label.querySelector('b')!.textContent!};
+  });
+</script>

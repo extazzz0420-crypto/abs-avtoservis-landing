@@ -1,0 +1,107 @@
+---
+import LineIcon from './LineIcon.astro';
+---
+<dialog id="contact-demo" aria-labelledby="demo-heading" aria-describedby="demo-notice">
+  <div class="demo-header">
+    <form method="dialog"><button class="dismiss" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+    </button></form>
+    <h2 id="demo-heading">Запрос на запись</h2>
+    <p id="demo-notice">Демо. Ничего не отправляем в сервис или мессенджеры.</p>
+  </div>
+  <div class="demo-body">
+    <div class="selected-work">
+      <div><small id="chosen-symptom"></small><strong id="chosen-service"></strong></div>
+      <b id="chosen-price"></b>
+    </div>
+    <section id="request-view">
+      <div id="request-form">
+        <p class="demo-phone">Телефон для примера <strong>+7 000 000-00-00</strong></p>
+        <label for="visit-time">Когда вам удобно приехать?</label>
+        <select id="visit-time">
+          <option value="">Уточнить по телефону</option>
+          <option>До обеда</option><option>После обеда</option>
+        </select>
+        <label class="agreement"><input type="checkbox" id="consent" />Согласен на обработку тестовых данных</label>
+        <button class="demo-action" id="send-lead" disabled>Отправить тестовый запрос</button>
+      </div>
+      <p role="status" id="receipt" tabindex="-1"></p>
+      <p class="demo-helper">Чтобы согласовать время, позвоните в сервис.</p>
+      <button class="demo-link" id="open-chat">Сначала задать вопрос</button>
+    </section>
+    <section id="chat-view" hidden>
+      <div role="log" aria-label="История тестового диалога" id="conversation" tabindex="0"></div>
+      <p role="status" id="waiting"></p>
+      <button class="demo-action" id="ask">Спросить об услуге</button>
+      <button class="demo-link" id="back-request">Перейти к запросу</button>
+    </section>
+    <div class="channels">
+      <button class="demo-link" id="telegram" hidden>Telegram</button>
+      <span>MAX · Пока недоступен</span>
+      <a href="tel:+79370854888"><LineIcon name="phone" size={18} />Позвонить в сервис</a>
+    </div>
+    <div role="status" id="continuation" tabindex="-1"></div>
+    <details class="demo-tests" hidden>
+      <summary>Сценарии проверки</summary>
+      <select aria-label="Ответ тестового сервера" id="scenario">
+        <option value="ok">Обычный ответ</option>
+        <option value="lost">Потеря ответа и повтор</option>
+        <option value="empty">Нет номера запроса</option>
+        <option value="422">Ошибка телефона · 422</option>
+        <option value="429">Слишком частые запросы · 429</option>
+        <option value="502">Сервис недоступен · 502</option>
+      </select>
+      <label class="agreement" id="loss-option"><input id="chat-loss" type="checkbox" />Потеря первого ответа чата</label>
+    </details>
+  </div>
+</dialog>
+<style>
+  :global(html:has(#contact-demo[open])) { overflow:hidden; }
+  dialog { width:min(475px,calc(100vw - 24px)); max-width:none; max-height:94dvh; margin:auto; padding:0; border:0; border-radius:16px; background:white; color:var(--ink); font:400 15px/1.45 var(--font-body); overscroll-behavior:contain; box-shadow:0 24px 80px #0119374d; }
+  dialog::backdrop { background:#031936ad; }
+  @media (prefers-reduced-motion:no-preference) {
+    dialog[open] { animation:demo-arrive .22s ease-out; }
+    @keyframes demo-arrive { from { opacity:0; transform:translateY(12px); } }
+  }
+  .demo-header { background:var(--blue-900); color:white; padding:20px 58px 18px 24px; }
+  .demo-body { padding:18px 24px 12px; }
+  .demo-header h2 { color:inherit; font-size:26px; letter-spacing:-.03em; margin:0; }
+  p { margin:10px 0; }
+  [hidden],p:empty,small:empty,b:empty,#continuation:empty,#conversation:empty { display:none !important; }
+  button,summary,select { cursor:pointer; }
+  summary { padding:12px 0; color:#4e6278; }
+  select { width:100%; min-height:46px; background:white; padding:6px 10px; font-size:16px; color:var(--ink); border:1px solid #7990ad; border-radius:7px; margin-top:5px; }
+  button { border:none; background:none; color:var(--blue-800); min-height:44px; padding:0; font-weight:600; }
+  .dismiss { display:grid; place-items:center; position:absolute; top:10px; right:10px; color:white; width:44px; }
+  #demo-notice { margin:7px 0 0; font-size:14px; color:#d5e7ff; line-height:1.35; }
+  .selected-work { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; justify-content:space-between; color:var(--blue-900); padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid var(--line); }
+  .selected-work small,.selected-work strong { display:block; }
+  .selected-work small { color:#415872; font-size:14px; }
+  .selected-work strong { font:800 19px/1.25 var(--font-display); margin-top:4px; letter-spacing:-.025em; }
+  .selected-work b { font-size:15px; }
+  .demo-phone { display:flex; justify-content:space-between; gap:2px 6px; flex-wrap:wrap; }
+  #receipt,#continuation { border-left:3px solid var(--blue-700); padding:12px; background:#edf5ff; font-weight:600; }
+  .agreement { display:flex; gap:10px; align-items:center; margin:6px 0; min-height:44px; line-height:1.35; font-size:14px; cursor:pointer; }
+  input { width:20px; height:20px; flex:none; margin:0; accent-color:var(--blue-800); }
+  .demo-action { width:100%; border-radius:7px; background:var(--blue-900); color:white; padding:12px; min-height:48px; }
+  button:disabled,.channels span { color:#4d6077; background:#edf2f8; cursor:default; }
+  .demo-helper,#waiting { color:#465e79; font-size:14px; line-height:1.4; }
+  .channels { border-top:1px solid var(--line); margin-top:6px; padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:3px 8px; }
+  .channels span { padding:6px 8px; border-radius:5px; font-size:13px; }
+  .channels a { font-size:14px; display:flex; align-items:center; min-height:44px; gap:7px; font-weight:600; text-decoration:none; color:var(--blue-800); }
+  #telegram { flex-basis:100%; border-radius:7px; background:#e7f3ff; }
+  .demo-link { text-decoration:underline; text-underline-offset:3px; }
+  #conversation,#continuation { white-space:pre-line; overflow-wrap:anywhere; }
+  #conversation { max-height:32dvh; overflow-y:auto; margin-bottom:12px; }
+  #conversation :global(p) { margin:0 20px 10px 0; padding:10px 14px; border-radius:10px 10px 10px 0; background:#edf3fa; }
+  #conversation :global(p[data-author="user"]) { background:var(--blue-900); color:white; border-radius:10px 10px 0; margin:0 0 10px 20px; }
+  #conversation :global(strong) { display:block; margin-bottom:3px; font-size:13px; }
+  .demo-tests { font-size:14px; }
+  @media (max-width:480px) {
+    .demo-header { padding:18px 50px 16px 18px; }
+    .demo-body { padding:16px 18px 10px; }
+    .demo-header h2 { font-size:23px; }
+    .demo-phone { font-size:14px; }
+    select { padding-inline:6px; }
+  }
+</style>

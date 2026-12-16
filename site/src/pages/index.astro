@@ -1,0 +1,201 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import LineIcon from '../components/LineIcon.astro';
+import ContactDemo from '../components/ContactDemo.astro';
+import { services, formatRubles } from '../data/services.ts';
+import { symptoms, getSymptomRecommendation } from '../lib/symptoms.ts';
+import sedan from '../../assets/illustrations/sedan.webp';
+import small from '../../assets/illustrations/sedan-small.webp';
+import bodyworkDetail from '../../assets/illustrations/bodywork-editorial.webp';
+import '../styles/home.css';
+
+const title = 'АБС Автосервис в Ангарском, Волгоград · услуги и цены';
+const description = 'Техническое обслуживание, диагностика, 3D сход-развал и другие услуги в Ангарском микрорайоне Волгограда. Дополнительные работы — только после согласования.';
+const choices = symptoms.map(s => ({ ...s, result: getSymptomRecommendation(s.id)! }));
+const captions: Record<string,string> = {
+  maintenance: 'ТО', brakes: 'Тормоза', suspension: 'Ходовая', 'dent-removal': 'Вмятины без покраски'
+};
+const examples = ['alignment','tires','air-conditioning'].map(id => services.find(s => s.id === id)!);
+---
+<SiteLayout title={title} description={description} active="home">
+  <section class="workshop" aria-labelledby="offer">
+    <div class="shell intro">
+      <div class="offer-copy">
+        <p class="station-label"><span></span>Волгоград · ул. Полоненко, 15Б</p>
+        <h1 id="offer">Автосервис <span>в&nbsp;Ангарском</span></h1>
+        <p class="offer-summary">Стук, шум или пора на ТО? Подскажем, с чего начать и сколько это может стоить.</p>
+        <a class="button button-red find-service" href="#sheet">Подобрать услугу <LineIcon name="arrow" size={22}/></a>
+      </div>
+      <div class="vehicle-plate">
+        <div class="plate-head"><span>01 / КАРТА АВТОМОБИЛЯ</span><span>6 ЗОН</span></div>
+        <div class="vehicle" role="group" aria-label="Схема автомобиля. Выберите узел для подбора услуги">
+          <img src={sedan.src} srcset={small.src+' 720w, '+sedan.src+' 1440w'} sizes="(max-width: 760px) 86vw, (max-width: 1440px) 48vw, 680px"
+            width="1440" height="480" fetchpriority="high" alt="Схема легкового автомобиля, вид сбоку" />
+          {choices.map(({ node, part, id, result }, index) => (
+            <a class:list={['leader',node]} data-part={id} href={result.href} aria-controls="issue" aria-current={index===0 ? 'true' : undefined}>
+              <span>{part}</span><i aria-hidden="true"></i>
+            </a>
+          ))}
+        </div>
+        <div class="plate-foot"><i class="vehicle-line" aria-hidden="true"></i><span>Выберите, что беспокоит</span><span aria-hidden="true">ABS / 34</span></div>
+      </div>
+    </div>
+    <div class="shell workshop-proof">
+      <span><LineIcon name="shield" size={22}/> Допработы только с вашего согласия</span>
+      <span><LineIcon name="calendar" size={21}/> Работаем с 2009 года</span>
+    </div>
+  </section>
+
+  <div class="shell worksheet">
+    <section class="diagnostic" id="sheet" aria-labelledby="sheet-title" tabindex="-1">
+      <div class="sheet-heading">
+        <div>
+          <p class="station-index">01 / ПОДБОР УСЛУГИ</p>
+          <h2 id="sheet-title">Лист диагностики</h2>
+        </div>
+        <p>От симптома к первой проверке.</p>
+      </div>
+      <div class="sheet-grid">
+        <div class="question" data-stage="symptom">
+          <label for="issue"><span class="stage-num">01</span> Что заметили?</label>
+          <select id="issue" hidden>
+            {choices.map(({ id,label }) => <option value={id}>{label}</option>)}
+          </select>
+          <a class="sheet-picker" href="/podbor-uslugi/">Все симптомы <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="worksheet-result" data-stage="service">
+          <p class="stage-label"><span class="stage-num">02</span> С чего начать</p>
+          <div class="outcome" aria-live="polite" aria-atomic="true">
+            {choices.map(({ id,node,part,result }, index) => (
+              <div class="recommend" data-choice={id} hidden={index!==0}>
+                <LineIcon name={node} size={38} />
+                <div>
+                  <span class="result-part">{part}</span>
+                  <a href={result.href}><strong>{result.serviceTitle}</strong></a>
+                  {result.price ? <b>от {formatRubles(result.price)}</b> : <small>Цену уточните по телефону</small>}
+                  {result.priceNote && <small>{result.priceNote}</small>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="sheet-actions" data-stage="contact">
+          <p class="stage-label"><span class="stage-num">03</span> Как связаться <span class="online-demo-mark">Онлайн · демо</span></p>
+          <button id="enquire" type="button" class="button button-blue" hidden aria-haspopup="dialog">Обсудить запись <LineIcon name="arrow" size={17}/></button>
+          <div class="sheet-links">
+            <button id="ask-assistant" data-mode="chat" type="button" hidden aria-haspopup="dialog">Задать вопрос</button>
+            <a href="tel:+79370854888">Позвонить</a>
+          </div>
+        </div>
+      </div>
+      <p class="disclaimer"><LineIcon name="info" size={19}/>Подбор не заменяет диагностику. Цены ориентировочные, на 13.12.2026.</p>
+      <noscript>
+        <style>.sheet-grid .question,.worksheet-result{display:none}.sheet-actions{grid-column:1/-1}.diagnostic noscript{display:block;padding:0 12px 12px}</style>
+        {choices.map(({label,result}) => <details><summary>{label}</summary><a href={result.href}>{result.serviceTitle} · {result.price ? 'от '+formatRubles(result.price) : 'уточнить цену'} {result.priceNote}</a></details>)}
+      </noscript>
+    </section>
+  </div>
+
+  <section class="shell directions" aria-labelledby="all-services">
+    <div class="section-top">
+      <div><p class="station-index">02 / РАБОТЫ</p><h2 id="all-services">Все услуги автосервиса</h2></div>
+      <a class="section-link" href="/services/">Открыть прайс <LineIcon name="arrow" size={20}/></a>
+    </div>
+    <div class="pictograms">
+      {services.map((service, i) => (
+        <a href={service.href} id={service.id}>
+          <LineIcon name={service.id} size={36}/>
+          <span>{captions[service.id] ?? service.title}</span>
+          <span class="service-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section id="prices" class="price-section" aria-labelledby="price-title">
+    <div class="shell">
+      <div class="section-top"><div><p class="station-index">03 / ПРАЙС</p><h2 id="price-title">Цены для ориентира</h2></div></div>
+      <div class="examples">
+        {examples.map(({id,href,price}) => price?.from && (
+          <a href={href}>
+            <LineIcon name={id} size={35} />
+            <span>{price.title}<b>от {formatRubles(price.amount)}</b><small>{price.note}</small></span>
+            <LineIcon name="arrow" size={19} />
+          </a>
+        ))}
+      </div>
+      <p class="price-note">Цены на 13.12.2026. Итог зависит от автомобиля и объёма работ.</p>
+    </div>
+  </section>
+
+  <section class="shell repair" aria-labelledby="repair-title">
+    <div class="bodywork">
+      <img class="bodywork-image" src={bodyworkDetail.src} width={bodyworkDetail.width} height={bodyworkDetail.height} alt="" loading="lazy" decoding="async" />
+      <div>
+        <p class="station-index">04 / КУЗОВ</p>
+        <h2 id="repair-title">Кузовной ремонт</h2>
+        <p>Ремонт, покраска и удаление вмятин. Подходящий способ определим после осмотра.</p>
+        <a href="/services/#body-repair">Работы и цены <LineIcon name="arrow" size={18}/></a>
+      </div>
+    </div>
+    <aside class="terms">
+      <h2>До начала работ</h2>
+      <p><LineIcon name="shield" size={28}/>Дополнительные работы выполняем только с вашего согласия.</p>
+      <a href="https://yandex.ru/maps/org/abs_avtoservis/1309863484/" target="_blank" rel="noreferrer">Отзывы на Яндекс Картах <span aria-hidden="true">↗</span></a>
+    </aside>
+  </section>
+  <ContactDemo />
+</SiteLayout>
+<script>
+  import { initDemo } from '../lib/contact-demo.ts';
+  const select = document.querySelector<HTMLSelectElement>('#issue')!;
+  const enquire = document.querySelector<HTMLButtonElement>('#enquire')!;
+  const parts = document.querySelectorAll<HTMLAnchorElement>('[data-part]');
+  const choices = document.querySelectorAll<HTMLElement>('[data-choice]');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  function choose(id: string) {
+    select.value = id;
+    parts.forEach(part => {
+      if (part.dataset.part === id) part.setAttribute('aria-current','true');
+      else part.removeAttribute('aria-current');
+    });
+    document.querySelector('.vehicle-plate')?.setAttribute('data-selected',id);
+    const running = document.querySelector('.vehicle-line');
+    if (running instanceof HTMLElement && !reduced.matches) {
+      running.getAnimations().forEach(a => a.cancel());
+      running.animate([{ opacity: 0, transform: 'translateX(-1.6rem)' }, { opacity: 1, transform: 'translateX(0)' }], {duration: 310});
+    }
+    choices.forEach(link => {
+      link.hidden = link.dataset.choice !== id;
+      if (!link.hidden && !reduced.matches) {
+        link.animate([{ opacity: .6, transform: 'translateX(-8px)' },{ opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
+      }
+    });
+  }
+  select.hidden = false;
+  window.addEventListener('pageshow', () => {
+    if (select.value !== document.querySelector<HTMLElement>('[data-part][aria-current]')?.dataset.part) choose(select.value);
+  });
+  select.addEventListener('change', () => choose(select.value));
+  parts.forEach(part => part.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    choose(part.dataset.part!);
+    if (select.getBoundingClientRect().bottom > innerHeight - 140) {
+      select.focus({preventScroll:true});
+      select.scrollIntoView({block:'center'});
+    }
+  }));
+  document.querySelector('.find-service')!.addEventListener('click', e => {
+    e.preventDefault();
+    select.focus({preventScroll:true});
+    select.scrollIntoView({block:'center'});
+  });
+  const selection = () => ({
+    id: select.value, symptom: select.selectedOptions[0].text,
+    service: document.querySelector('.recommend:not([hidden]) strong')!.textContent!,
+    price: document.querySelector('.recommend:not([hidden]) b')?.textContent ?? undefined
+  });
+  initDemo(enquire, selection);
+  initDemo(document.querySelector<HTMLButtonElement>('#ask-assistant')!, selection);
+</script>

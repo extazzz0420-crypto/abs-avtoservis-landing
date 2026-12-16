@@ -1,0 +1,55 @@
+---
+import LineIcon from './LineIcon.astro';
+import logo from '../../assets/brand/abs-logo.webp';
+
+const { active = '' } = Astro.props;
+const links: { href: string; label: string; id?: string }[] = active === 'home' ? [
+  { href: '/services/', label: 'Услуги' },
+  { href: '#prices', label: 'Цены' },
+  { href: '/podbor-uslugi/', label: 'Подбор по симптомам' },
+  { href: '#contacts', label: 'Контакты' },
+] : [
+  { href: '/', label: 'Главная', id: 'home' },
+  { href: '/services/', label: 'Услуги', id: 'services' },
+  { href: '/podbor-uslugi/', label: 'Подбор по симптомам', id: 'picker' },
+  { href: '#contacts', label: 'Контакты' },
+];
+---
+<header class="site-header">
+  <div class="shell header-inner">
+    <a class="brand" href="/">
+      <img src={logo.src} width="104" height="56" alt="Автосервис ABS" />
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-caption">Автосервис · Ангарский</span>
+    </a>
+    <nav class="desktop-nav" aria-label="Основная навигация">
+      {links.map(({ href, label, id }) => <a href={href} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <a class="button button-small button-outline header-call" href="tel:+79370854888">
+      <LineIcon name="phone" size={19} /> Позвонить
+    </a>
+    <details class="mobile-nav">
+      <summary aria-label="Меню"><span></span><span></span></summary>
+      <nav aria-label="Мобильная навигация">
+        {links.map(({ href, label, id }) => <a href={href} aria-current={active === id ? 'page' : undefined}>{label}</a>)}
+        <a class="mobile-phone" href="tel:+79370854888">+7 937 085-48-88</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-nav')!;
+  menu.addEventListener('click', event => {
+    if (event.target instanceof Element && event.target.closest('a')) menu.open = false;
+  });
+  menu.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.open) {
+      menu.open = false;
+      menu.querySelector('summary')!.focus();
+    }
+  });
+  document.addEventListener('focusin', event => {
+    if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+  });
+</script>

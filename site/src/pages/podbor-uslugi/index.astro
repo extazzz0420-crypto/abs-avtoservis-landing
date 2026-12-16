@@ -1,0 +1,93 @@
+---
+import { symptoms, getSymptomRecommendation } from '../../lib/symptoms.ts';
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ContactDemo from '../../components/ContactDemo.astro';
+import LineIcon from '../../components/LineIcon.astro';
+import { formatRubles } from '../../data/services.ts';
+import '../../styles/interior.css';
+
+const title = 'Подбор услуги по симптому | ABS, Ангарский, Волгоград';
+const description = 'Стук на неровностях, шум при торможении, неровный руль? Выберите симптом, посмотрите, какой узел стоит проверить, и уточните цену в ABS на Ангарском.';
+const choices = symptoms.map(symptom=>({...symptom, result:getSymptomRecommendation(symptom.id)!}));
+---
+<SiteLayout title={title} description={description} active="picker">
+  <div class="manual">
+    <section class="manual-blue">
+      <div class="shell manual-mast manual-question">
+        <div>
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / Подбор по симптомам</nav>
+          <h1>Что изменилось<br/>в&nbsp;машине?</h1>
+          <p>Выберите, что заметили. Подскажем, с какой проверки можно начать.</p>
+        </div>
+        <svg class="signal" viewBox="0 0 540 150" fill="none" stroke="currentColor" aria-hidden="true">
+          {Array.from({length:54},(_,i)=><path d={'M'+(i*10+5)+' 132v'+(i%5===0?16:6)} opacity=".65" />)}
+          <path d="M0 72h540 M273 0v130" stroke-dasharray="3 5" />
+          <path d="M0 72h45l10-6 10 14 9-8h49l16-15 12 28 11-13h46l12-17 13 53 24-90 16 54h57l9-10 10 18 11-8h32l10-7 11 14 12-7h115" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="273" cy="72" r="13" stroke="white" opacity=".5"/><circle cx="273" cy="72" r="6" fill="#ec3039" stroke="white" stroke-width="2"/>
+        </svg>
+      </div>
+    </section>
+    <div class="shell manual-diagnostic">
+      <section id="choose-observation" hidden aria-labelledby="observation-title">
+        <h2 class="manual-caption" id="observation-title">01 / Выберите симптом</h2>
+        <label class="picker-native" for="symptom">
+          <select id="symptom" aria-label="Выберите симптом">
+            {choices.map(({id,label})=><option value={id}>{label}</option>)}
+          </select>
+        </label>
+        <div class="picker-options">
+          {choices.map(({id,label,node},index)=>
+            <button type="button" class="symptom-choice" data-symptom={id} aria-pressed={index===0?'true':'false'} aria-controls={'answer-'+id}>
+              <LineIcon name={node} size={28}/>{label}<LineIcon name="arrow" size={18}/>
+            </button>
+          )}
+        </div>
+      </section>
+      <section class="picker-answers" aria-live="polite" aria-label="Возможное направление">
+        {choices.map(({id,label,part,node,result})=>{
+          const price=result.price?'от '+formatRubles(result.price):'';
+          return (
+            <article id={'answer-'+id} data-answer={id} class="answer">
+              <p class="manual-caption">02 / {part}</p>
+              <p class="answer-symptom">{label}</p>
+              <div class="answer-title"><LineIcon name={node} size={56}/><h2>{result.serviceTitle}</h2></div>
+              <p>{result.detail}</p>
+              <div class="answer-price">
+                {price ? <><b>{price}</b>{result.priceNote && <span>{result.priceNote}</span>}</> : <strong>Цену проверки уточнит мастер</strong>}
+              </div>
+              <div class="manual-actions">
+                <button hidden class="button button-red" type="button" aria-haspopup="dialog" data-consult={id} data-situation={label} data-service={result.serviceTitle} data-price={price+(result.priceNote?' · '+result.priceNote:'')} data-mode="chat">Обсудить · демо <LineIcon name="arrow" size={18}/></button>
+                <a class="manual-more" href={result.href}>{result.serviceId==='alignment'?'Об услуге':'Работы и цены'} <LineIcon name="arrow" size={18}/></a>
+              </div>
+            </article>
+          );
+        })}
+        <p class="manual-note"><LineIcon name="info" size={18}/>Подбор не заменяет диагностику. Цены на 13.12.2026 ориентировочные.</p>
+      </section>
+    </div>
+    <section class="shell manual-help">
+      <h2>Симптома нет в списке?</h2>
+      <p>Позвоните в ABS. Расскажите, когда заметили изменения и в каких условиях они повторяются.</p>
+      <a class="manual-more" href="tel:+79370854888"><LineIcon name="phone" size={18}/>+7 937 085-48-88</a>
+    </section>
+  </div>
+  <ContactDemo />
+</SiteLayout>
+<script>
+  import { initDemo } from '../../lib/contact-demo.ts';
+  const select = document.querySelector<HTMLSelectElement>('#symptom')!;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-symptom]');
+  const answers = document.querySelectorAll<HTMLElement>('[data-answer]');
+  const display = (id:string) => {
+    select.value=id;
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.symptom===id)));
+    answers.forEach(item=>{item.hidden=item.dataset.answer!==id});
+  };
+  select.addEventListener('change',()=>display(select.value));
+  buttons.forEach(button=>button.onclick=()=>display(button.dataset.symptom!));
+  document.querySelector<HTMLElement>('#choose-observation')!.hidden=false;
+  display(select.value);
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-consult]')) {
+    initDemo(button,()=>({id:button.dataset.consult!, symptom:button.dataset.situation!,service:button.dataset.service!,price:button.dataset.price!}));
+  }
+</script>

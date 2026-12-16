@@ -1,0 +1,22 @@
+---
+const {
+  title,
+  description,
+} = Astro.props;
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRepair',
+  name: 'АБС Автосервис',
+  telephone: '+7 937 085-48-88',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'ул. Полоненко, 15Б',
+    addressLocality: 'Волгоград',
+    addressCountry: 'RU',
+  },
+};
+---
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="robots" content="noindex, nofollow" />
+<script type="application/ld+json" set:html={JSON.stringify(localBusiness)} />
