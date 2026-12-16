@@ -1,5 +1,6 @@
 ---
 import LineIcon from './LineIcon.astro';
+import { bookingVehicleExamples, bookingVisitExamples } from '../lib/contact-booking.ts';
 const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 ---
 <dialog id="contact-demo" aria-labelledby="demo-heading" aria-describedby="demo-notice">
@@ -13,21 +14,30 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   <div class="demo-body">
     <div class="selected-work">
       <div><small id="chosen-symptom"></small><strong id="chosen-service"></strong></div>
-      <b id="chosen-price"></b>
+      <b id="chosen-price" aria-live="polite" aria-atomic="true"></b>
     </div>
     <section id="request-view">
       <div id="request-form">
         <p class="demo-phone">Телефон для примера <strong>{stage ? '+7 999 000-00-01' : '+7 000 000-00-00'}</strong></p>
-        <label for="visit-time">Когда вам удобно приехать?</label>
-        <select id="visit-time">
-          <option value="">Уточнить по телефону</option>
-          <option>До обеда</option><option>После обеда</option>
-        </select>
+        <div class="booking-options">
+          <label for="booking-vehicle">Автомобиль
+            <select id="booking-vehicle">
+              <option value="">Не указан</option>
+              {bookingVehicleExamples.map(({id,label})=><option value={id}>{label}</option>)}
+            </select>
+          </label>
+          <label for="visit-time">Удобное время
+            <select id="visit-time">
+              <option value="">Не указано</option>
+              {bookingVisitExamples.map(value=><option>{value}</option>)}
+            </select>
+          </label>
+        </div>
         <label class="agreement"><input type="checkbox" id="consent" />Согласен на обработку тестовых данных</label>
         <button class="demo-action" id="send-lead" disabled>Отправить тестовый запрос</button>
       </div>
       <p role="status" id="receipt" tabindex="-1"></p>
-      <p class="demo-helper">{stage ? 'Тестовый запрос не бронирует время и не поступает в автосервис.' : 'Чтобы согласовать время, позвоните в сервис.'}</p>
+      <p class="demo-helper">{stage ? 'Тестовый запрос не бронирует визит и не поступает в автосервис.' : 'Время визита и стоимость согласовывает администратор. Демо ничего не бронирует.'}</p>
       <button class="demo-link" id="open-chat">Сначала задать вопрос</button>
     </section>
     <section id="chat-view" hidden>
@@ -89,6 +99,8 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   .selected-work small { color:#415872; font-size:14px; }
   .selected-work strong { font:800 19px/1.25 var(--font-display); margin-top:4px; letter-spacing:-.025em; }
   .selected-work b { font-size:15px; }
+  .booking-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
+  .booking-options label { min-width:0; }
   .demo-phone { display:flex; justify-content:space-between; gap:2px 6px; flex-wrap:wrap; }
   #receipt,#continuation { border-left:3px solid var(--blue-700); padding:12px; background:#edf5ff; font-weight:600; }
   .agreement { display:flex; gap:10px; align-items:center; margin:6px 0; min-height:44px; line-height:1.35; font-size:14px; cursor:pointer; }
@@ -111,6 +123,7 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   #conversation :global(p[data-author="user"]) { background:var(--blue-900); color:white; border-radius:10px 10px 0; margin:0 0 10px 20px; }
   #conversation :global(strong) { display:block; margin-bottom:3px; font-size:13px; }
   .demo-tests { font-size:14px; }
+  @media (max-width:360px) { .booking-options { grid-template-columns:1fr; } }
   @media (max-width:480px) {
     .demo-header { padding:18px 50px 16px 18px; }
     .demo-body { padding:16px 18px 10px; }

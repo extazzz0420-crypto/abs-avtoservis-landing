@@ -23,7 +23,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
       <div class="offer-copy">
         <p class="station-label"><span></span>Волгоград · ул. Полоненко, 15Б</p>
         <h1 id="offer">Автосервис <span>в&nbsp;Ангарском</span></h1>
-        <p class="offer-summary">Стук, шум или пора на ТО? Подскажем, с чего начать и сколько это может стоить.</p>
+        <p class="offer-summary">Стук, шум, неровный руль? Выберите симптом: покажем, с какой проверки можно начать.</p>
         <div class="offer-actions">
           <a class="button button-red find-service" href="#sheet">Подобрать услугу <LineIcon name="arrow" size={22}/></a>
           <a class="offer-known" href="/services/">Услуги и цены</a>
@@ -40,7 +40,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
             </a>
           ))}
         </div>
-        <div class="plate-foot"><i class="vehicle-line" aria-hidden="true"></i><span>Выберите, что беспокоит</span><span aria-hidden="true">ABS / 34</span></div>
+        <div class="plate-foot"><i class="vehicle-line" aria-hidden="true"></i><span>Выберите узел на схеме</span><span aria-hidden="true">ABS / 34</span></div>
       </div>
     </div>
     <div class="shell workshop-proof">
@@ -65,19 +65,18 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
             <option value="">Не выбрано</option>
             {choices.map(({ id,label }) => <option value={id}>{label}</option>)}
           </select>
-          <a class="sheet-picker" href="/podbor-uslugi/">Подробнее о симптомах <span aria-hidden="true">↗</span></a>
         </div>
         <div class="worksheet-result" data-stage="service">
           <p class="stage-label"><span class="stage-num">02</span> С чего начать</p>
           <div class="outcome" aria-live="polite" aria-atomic="true">
-            <p id="sheet-empty" class="sheet-empty" hidden>Выберите симптом, чтобы увидеть подходящую проверку и ориентир цены.</p>
+            <p id="sheet-empty" class="sheet-empty" hidden>Подскажем, с какой проверки начать, и покажем ориентир цены, если он есть.</p>
             {choices.map(({ id,node,part,result }) => (
               <div class="recommend" data-choice={id} data-base-href={result.href} hidden>
                 <LineIcon name={node} size={38} />
                 <div>
                   <span class="result-part">{part}</span>
                   <a href={result.href}><strong>{result.serviceTitle}</strong></a>
-                  {result.price ? <b>от {formatRubles(result.price)}</b> : <small>Цену уточните по телефону</small>}
+                  {result.price ? <b>от {formatRubles(result.price)}</b> : <small>Стоимость проверки уточните в сервисе</small>}
                   {result.priceNote && <small data-price-condition>{result.priceNote}</small>}
                 </div>
               </div>
@@ -85,7 +84,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           </div>
         </div>
         <div class="sheet-actions" data-stage="contact">
-          <p class="stage-label"><span class="stage-num">03</span> Как связаться <span class="online-demo-mark">Онлайн · демо</span></p>
+          <p class="stage-label"><span class="stage-num">03</span> Связаться с сервисом <span class="online-demo-mark">Онлайн · демо</span></p>
           <button id="enquire" type="button" class="button button-blue" hidden aria-haspopup="dialog">Обсудить запись <LineIcon name="arrow" size={17}/></button>
           <div class="sheet-links">
             <button id="ask-assistant" data-mode="chat" type="button" hidden aria-haspopup="dialog">Задать вопрос</button>
@@ -93,7 +92,11 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           </div>
         </div>
       </div>
-      <p class="disclaimer"><LineIcon name="info" size={19}/>Подбор не заменяет диагностику. Цены ориентировочные, на 13.12.2026.</p>
+      <p class="visit-hint">Время визита согласуйте с администратором.</p>
+      <div class="sheet-footer">
+        <p class="disclaimer"><LineIcon name="info" size={19}/>Подбор не заменяет диагностику. Цены ориентировочные, на 13.12.2026.</p>
+        <a class="sheet-picker" href="/podbor-uslugi/">Подробнее о симптомах <span aria-hidden="true">↗</span></a>
+      </div>
       <noscript>
         <style>.sheet-grid .question,.worksheet-result{display:none}.sheet-actions{grid-column:1/-1}.diagnostic noscript{display:block;padding:0 12px 12px}</style>
         {choices.map(({label,result}) => <details><summary>{label}</summary><a href={result.href}>{result.serviceTitle} · {result.price ? 'от '+formatRubles(result.price) : 'уточнить цену'} {result.priceNote}</a></details>)}
@@ -144,9 +147,10 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
       </div>
     </div>
     <aside class="terms">
-      <h2>До начала работ</h2>
-      <p><LineIcon name="shield" size={28}/>Дополнительные работы выполняем только с вашего согласия.</p>
-      <a href="https://yandex.ru/maps/org/abs_avtoservis/1309863484/" target="_blank" rel="noreferrer">Отзывы на Яндекс Картах <span aria-hidden="true">↗</span></a>
+      <p class="station-index">05 / АДРЕС</p>
+      <h2>Как нас найти</h2>
+      <address>Волгоград · ул. Полоненко, 15Б</address>
+      <a href="https://yandex.ru/maps/org/abs_avtoservis/1309863484/" target="_blank" rel="noreferrer">Карта и отзывы <span aria-hidden="true">↗</span></a>
     </aside>
   </section>
   <ContactDemo />
@@ -196,7 +200,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     choose(part.dataset.part!);
-    if (select.getBoundingClientRect().bottom > innerHeight - 140) {
+    if (enquire.getBoundingClientRect().bottom > innerHeight) {
       select.focus({preventScroll:true});
       select.scrollIntoView({block:'center'});
     }

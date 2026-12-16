@@ -5,13 +5,12 @@ const string=(v:unknown): v is string => typeof v === 'string';
 const tokenShape=/^[A-Za-z0-9_-]{20,64}$/;
 const cursor=(v:unknown): v is number => typeof v==='number' && Number.isSafeInteger(v) && v>=0;
 type Failure={ok:false,error:string,retry_after?:number};
-type Success={ok:true,status:'accepted'|'duplicate',lead_no:string,message:string,working_now:boolean,
-  messenger?:{telegram_url:string|null,max_url:null}};
+type Success={ok:true,status:'accepted'|'duplicate',lead_no:string,message:string,working_now:boolean};
 type Reply<T>={status:number,body:T|Failure};
 type Handoff =
   | {chat_token:string;handoff_action:'prepare'}
   | {chat_token:string;handoff_action:'confirm';handoff_code:string};
-type StageLead=Lead & {wish_time?:string;service_code?:string;page:string};
+export type StageLead=Lead & {car?:string;wish_time?:string;service_code?:string;page:string};
 type StageSend=Send & {page:string};
 export type StageChat=Chat & {handoff_stage?:'none'|'issued'|'pending'|'linked'};
 type RecordValue=Record<string,unknown>;
@@ -23,8 +22,8 @@ function accepted(value:unknown):Success|null {
   if (!object(value) || value.ok!==true || (value.status!=='accepted' && value.status!=='duplicate')
       || !string(value.lead_no) || !/^A-[0-9]{4,}$/.test(value.lead_no) || !string(value.message)
       || typeof value.working_now!=='boolean') return null;
-  return {ok:true,status:value.status,lead_no:value.lead_no,message:value.message,working_now:value.working_now,
-    messenger:{telegram_url:object(value.messenger)&&string(value.messenger.telegram_url)?value.messenger.telegram_url:null,max_url:null}};
+  // Legacy lead URLs lack the browser PIN handshake; do not retain or expose them.
+  return {ok:true,status:value.status,lead_no:value.lead_no,message:value.message,working_now:value.working_now};
 }
 function conversation(value:unknown,expectedToken?:string):StageChat|null {
   if (!object(value) || value.ok!==true || !string(value.chat_token) || !tokenShape.test(value.chat_token)
