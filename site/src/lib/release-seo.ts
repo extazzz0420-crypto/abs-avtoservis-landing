@@ -1,6 +1,7 @@
 const services = {
   '/service/diagnostika/':'Диагностика автомобиля',
   '/service/tehobsluzhivanie/':'Техническое обслуживание автомобиля',
+  '/service/remont-hodovoj-chasti/':'Ремонт ходовой части автомобиля',
   '/services/3d-shod-razval/':'3D сход-развал',
 } as const;
 
@@ -11,7 +12,7 @@ export const migrationInventory = [
   {legacy:'/service/diagnostika/',state:'keep',target:'/service/diagnostika/'},
   {legacy:'/service/tehobsluzhivanie/',state:'keep',target:'/service/tehobsluzhivanie/'},
   {legacy:'/service/3d-shod-razval/',state:'candidate-301',target:'/services/3d-shod-razval/'},
-  {legacy:'/service/remont-hodovoj-chasti/',state:'pending',target:null},
+  {legacy:'/service/remont-hodovoj-chasti/',state:'keep',target:'/service/remont-hodovoj-chasti/'},
   {legacy:'/service/protochka-tormoznyh-diskov/',state:'pending',target:null},
   {legacy:'/service/shinomontazh/',state:'pending',target:null},
   {legacy:'/service/remont-kondicionerov/',state:'pending',target:null},

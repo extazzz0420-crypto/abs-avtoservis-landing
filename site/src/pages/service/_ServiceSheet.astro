@@ -13,19 +13,24 @@ interface Props {
   intro: string;
   section: string;
   category: string;
-  code: string;
+  breadcrumb?: string;
+  priceCodes?: readonly string[];
+  code?: string;
   leadIn: string;
   sideTitle: string;
   sideText: string;
   facts: { title: string; text: string }[];
   next: { href: string; text: string };
 }
-const {title, description, headline, intro, section, category, code, leadIn, sideTitle, sideText, facts, next} = Astro.props;
+const {title, description, headline, intro, section, category, breadcrumb=category, priceCodes, code, leadIn, sideTitle, sideText, facts, next} = Astro.props;
 const isDiagnosis = section === 'diagnostics';
-const prices = priceSnapshot.categories.find(c => c.category === category)?.items ?? [];
-const sourcePath = priceSnapshot.categories.find(c => c.category === category)?.source_paths[0];
+const isSuspension = section === 'suspension';
+const priceCategory = priceSnapshot.categories.find(c => c.category === category);
+const allPrices = priceCategory?.items ?? [];
+const prices = priceCodes ? allPrices.filter(item => priceCodes.includes(item.code)) : allPrices;
+const sourcePath = priceCategory?.source_paths[0];
 const source = sourcePath && new URL(sourcePath,priceSnapshot.source).href;
-const lead = getPriceByCode(code);
+const lead = code ? getPriceByCode(code) : null;
 const date = priceSnapshot.checked_on.split('-').reverse().join('.');
 const money = (amount: number) => 'от '+formatRubles(amount);
 const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
@@ -34,7 +39,7 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   <div class="manual svc-sheet" data-section={section}>
     <section class="manual-blue">
       <div class="shell svc-mast">
-        <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / {category}</nav>
+        <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / {breadcrumb}</nav>
         <div class="svc-title">
           <h1>{headline}</h1>
           <p>{intro}</p>
@@ -50,6 +55,11 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
                 <path d="M28 115h45l17 10 18-21 17 11h30l20-42 23 90 18-48h20l16-12 12 21 15-9h40l15-18 17 35 14-17h39" stroke-width="2.5" stroke-linejoin="round"/>
                 <rect x="216" y="46" width="56" height="124" rx="4" opacity=".6"/><path d="M216 39h56M216 40v-8m56 8v-8" opacity=".7"/>
                 <circle cx="236" cy="115" r="13" stroke="white"/><circle cx="236" cy="115" r="5" fill="#ee313e" stroke="white"/>
+              </> : isSuspension ? <>
+                <path d="M151 173 274 51m-126 95 92-92 35 35-92 92z M140 150l-15 15 34 33 14-14m64-137 16-16 33 34-15 15" stroke-width="2.5" stroke-linejoin="round"/>
+                <path d="m158 149 42 13m-33-23 42 13m-32-22 42 12m-32-22 42 12m-32-22 42 12m-32-22 42 12m-32-22 42 12" opacity=".8" stroke-width="2"/>
+                <path d="M294 70h78m-166 75h177M372 62v16m11 59v16" opacity=".7"/>
+                <circle cx="206" cy="145" r="13" stroke="white"/><circle cx="206" cy="145" r="5" fill="#ee313e" stroke="white"/>
               </> : <>
                 <path d="M145 150c0-22 28-62 45-83 17 21 45 61 45 83a45 45 0 0 1-90 0Z" stroke-width="2.5"/>
                 <path d="M156 147q0 24 20 33M126 152h128M189 48v35" opacity=".55"/>

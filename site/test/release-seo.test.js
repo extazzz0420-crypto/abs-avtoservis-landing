@@ -12,11 +12,12 @@ test('legacy inventory preserves implemented equivalent paths and names every ho
     else assert.ok(existsSync('dist'+entry.target+'index.html'),entry.target);
   }
   assert.ok(migrationInventory.some(x=>x.legacy==='/contacts/'&&x.state==='pending'));
+  assert.ok(migrationInventory.some(x=>x.legacy==='/service/remont-hodovoj-chasti/'&&x.target===x.legacy&&x.state==='keep'));
   assert.ok(migrationInventory.some(x=>x.legacy==='/service/3d-shod-razval/'&&x.target==='/services/3d-shod-razval/'&&x.state==='candidate-301'));
 });
 
 test('preview structure never invents offers, reviews or a release canonical',()=>{
-  for(const route of ['/service/diagnostika/','/service/tehobsluzhivanie/','/services/3d-shod-razval/']){
+  for(const route of ['/service/diagnostika/','/service/tehobsluzhivanie/','/service/remont-hodovoj-chasti/','/services/3d-shod-razval/']){
     const schema=serviceSchema(route);
     assert.equal(schema['@type'],'Service');
     assert.equal(schema.areaServed.name,'Волгоград');

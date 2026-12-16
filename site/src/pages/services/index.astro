@@ -13,6 +13,7 @@ const items = prices.categories.flatMap(c => c.items);
 const details: Record<string, { href: string; label: string }> = {
   diagnostics: {href:'/service/diagnostika/',label:'Как выбрать диагностику'},
   maintenance: {href:'/service/tehobsluzhivanie/',label:'Что подготовить к ТО'},
+  suspension: {href:'/service/remont-hodovoj-chasti/',label:'О ремонте ходовой'},
 };
 const getGroup = (code:string) => {
   if (/^(brake_|susp_(rear_)?brake_)/.test(code)) return 'brakes';
