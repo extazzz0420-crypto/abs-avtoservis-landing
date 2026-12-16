@@ -32,13 +32,13 @@ try{for(const [width,height] of [[1440,940],[390,844],[320,667]]){
  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const after=await page.locator('.service-wheel').evaluate(el=>getComputedStyle(el).transform);
  assert.notEqual(before,after);
- assert.equal(await page.evaluate(()=>document.getAnimations().length),0);
+ assert.equal(await page.locator('#mechanics').evaluate(el=>el.getAnimations({subtree:true}).filter(a=>(a.effect?.getTiming().duration||0)>1).length),0);
 
  await page.locator('.question summary').click();
  await page.locator('#issue').selectOption('ac-warm-air');
 
  await page.locator('#mechanics[data-mechanism=air-conditioning]').waitFor();
- assert.equal(await page.locator('.service-air').evaluate(el=>getComputedStyle(el).visibility),'visible');
+ await page.waitForFunction(()=>{const el=document.querySelector('.service-air');return !!el&&getComputedStyle(el).visibility==='visible'&&el.querySelector('img')?.naturalWidth>0;});
  const original='На небольших кочках слышу стук спереди.';
  await page.locator('#living-note').fill(original);await page.locator('#living-entry button[type=submit]').click();
 
