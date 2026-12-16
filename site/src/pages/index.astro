@@ -15,6 +15,17 @@ const choices = symptoms.map(s => ({ ...s, result: getSymptomRecommendation(s.id
 const captions: Record<string,string> = {
   maintenance: 'ТО', brakes: 'Тормоза', suspension: 'Ходовая', 'dent-removal': 'Вмятины без покраски'
 };
+// Browse from the homepage without changing the symptom flow's catalog destinations.
+// The broad brakes tile deliberately stays in the catalog, not on the single disc-turning page.
+const detailPages: Readonly<Record<string, string>> = {
+  diagnostics: '/service/diagnostika/',
+  maintenance: '/service/tehobsluzhivanie/',
+  suspension: '/service/remont-hodovoj-chasti/',
+  tires: '/service/shinomontazh/',
+  'air-conditioning': '/service/remont-kondicionerov/',
+  'body-repair': '/service/kuzovnoj-remont/',
+  'dent-removal': '/service/udalenie-vmjatin-bez-pokraski/',
+};
 const examples = ['alignment','tires','air-conditioning'].map(id => services.find(s => s.id === id)!);
 ---
 <SiteLayout title={title} description={description} active="home">
@@ -96,6 +107,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
       <div class="sheet-footer">
         <p class="disclaimer"><LineIcon name="info" size={19}/>Подбор не заменяет диагностику. Цены ориентировочные, на 13.12.2026.</p>
         <a class="sheet-picker" href="/podbor-uslugi/">Подробнее о симптомах <span aria-hidden="true">↗</span></a>
+        <a class="sheet-picker" href="/podbor-uslugi/#picker-unknown">В списке нет моего симптома</a>
       </div>
       <noscript>
         <style>.sheet-grid .question,.worksheet-result{display:none}.sheet-actions{grid-column:1/-1}.diagnostic noscript{display:block;padding:0 12px 12px}</style>
@@ -111,7 +123,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     </div>
     <div class="pictograms">
       {services.map((service, i) => (
-        <a href={service.href} id={service.id}>
+        <a href={detailPages[service.id] ?? service.href} id={service.id}>
           <LineIcon name={service.id} size={36}/>
           <span>{captions[service.id] ?? service.title}</span>
           <span class="service-index" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
@@ -125,7 +137,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
       <div class="section-top"><div><p class="station-index">03 / ПРАЙС</p><h2 id="price-title">Цены для ориентира</h2></div></div>
       <div class="examples">
         {examples.map(({id,href,price}) => price?.from && (
-          <a href={href}>
+          <a href={detailPages[id] ?? href}>
             <LineIcon name={id} size={35} />
             <span>{price.title}<b>от {formatRubles(price.amount)}</b><small>{price.note}</small></span>
             <LineIcon name="arrow" size={19} />
@@ -143,7 +155,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
         <p class="station-index">04 / КУЗОВ</p>
         <h2 id="repair-title">Кузовной ремонт</h2>
         <p>Ремонт, покраска и удаление вмятин. Подходящий способ определим после осмотра.</p>
-        <a href="/services/#body-repair">Работы и цены <LineIcon name="arrow" size={18}/></a>
+        <a href={detailPages['body-repair']}>Работы и цены <LineIcon name="arrow" size={18}/></a>
       </div>
     </div>
     <aside class="terms">

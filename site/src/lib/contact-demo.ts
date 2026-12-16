@@ -2,6 +2,11 @@ import { canContinue, createMock, newId, savedLead, type Scenario, type Send } f
 
 import { bookingPresentation, bookingReceipt, buildBookingContext } from './contact-booking.ts';
 import { createStageContact, isStageOrigin, stageTelegram, type StageChat, type StageLead } from './contact-api.ts';
+import { interpretDemoDescription } from './contact-description.ts';
+import { exactSymptomServiceCode, findSymptom, formatPriceContext, symptomHref } from './cro.ts';
+import { getSymptomRecommendation } from './symptoms.ts';
+import { formatRubles } from '../data/services.ts';
+
 const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 const testBot = import.meta.env.PUBLIC_ABS_STAGE_TELEGRAM_BOT as string | undefined;
 const testBotConfigured = /^[A-Za-z][A-Za-z0-9_]{3,30}bot$/i.test(testBot ?? '');
@@ -32,6 +37,9 @@ function controller(panel:HTMLDialogElement) {
   const external = el<HTMLAnchorElement>('#open-stage-telegram');
   const handoffForm = el<HTMLFormElement>('#handoff-confirm');
   const handoffCode = el<HTMLInputElement>('#handoff-code');
+  const noteForm = panel.querySelector<HTMLFormElement>('#free-symptom-form');
+  const noteField = panel.querySelector<HTMLTextAreaElement>('#free-symptom');
+  const noteResult = panel.querySelector<HTMLElement>('#free-symptom-result');
   const receipt = el('#receipt');
   const waiting = el('#waiting');
   const pollNotice = el('#poll-notice');
@@ -46,6 +54,9 @@ function controller(panel:HTMLDialogElement) {
     : { user:'Вы',bot:'AI-помощник · пример',staff:'Администратор · пример' };
   let mock = createMock();
   let selected: Selection;
+  let noteChoice: Selection | undefined;
+  let noteUsed = false;
+  const bookingSelection = () => noteChoice ?? selected;
   let attempt: StageLead | undefined;
   let mockLeadUrl: string | null = null;
   let receivedLead = false;
@@ -201,7 +212,12 @@ function controller(panel:HTMLDialogElement) {
     after = 0;
     log.replaceChildren();
     waiting.textContent = '';
-    ask.textContent = 'Спросить об услуге';
+    ask.textContent = stage ? 'Спросить об услуге' : 'Показать пример диалога';
+    noteChoice = undefined;
+    noteUsed = false;
+    if (noteForm) noteForm.hidden = false;
+    if (noteField) noteField.value = '';
+    if (noteResult) noteResult.hidden = true;
     ask.disabled = ask.hidden = false;
     channels();
   }
@@ -216,10 +232,11 @@ function controller(panel:HTMLDialogElement) {
       else renderTransfer();
     }
     if (open && !chat && !pendingMessage) {
-      waiting.textContent = 'Пример вопроса: «'+question()+'»';
+      waiting.textContent = stage ? 'Пример вопроса: «'+question()+'»' : '';
     }
+    if (noteForm) noteForm.hidden = !!(attempt || chat || pendingMessage);
     el('#back-request').textContent = receivedLead ? 'Вернуться к запросу' : 'Перейти к записи';
-    el('#open-chat').textContent = chat ? 'Вернуться в чат' : (receivedLead ? 'Задать вопрос' : 'Сначала задать вопрос');
+    el('#open-chat').textContent = chat || noteUsed ? 'Вернуться в чат' : (receivedLead ? 'Задать вопрос' : 'Сначала задать вопрос');
     channels();
     schedule();
   }
@@ -233,23 +250,74 @@ function controller(panel:HTMLDialogElement) {
   }
   panel.addEventListener('close',schedule);
   document.addEventListener('visibilitychange',schedule);
-  el('#open-chat').onclick = () => { showChat(true); (ask.hidden || ask.disabled ? el('#back-request') : ask).focus(); };
+  el('#open-chat').onclick = () => {
+    showChat(true);
+    (noteForm && !noteForm.hidden && noteField ? noteField : ask.hidden || ask.disabled ? el('#back-request') : ask).focus();
+  };
   el('#back-request').onclick = () => { showChat(false); (receivedLead ? receipt : vehicle).focus(); };
   consent.onchange = () => { send.disabled = !consent.checked || busy; };
   scenario.onchange = resetRequest;
   function refreshBookingQuote() {
-    const presentation = bookingPresentation(selected,vehicle.value);
+    const choice = bookingSelection();
+    const presentation = bookingPresentation(choice,vehicle.value);
+    el('#chosen-symptom').textContent = choice.symptom !== choice.service ? choice.symptom : '';
     el('#chosen-service').textContent = presentation.service;
     el('#chosen-price').textContent = presentation.priceNotice;
   }
   vehicle.onchange = refreshBookingQuote;
+  noteForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    // Never use the staging transport or the scripted chat for a free-text description.
+    if (stage || attempt || chat || pendingMessage || !noteField || !noteResult) return;
+    const hint = interpretDemoDescription(noteField.value);
+    noteField.value = '';
+    noteChoice = undefined;
+    noteUsed = false;
+    noteResult.hidden = true;
+    const serviceLink = el<HTMLAnchorElement>('#free-symptom-service');
+    serviceLink.hidden = true;
+    serviceLink.removeAttribute('href');
+    if (hint.kind === 'invalid' || hint.kind === 'private') {
+      waiting.textContent = hint.kind === 'private'
+        ? 'Уберите телефон, ссылку или данные автомобиля. Оставьте только описание симптома.'
+        : 'Опишите симптом несколькими словами, не длиннее 220 знаков.';
+      ask.hidden = false;
+      refreshBookingQuote();
+      noteField.focus();
+      return;
+    }
+    waiting.textContent = '';
+    ask.hidden = noteUsed = true;
+    const symptom = hint.kind === 'match' ? findSymptom(hint.symptomId) : null;
+    const result = symptom ? getSymptomRecommendation(symptom.id) : null;
+    const heading = el('#free-symptom-title');
+    const detail = el('#free-symptom-detail');
+    if (symptom && result) {
+      noteChoice = {id:symptom.id,symptom:symptom.label,service:result.serviceTitle,
+        serviceCode:exactSymptomServiceCode(symptom),
+        price:formatPriceContext(result.price ? 'от '+formatRubles(result.price):undefined,result.priceNote)};
+      heading.textContent = 'С чего начать: '+result.serviceTitle;
+      detail.textContent = result.detail+' Это ориентир, не диагноз.';
+      serviceLink.href = symptomHref(result.href,symptom);
+      serviceLink.hidden = false;
+    } else {
+      noteChoice = {id:'unknown',symptom:'',service:'Консультация по автомобилю'};
+      heading.textContent = 'По описанию пока не подобрать услугу';
+      detail.textContent = 'Уточните у сотрудника, что стоит проверить. Расскажите, когда появился симптом и в каких условиях повторяется.';
+    }
+    refreshBookingQuote();
+    noteResult.hidden = false;
+    heading.focus();
+  });
+
   send.onclick = async () => {
     if (!consent.checked || busy || send.disabled) return;
     busy = send.disabled = scenario.disabled = consent.disabled = visit.disabled = vehicle.disabled = true;
     if (!attempt) {
-      const context = buildBookingContext(selected,vehicle.value,visit.value);
+      const choice = bookingSelection();
+      const context = buildBookingContext(choice,vehicle.value,visit.value);
       attempt = {
-        client_request_id:newId(),kind:'booking',phone:stage?'+79990000001':'+70000000000',service:bookingPresentation(selected,vehicle.value).service.slice(0,120),
+        client_request_id:newId(),kind:'booking',phone:stage?'+79990000001':'+70000000000',service:bookingPresentation(choice,vehicle.value).service.slice(0,120),
         ...(stage ? context : {comment:context.comment}),
         page:pagePath(), website:'',consent:{pd:true,text_version:'synthetic-demo'}
       };
@@ -294,6 +362,8 @@ function controller(panel:HTMLDialogElement) {
   };
   ask.onclick = async () => {
     if (ask.disabled || ask.hidden || transferring || chatSending) return;
+    if (noteForm) noteForm.hidden = true;
+    if (noteField) noteField.value = '';
     const message = chat ? 'Позовите администратора' : question();
     pendingMessage ??= {message:message.slice(0,1000),client_message_id:newId(),consent_version:'synthetic-demo',page:pagePath(),
       ...(chat ? { chat_token: chat.chat_token } : {})};
@@ -419,7 +489,6 @@ function controller(panel:HTMLDialogElement) {
       resetChat();
     }
     selected = next;
-    el('#chosen-symptom').textContent = next.symptom !== next.service ? next.symptom : '';
     refreshBookingQuote();
     showChat(openChat);
     panel.showModal();

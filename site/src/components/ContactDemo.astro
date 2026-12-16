@@ -44,7 +44,21 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
       <div role="log" aria-label="История тестового диалога" id="conversation" tabindex="0"></div>
       <p role="status" id="waiting" tabindex="-1"></p>
       <p class="demo-helper" role="status" id="poll-notice"></p>
-      <button class="demo-action" id="ask">Спросить об услуге</button>
+      {!stage && <>
+        <form id="free-symptom-form" class="free-symptom">
+          <label for="free-symptom">Опишите, что изменилось</label>
+          <textarea id="free-symptom" maxlength="220" rows="2" autocomplete="off" aria-describedby="free-symptom-privacy"
+            placeholder="Например: на кочках слышу стук" required></textarea>
+          <p class="demo-helper" id="free-symptom-privacy">Текст проверяется прямо в браузере. Никуда не отправляется. Не указывайте телефон, госномер или VIN.</p>
+          <button class="demo-action" type="submit">Подобрать первый шаг</button>
+        </form>
+        <section id="free-symptom-result" class="free-result" hidden>
+          <h3 id="free-symptom-title" tabindex="-1"></h3>
+          <p id="free-symptom-detail"></p>
+          <a class="demo-link" id="free-symptom-service" hidden>Открыть услугу <LineIcon name="arrow" size={16}/></a>
+        </section>
+      </>}
+      <button class:list={[stage ? 'demo-action':'demo-link']} id="ask">{stage ? 'Спросить об услуге' : 'Показать пример диалога'}</button>
       <button class="demo-link" id="back-request">Перейти к запросу</button>
     </section>
     <div class="channels">
@@ -117,6 +131,14 @@ const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
   #handoff-code { width:100%; min-height:46px; padding:6px 10px; font:inherit; font-size:16px; border:1px solid #7990ad; border-radius:7px; }
   #telegram { flex-basis:100%; border-radius:7px; background:#e7f3ff; }
   .demo-link { text-decoration:underline; text-underline-offset:3px; }
+  .free-symptom label { display:block; font-weight:700; margin-bottom:5px; }
+  .free-symptom textarea { display:block; width:100%; min-height:74px; padding:10px; resize:vertical; border:1px solid #7990ad;
+    border-radius:7px; color:var(--ink); background:white; font:inherit; font-size:16px; }
+  .free-symptom p { margin:7px 0 11px; }
+  .free-result { margin-block:12px 4px; padding:12px 14px; border-left:3px solid var(--blue-700); background:#edf5ff; }
+  .free-result h3 { margin:0; font-size:17px; line-height:1.25; }
+  .free-result p { margin:5px 0 0; }
+  #free-symptom-service { display:inline-flex; min-height:44px; align-items:center; gap:7px; margin-top:4px; color:var(--blue-800); font-weight:700; }
   #conversation,#continuation { white-space:pre-line; overflow-wrap:anywhere; }
   #conversation { max-height:32dvh; overflow-y:auto; margin-bottom:12px; }
   #conversation :global(p) { margin:0 20px 10px 0; padding:10px 14px; border-radius:10px 10px 10px 0; background:#edf3fa; }
