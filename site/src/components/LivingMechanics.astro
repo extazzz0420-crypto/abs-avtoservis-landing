@@ -1,0 +1,47 @@
+---
+import strut from '../../assets/illustrations/living/strut.webp';
+import hub from '../../assets/illustrations/living/hub.webp';
+import rotor from '../../assets/illustrations/living/rotor.webp';
+import wheel from '../../assets/illustrations/living/wheel.webp';
+import air from '../../assets/illustrations/living/air.webp';
+import strutSmall from '../../assets/illustrations/living/strut-small.webp';
+import hubSmall from '../../assets/illustrations/living/hub-small.webp';
+import rotorSmall from '../../assets/illustrations/living/rotor-small.webp';
+import wheelSmall from '../../assets/illustrations/living/wheel-small.webp';
+import airSmall from '../../assets/illustrations/living/air-small.webp';
+const plates = [
+  {id:'strut',asset:strut,small:strutSmall},
+  {id:'hub',asset:hub,small:hubSmall},
+  {id:'rotor',asset:rotor,small:rotorSmall},
+  {id:'wheel',asset:wheel,small:wheelSmall},
+  {id:'air',asset:air,small:airSmall}
+];
+---
+<figure class="living-mechanics" id="mechanics" data-mechanism="overview" data-assembled="false" aria-labelledby="mech-title">
+  <div class="mech-viewport">
+    <svg viewBox="0 0 640 390" preserveAspectRatio="xMidYMid slice" aria-hidden="true" class="mech-construction">
+      <path d="M75 299H603M109 103V324m177-198v200m167-183v182m114-190v197" />
+      <ellipse cx="517" cy="238" rx="119" ry="134" />
+      <ellipse cx="359" cy="238" rx="86" ry="101" />
+      <path class="mech-axis" d="M0 238H613m-98-147v291" />
+      <path class="mech-route route-assembled" pathLength="1" d="M0 245H275Q305 245 329 218L352 187" />
+      <path class="mech-route route-overview" pathLength="1" d="M0 245H116Q133 245 146 222L184 162" />
+      <path class="mech-route route-suspension" pathLength="1" d="M0 246H92Q118 246 141 216L177 167" />
+      <path class="mech-route route-brakes" pathLength="1" d="M0 245H192Q226 245 252 221L305 170" />
+      <path class="mech-route route-alignment" pathLength="1" d="M0 248H430Q457 248 479 221L530 160" />
+      <path class="mech-route route-air-conditioning" pathLength="1" d="M0 241H234Q258 241 276 214L330 162" />
+      <path class="mech-route route-body-repair" pathLength="1" d="M0 240H180Q201 240 217 217L271 167" />
+    </svg>
+    {plates.map(({id,asset,small})=>(
+      <div class:list={['mech-layer','mech-'+id]} aria-hidden="true">
+        <img src={asset.src} srcset={small.src+' '+small.width+'w, '+asset.src+' '+asset.width+'w'} sizes="(max-width: 760px) 25vw, 14vw"
+          width={asset.width} height={asset.height} loading={id==='air'?'lazy':'eager'} decoding="async" alt="" />
+      </div>
+    ))}
+    <svg class="mech-body" viewBox="0 0 320 144" aria-hidden="true"><path d="M19 97 26 70 72 62 100 29 227 24 263 60 288 70 301 104h-42a23 23 0 0 0-46 0H107a23 23 0 0 0-46 0H25zM95 63l19-24 110-4 24 26z" /><path d="M141 66v37m65-37v37"/></svg>
+  </div>
+  <figcaption class="mech-caption">
+    <div><p>ИЛЛЮСТРАЦИЯ УЗЛА</p><strong id="mech-title">Подвеска, диск и колесо</strong></div>
+    <button id="assemble" type="button" aria-pressed="false" hidden>Совместить детали <span aria-hidden="true">↗</span></button>
+  </figcaption>
+</figure>

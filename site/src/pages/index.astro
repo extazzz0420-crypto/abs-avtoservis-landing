@@ -2,13 +2,12 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import LineIcon from '../components/LineIcon.astro';
 import ContactDemo from '../components/ContactDemo.astro';
+import LivingMechanics from '../components/LivingMechanics.astro';
+import LivingConsult from '../components/LivingConsult.astro';
 import { services, formatRubles } from '../data/services.ts';
 import { symptoms, getSymptomRecommendation } from '../lib/symptoms.ts';
 import sedan from '../../assets/illustrations/sedan.webp';
 import small from '../../assets/illustrations/sedan-small.webp';
-import heroSuspension from '../../assets/illustrations/order-suspension.webp';
-import heroSuspensionSmall from '../../assets/illustrations/order-suspension-small.webp';
-import heroSuspensionMedium from '../../assets/illustrations/order-suspension-medium.webp';
 import bodyworkDetail from '../../assets/illustrations/bodywork-editorial.webp';
 import '../styles/home.css';
 
@@ -33,85 +32,81 @@ const detailPages: Readonly<Record<string, string>> = {
 const examples = ['alignment','tires','air-conditioning'].map(id => services.find(s => s.id === id)!);
 ---
 <SiteLayout title={title} description={description} active="home">
-  <section class="workshop" aria-labelledby="offer">
-    <div class="shell intro">
+  <section class="workshop living-workshop" aria-labelledby="offer">
+    <div class="shell living-grid">
       <div class="offer-copy">
         <p class="station-label"><span aria-hidden="true"></span>Волгоград · ул. Полоненко, 15Б</p>
         <h1 id="offer">Автосервис <span>в&nbsp;Ангарском</span></h1>
-        <p class="offer-summary">Стук, шум, неровный руль? Выберите симптом, чтобы понять, с какой проверки начать.</p>
-      </div>
-      <section class="diagnostic order-sheet" id="sheet" aria-labelledby="sheet-title" tabindex="-1">
-        <div class="order-clip" aria-hidden="true"></div>
-        <div class="order-head">
-          <div class="order-mark"><b>АБС</b><span>Автосервис</span></div>
-          <p>Открытый заказ-наряд <span>Предварительный подбор</span></p>
+        <p class="offer-summary">Что беспокоит в машине?</p>
+        {!stage && <form id="living-entry" autocomplete="off">
+          <label for="living-note" class="living-sr">Опишите, что беспокоит в машине</label>
+          <textarea id="living-note" rows="2" minlength="5" maxlength="230" required placeholder="Например, слышу стук на кочках" aria-describedby="living-privacy living-error" disabled></textarea>
+          <p id="living-error" role="alert"></p>
+          <div class="living-start"><button type="submit" class="button button-red" disabled>Узнать, что проверить <LineIcon name="arrow" size={18}/></button><a class="offer-known" href="/services/">Знаю услугу</a></div>
+          <p id="living-privacy">Демо. Не вводите контакты или данные автомобиля.</p>
+        </form>}
+        {stage && <p class="living-stage-intro">Выберите симптом, чтобы узнать, с какой проверки можно начать.</p>}
+        <div class="living-chips" aria-label="Популярные симптомы">
+          <button type="button" data-quick="suspension-knock" aria-pressed="false" disabled>Стучит на кочках</button>
+          <button type="button" data-quick="brake-noise" aria-pressed="false" disabled>Шумят тормоза</button>
+          <button type="button" data-quick="ac-warm-air" aria-pressed="false" disabled>Слабо холодит</button>
         </div>
-        <h2 id="sheet-title">С чего начать ремонт</h2>
+      </div>
+      <LivingMechanics />
+      <section class="diagnostic order-sheet living-answer" id="sheet" aria-labelledby="sheet-title" tabindex="-1">
+        <div class="living-section-label"><span aria-hidden="true"></span> РЕКОМЕНДАЦИЯ</div>
+        <h2 id="sheet-title">С чего начать</h2>
         <div class="sheet-grid">
-          <div class="question" data-stage="symptom">
+          <details class="question" data-stage="symptom">
+            <summary>Все симптомы</summary>
             <label for="issue">Что заметили?</label>
-            <select id="issue" hidden>
-              <option value="">Не выбрано</option>
-              {choices.map(({ id,label }) => <option value={id}>{label}</option>)}
-            </select>
-          </div>
-          <span class="sheet-forward" aria-hidden="true"><LineIcon name="arrow" size={23}/></span>
-          <div class="worksheet-result" data-stage="service">
-            <p class="result-caption">С чего начать</p>
-          <div class="outcome" aria-live="polite" aria-atomic="true">
-            <p id="sheet-empty" class="sheet-empty">Здесь появится подходящая проверка и ориентир цены, если он есть.</p>
-            {choices.map(({ id,node,part,result }) => (
+            <select id="issue" disabled><option value="">Не выбрано</option>{choices.map(({id,label})=><option value={id}>{label}</option>)}</select>
+          </details>
+          <div class="worksheet-result" data-stage="service" aria-live="polite">
+            <p id="sheet-empty" class="sheet-empty">Подскажем, с какой проверки начать. Точную причину определят в сервисе.</p>
+            {choices.map(({id,node,part,result})=>(
               <div class="recommend" data-choice={id} data-base-href={result.href} hidden>
-                <LineIcon name={node} size={29} />
+                <LineIcon name={node} size={29}/>
                 <div>
                   <span class="result-part">{part}</span>
                   <a href={result.href}><strong>{result.serviceTitle}</strong></a>
-                  {result.price ? <b>от {formatRubles(result.price)}</b> : <small>Стоимость проверки уточните в сервисе</small>}
+                  <p>{result.detail}</p>
+                  {result.price ? <b>от {formatRubles(result.price)}</b> : <small>В прайсе нет отдельной цены этой проверки</small>}
                   {result.priceNote && <small data-price-condition>{result.priceNote}</small>}
                 </div>
               </div>
             ))}
           </div>
-          </div>
         </div>
         <div class="sheet-actions" data-stage="contact">
-          <button id="enquire" type="button" class="button button-red" hidden aria-haspopup="dialog" aria-describedby={stage ? undefined : 'order-demo-marker'}>Обсудить запись <LineIcon name="arrow" size={19}/></button>
-          <a class="order-call" href="tel:+79370854888"><LineIcon name="phone" size={19}/> Позвонить</a>
-          {!stage && <p class="order-demo-marker" id="order-demo-marker">Демо: запрос никуда не отправляется</p>}
+          {!stage && <button id="living-resume" class="button button-blue" type="button" hidden disabled>Продолжить разговор <LineIcon name="arrow" size={18}/></button>}
+          <button id="enquire" type="button" class="button living-book" disabled aria-haspopup="dialog" aria-describedby={stage ? undefined : 'order-demo-marker'}>Запросить запись</button>
+          <a class="order-call" href="tel:+79370854888"><LineIcon name="phone" size={17}/> Позвонить</a>
         </div>
         <div class="sheet-footer">
           <div class="sheet-links">
-            <button id="ask-assistant" data-mode="chat" type="button" hidden aria-haspopup="dialog">{stage ? 'Задать вопрос' : 'Задать вопрос · демо'}</button>
+            <button id="ask-assistant" data-mode="chat" type="button" hidden disabled aria-haspopup="dialog">{stage ? 'Задать вопрос' : 'Задать вопрос · демо'}</button>
             <a class="sheet-picker" href="/podbor-uslugi/" hidden>Подробнее о симптомах</a>
             <a class="sheet-picker" href="/podbor-uslugi/#picker-unknown">В списке нет моего симптома</a>
-            <a class="offer-known" href="/services/">Услуги и цены</a>
           </div>
           <div class="sheet-microcopy">
             <p class="disclaimer">Подбор не заменяет диагностику. Цены ориентировочные, на 13.12.2026.</p>
             <p class="visit-hint">Время визита согласуйте с администратором.</p>
+            {!stage && <p id="order-demo-marker">Демо: запрос никуда не отправляется</p>}
           </div>
         </div>
-      <noscript>
-        <style>
-          .order-sheet .sheet-grid,.order-sheet .order-demo-marker{display:none}
-          .order-sheet :is(#enquire,#ask-assistant)[hidden]{display:none !important}
-          .order-sheet noscript{display:block}
-        </style>
-        {choices.map(({label,result}) => <details><summary>{label}</summary><a href={result.href}>{result.serviceTitle} · {result.price ? 'от '+formatRubles(result.price) : 'уточнить цену'} {result.priceNote}</a></details>)}
-      </noscript>
+        <noscript>
+          <style>.living-workshop :is(#living-entry,.living-chips,.question,#enquire,#ask-assistant,#living-resume){display:none!important}.living-answer noscript{display:block}</style>
+          {choices.map(({label,result})=><details><summary>{label}</summary><a href={result.href}>{result.serviceTitle} · {result.price ? 'от '+formatRubles(result.price) : 'смотреть услугу'} {result.priceNote}</a></details>)}
+        </noscript>
       </section>
-    </div>
-    <div class="order-art" aria-hidden="true">
-      <img src={heroSuspension.src} srcset={heroSuspensionSmall.src+' 560w, '+heroSuspensionMedium.src+' 768w, '+heroSuspension.src+' 1000w'}
-        sizes="(max-width: 760px) 100vw, 55vw" width={heroSuspension.width} height={heroSuspension.height}
-        alt="" loading="lazy" decoding="async" />
-      <p class="order-art-label"><strong>Стойка подвески</strong>Помогает гасить колебания.<span class="order-art-pointer"></span></p>
-    </div>
-    <div class="shell workshop-proof">
-      <span><LineIcon name="shield" size={22}/> Допработы только с вашего согласия</span>
-      <span><LineIcon name="calendar" size={21}/> Работаем с 2009 года</span>
+      <div class="workshop-proof">
+        <span><LineIcon name="shield" size={20}/> Допработы только с вашего согласия</span>
+        <span><LineIcon name="calendar" size={20}/> Работаем с 2009 года</span>
+      </div>
     </div>
   </section>
+  {!stage && <div class="shell living-conversation"><LivingConsult/></div>}
 
   <section class="shell directions" aria-labelledby="all-services">
     <div class="section-top">
@@ -133,7 +128,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     <div class="vehicle-reference-copy">
       <p class="station-index">КАРТА АВТОМОБИЛЯ</p>
       <h2 id="vehicle-title">Знаете, где искать?</h2>
-      <p>Выберите узел на схеме. Мы отметим соответствующее направление в заказ-наряде выше.</p>
+      <p>Выберите узел на схеме. Мы отметим соответствующее направление в рекомендации выше.</p>
     </div>
       <div class="vehicle-plate">
         <div class="plate-head"><span>01 / КАРТА АВТОМОБИЛЯ</span><span>6 ЗОН</span></div>
@@ -176,7 +171,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
         <a href={detailPages['body-repair']}>Работы и цены <LineIcon name="arrow" size={18}/></a>
       </div>
     </div>
-    <aside class="terms">
+    <aside class="terms" id="abs-location">
       <p class="station-index">05 / АДРЕС</p>
       <h2>Как нас найти</h2>
       <address>Волгоград · ул. Полоненко, 15Б</address>
@@ -187,6 +182,9 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
 </SiteLayout>
 <script>
   import { initDemo } from '../lib/contact-demo.ts';
+  import { mountLivingConsult } from '../lib/living-consult.js';
+  import { symptoms, getSymptomRecommendation } from '../lib/symptoms.ts';
+  import priceSnapshot from '../../data/official-prices.json' with { type: 'json' };
   import { findSymptom, readSymptom, symptomHref, formatPriceContext, exactSymptomServiceCode } from '../lib/cro.ts';
   const select = document.querySelector<HTMLSelectElement>('#issue')!;
   const picker = document.querySelector<HTMLAnchorElement>('.sheet-picker')!;
@@ -195,9 +193,98 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
   const parts = document.querySelectorAll<HTMLAnchorElement>('[data-part]');
   const choices = document.querySelectorAll<HTMLElement>('[data-choice]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const mechanics = document.querySelector<HTMLElement>('#mechanics')!;
+  const assemble = document.querySelector<HTMLButtonElement>('#assemble')!;
+  const motionTitle = document.querySelector<HTMLElement>('#mech-title')!;
+  const quick = document.querySelectorAll<HTMLButtonElement>('[data-quick]');
+  const fields = document.querySelectorAll<HTMLButtonElement | HTMLTextAreaElement>('#living-entry :is(textarea,button), [data-quick], #enquire, #ask-assistant, #living-resume');
+  fields.forEach(x => x.disabled = false);
+  assemble.hidden = false;
+  const modeNames: Record<string,string> = {
+    overview:'Подвеска, диск и колесо', suspension:'Стойка подвески',
+    alignment:'Колесо и геометрия', brakes:'Диск и суппорт',
+    'air-conditioning':'Компрессор кондиционера', 'body-repair':'Контур кузова'
+  };
+  function drawTrace() {
+    if (reduced.matches) return;
+    const target = mechanics.dataset.assembled === 'true' ? 'assembled' : (mechanics.dataset.mechanism ?? 'overview');
+    const trace = mechanics.querySelector('.route-'+target);
+    if (trace instanceof SVGElement) {
+      trace.getAnimations().forEach(a=>a.cancel());
+      trace.animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:520,easing:'ease-out'});
+    }
+  }
+  assemble.addEventListener('click', () => {
+    const next = mechanics.dataset.assembled !== 'true';
+    mechanics.dataset.assembled = String(next);
+    assemble.setAttribute('aria-pressed',String(next));
+    assemble.firstChild!.textContent = next ? 'Разнести детали ' : 'Совместить детали ';
+    drawTrace();
+  });
+  const conversationRoot = document.querySelector<HTMLElement>('#consultation');
+  const resumeButton = document.querySelector<HTMLButtonElement>('#living-resume');
+  const consult = conversationRoot ? mountLivingConsult(conversationRoot,{
+    contactsHref:'#abs-location', bookingHref:'#enquire',
+    recommendations:Object.fromEntries(symptoms.map(s=>[s.id,getSymptomRecommendation(s.id)])),
+    priceCheckedOn:priceSnapshot.checked_on
+  }) : undefined;
+  const livingForm = document.querySelector<HTMLFormElement>('#living-entry');
+  const livingNote = document.querySelector<HTMLTextAreaElement>('#living-note');
+  const livingError = document.querySelector<HTMLElement>('#living-error');
+  function openConversation(note: string, topic?: string, showNow=false) {
+    if (!consult || !conversationRoot) return;
+    const updated = consult.start(note,{topic,focus:false});
+    if (livingError) livingError.textContent = updated.ok ? '' : updated.message;
+    if (!updated.ok) { livingNote?.setAttribute('aria-invalid','true'); return; }
+    livingNote?.removeAttribute('aria-invalid');
+    conversationRoot.hidden = false;
+    choose(updated.topic ?? topic ?? '');
+    if (showNow || !updated.topic || updated.topic === 'unknown') consult.resume();
+    else {
+      const answer = document.querySelector<HTMLElement>('#sheet');
+      answer?.focus({preventScroll:true});
+      if (matchMedia('(max-width:760px)').matches) answer?.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});
+    }
+  }
+  livingForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (livingNote) openConversation(livingNote.value);
+  });
+  quick.forEach(button => button.addEventListener('click', () => {
+    const id=button.dataset.quick || '';
+    const symptom=findSymptom(id);
+    if (consult && symptom) openConversation(symptom.label,id);
+    else choose(id);
+  }));
+  document.querySelector('#living-resume')?.addEventListener('click',()=>{
+    if (!conversationRoot || !consult) return;
+    if (conversationRoot.hidden) {
+      const symptom = findSymptom(select.value);
+      if (symptom) openConversation(symptom.label,symptom.id,true);
+      else if (livingNote?.value.trim()) openConversation(livingNote.value,undefined,true);
+      else {conversationRoot.hidden=false; consult.resume();}
+    } else consult.resume();
+  });
+
   function choose(id: string) {
     const symptom = findSymptom(id);
     select.value = symptom?.id ?? '';
+    let mode = symptom?.node ?? 'overview';
+    if (mode === 'tires') mode = 'alignment';
+    if (mechanics.dataset.mechanism !== mode) {
+      mechanics.dataset.mechanism = mode;
+      mechanics.dataset.assembled = 'false';
+      assemble.setAttribute('aria-pressed','false');
+      assemble.firstChild!.textContent = 'Совместить детали ';
+    }
+    motionTitle.textContent = modeNames[mode] ?? modeNames.overview;
+    mechanics.closest('.living-grid')?.toggleAttribute('data-has-result', !!symptom || (conversationRoot?.hidden === false));
+    if (symptom) drawTrace();
+
+    assemble.hidden = mode === 'air-conditioning' || mode === 'body-repair';
+    quick.forEach(b => b.setAttribute('aria-pressed',String(b.dataset.quick === id)));
+    if (resumeButton) resumeButton.hidden = !symptom && (conversationRoot?.hidden ?? true);
+
     picker.href = symptomHref('/podbor-uslugi/', symptom);
     picker.hidden = !symptom;
     empty.hidden = !!symptom;
@@ -221,7 +308,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
       }
     });
   }
-  select.hidden = false;
+  select.disabled = false;
   choose(readSymptom(location.search)?.id ?? '');
   window.addEventListener('pageshow', () => {
     if (select.value !== (document.querySelector<HTMLElement>('[data-part][aria-current]')?.dataset.part ?? '')) choose(select.value);
@@ -231,8 +318,8 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     choose(part.dataset.part!);
-    select.focus({preventScroll:true});
-    select.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
+    document.querySelector<HTMLElement>('#sheet')?.focus({preventScroll:true});
+    mechanics.scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
   }));
   const selection = () => {
     const symptom = findSymptom(select.value);
@@ -246,5 +333,5 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     };
   };
   initDemo(enquire, selection);
-  initDemo(document.querySelector<HTMLButtonElement>('#ask-assistant')!, selection);
+  if (!conversationRoot) initDemo(document.querySelector<HTMLButtonElement>('#ask-assistant')!, selection);
 </script>

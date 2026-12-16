@@ -244,3 +244,130 @@ body:has(.workshop) .shell { width:min(1280px,calc(100% - 104px)); }
 @media(prefers-reduced-motion:reduce) {
   .leader i,.pictograms a,.examples a { transition:none; }
 }
+
+/* Сервисная линия: light editorial entrance; the measured, transform-only mechanism is the first visual. */
+.living-workshop {
+  --living-ink:var(--live-navy,#0b2643); --living-bg:var(--live-ivory,#f8f6f1); --living-hot:var(--live-red,#ae2331);
+  overflow:clip; background:var(--living-bg); color:var(--living-ink);
+}
+.living-workshop :is(a,button,textarea,select,summary):focus-visible{outline:2px solid #a1202d;outline-offset:3px}
+body:has(.living-workshop){background:#fbfaf7}
+.living-grid{
+  display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1.05fr);grid-template-areas:"entry graphic" "answer graphic" "proof proof";
+  gap:20px clamp(36px,6vw,94px);padding-block:clamp(34px,5vw,71px) 25px;align-items:start;position:relative
+}
+.living-grid .offer-copy{grid-area:entry;position:relative;max-width:none;min-width:0}
+.living-grid .station-label{color:#3f5b75;letter-spacing:.015em;margin-bottom:clamp(9px,1.7vw,21px)}
+.living-grid .station-label span{background:var(--living-hot)}
+.living-grid .offer-copy h1{font-size:clamp(38px,5.25vw,77px);line-height:.98;color:var(--living-ink);letter-spacing:-.06em;font-weight:790}
+.living-grid .offer-copy h1 span{white-space:nowrap;color:var(--living-ink)}
+.living-grid .offer-summary{font-size:clamp(21px,2.4vw,36px);line-height:1.13;letter-spacing:-.045em;color:var(--living-ink);font-weight:770;margin:clamp(20px,3vw,40px) 0 10px}
+.living-sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#living-entry{border-inline-start:3px solid var(--living-hot);padding-inline-start:clamp(10px,1.2vw,18px)}
+#living-note{display:block;width:100%;max-width:51ch;min-height:60px;resize:vertical;border:1px solid #7890a6;border-radius:4px;padding:10px 12px;color:#0b2949;background:#fff;font:inherit;font-size:16px;line-height:1.22}
+#living-note::placeholder{color:#45617b;opacity:1}.living-start{display:flex;align-items:center;gap:6px 15px;flex-wrap:wrap;margin-top:8px}.living-start .button{min-height:45px;padding:8px 13px;color:white;background:var(--living-hot);border:0;cursor:pointer;font-size:15px;gap:10px}
+.living-start .offer-known{color:#163d67;font-weight:680;min-height:44px;display:inline-flex;align-items:center}
+#living-privacy,#living-error,.living-stage-intro{font-size:12px;color:#49647c;margin:5px 0 0}
+#living-error{color:#9e1d2a;font-weight:680}#living-error:empty{display:none}
+.living-chips{display:flex;flex-wrap:wrap;gap:0 12px;margin:6px 0 0}
+.living-chips button{border:0;background:transparent;color:#17446a;text-decoration:underline;text-underline-offset:.18em;padding:3px 0;border-radius:0;font:inherit;font-size:13px;font-weight:680;min-height:44px;cursor:pointer}
+.living-chips button[aria-pressed=true]{color:#a01324;text-decoration-thickness:2px}
+.living-workshop .living-answer{
+  grid-area:answer;margin:0;padding:14px 0 14px 17px;width:100%;max-width:none;isolation:auto;border-radius:0;
+  background:transparent;box-shadow:none;border-block-start:1px solid #b5c5d3;border-inline-start:3px solid var(--living-hot);scroll-margin-top:16px
+}
+.living-workshop .living-answer::before,.living-workshop .living-answer::after{display:none}
+.living-section-label{font-size:11px;font-weight:740;letter-spacing:.14em;color:#3e5870;display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.living-section-label span{width:7px;height:7px;border-radius:50%;background:var(--living-hot)}
+.living-workshop .living-answer h2{color:var(--living-ink);font-size:clamp(24px,3vw,43px);margin:0 0 7px}
+.living-answer .sheet-grid{display:flex;flex-direction:column;align-items:stretch;gap:5px;margin:0}
+.living-answer .worksheet-result{padding:0;background:none;color:#294a69;min-height:49px;order:-1}
+.living-answer .recommend p{margin:4px 0 3px;color:#344f68;font-size:14px}
+.living-answer .recommend a,.living-answer .recommend b{font-size:clamp(18px,2.1vw,27px);font-weight:780;line-height:1.13}
+.living-answer .recommend a{color:var(--living-ink)}
+.living-answer .question summary{color:#1b496f;font-weight:650;font-size:13px;min-height:36px;cursor:pointer}
+.living-answer .question label{margin:2px 0}
+.living-answer .sheet-actions{display:flex;gap:4px 12px;margin:3px 0}
+.living-answer .sheet-actions .button{min-height:44px;padding:4px 10px;font-size:13px}
+.living-answer .living-book{background:transparent;color:#164778;box-shadow:inset 0 0 0 1px #7f9bb2}
+.living-answer .order-call{font-size:13px}
+.living-answer .sheet-links{font-size:12px;gap:0 11px}
+.living-answer .sheet-microcopy :is(p){font-size:11px;color:#4b6176;margin:2px 0}
+.living-answer .sheet-picker{color:#244e72}.living-answer .sheet-footer{padding-top:2px;border-top:0}
+.living-workshop .workshop-proof{grid-area:proof;border-top:1px solid #aabaa8;color:#284872;padding-block:10px}
+.living-workshop .workshop-proof svg{color:#294f75}
+.living-mechanics{grid-area:graphic;margin:0;min-width:0;align-self:start;scroll-margin-top:12px}
+.mech-viewport{
+  aspect-ratio:640/390;position:relative;isolation:isolate;overflow:clip;
+  background:radial-gradient(ellipse at 63% 62%,#dce8f2 2%,#eef2f5 42%,var(--living-bg) 76%);
+  border-block-end:1px solid #c1d0dd
+}
+.mech-construction{position:absolute;inset:0;width:100%;height:100%;z-index:0;fill:none;stroke:#7696b3;stroke-opacity:.41;stroke-width:1}
+.mech-axis{stroke-dasharray:6 7;stroke-opacity:.55}.mech-route{display:none;fill:none;stroke:#bf2334;stroke-width:2.5;stroke-opacity:1;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .53s ease}
+.living-mechanics[data-mechanism=overview] .route-overview,.living-mechanics[data-mechanism=suspension] .route-suspension,.living-mechanics[data-mechanism=brakes] .route-brakes,.living-mechanics[data-mechanism=alignment] .route-alignment,.living-mechanics[data-mechanism=air-conditioning] .route-air-conditioning,.living-mechanics[data-mechanism=body-repair] .route-body-repair{display:block;stroke-dashoffset:0}
+.mech-layer{position:absolute;isolation:isolate;left:var(--x);bottom:var(--y);width:var(--w);transform:translate(var(--tx,0),var(--ty,0)) rotate(var(--angle,0deg)) scale(var(--scale,1));transform-origin:50% 62%;transition:transform 680ms cubic-bezier(.16,.71,.18,1),filter 440ms ease;will-change:transform}
+.mech-layer img{display:block;width:100%;height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(3px 9px 5px #112c4824)}
+.mech-strut{--x:10%;--y:20%;--w:23%;z-index:1}.mech-hub{--x:29%;--y:17%;--w:19%;z-index:2;transition-delay:45ms}
+.mech-rotor{--x:45%;--y:16%;--w:26%;z-index:3;transition-delay:90ms}.mech-wheel{--x:65%;--y:8%;--w:32%;z-index:4;transition-delay:145ms}
+.mech-air{--x:32%;--y:15%;--w:51%;z-index:6;visibility:hidden;--tx:-24%;--angle:-8deg;--scale:.76}
+.mech-body{position:absolute;z-index:7;inset:18% 8%;width:84%;height:64%;fill:#f4f8fc;stroke:#23547d;stroke-width:2;transform:translateY(17%);visibility:hidden}
+.living-mechanics[data-mechanism=suspension] .mech-strut{--tx:-2%;--ty:-14%;--scale:1.12;--angle:4deg}
+.living-mechanics[data-mechanism=suspension] .mech-wheel{--tx:5%;--ty:2%;--scale:.92}
+.living-mechanics[data-mechanism=brakes] .mech-rotor{--tx:-28%;--ty:-9%;--scale:1.18}
+.living-mechanics[data-mechanism=brakes] .mech-wheel{--tx:12%;--scale:.86}
+.living-mechanics[data-mechanism=alignment] .mech-wheel{--tx:-17%;--ty:-7%;--scale:1.08;--angle:-9deg}
+.living-mechanics[data-mechanism=alignment] .mech-hub{--tx:-18%;--ty:7%;--scale:.86}
+.living-mechanics[data-assembled=true] .mech-strut{--tx:88%;--ty:-9%;--scale:.89;--angle:6deg}
+.living-mechanics[data-assembled=true] .mech-hub{--tx:77%;--ty:1%;--scale:.83}
+.living-mechanics[data-assembled=true] .mech-rotor{--tx:17%;--ty:1%;--scale:.89}
+.living-mechanics[data-assembled=true] .mech-wheel{--tx:-21%;--ty:0%;--scale:1}
+.living-mechanics:is([data-mechanism=air-conditioning],[data-mechanism=body-repair]) :is(.mech-strut,.mech-hub,.mech-rotor,.mech-wheel){--ty:22%;--scale:.4;visibility:hidden}
+.living-mechanics[data-mechanism=air-conditioning] .mech-air{visibility:visible;--tx:0%;--angle:0deg;--scale:1}
+.living-mechanics[data-mechanism=body-repair] .mech-body{visibility:visible;transform:none}
+.mech-caption{display:flex;justify-content:space-between;align-items:center;gap:6px 15px;padding:8px 2px;color:var(--living-ink);min-height:59px}
+.mech-caption p{margin:0;color:#44617a;font-size:10px;letter-spacing:.11em;font-weight:740}.mech-caption strong{font:800 clamp(14px,1.75vw,24px)/1.13 var(--font-display)}
+#assemble{background:#fff;color:#133b5e;border:1px solid #7996b1;border-radius:3px;padding:5px 8px;min-height:44px;font:inherit;font-weight:680;font-size:13px;cursor:pointer;text-align:left;white-space:nowrap}
+.living-conversation{padding-block:clamp(20px,5vw,73px);scroll-margin-top:18px}
+.living-conversation:has(#consultation[hidden]){display:none}
+.living-conversation .abs-living-consult{max-width:890px}
+body:has(.living-workshop) .directions{position:relative;background:#0c2946;color:#edf6fd;padding:clamp(25px,4vw,52px) clamp(13px,3vw,36px);margin-top:24px}
+body:has(.living-workshop) .directions :is(.station-index,.section-link,.service-index){color:#c3d9ee}
+body:has(.living-workshop) .pictograms{border-color:#496b87}
+body:has(.living-workshop) .pictograms a{min-height:64px;color:#fff;background:none;border-color:#496b87}
+body:has(.living-workshop) .pictograms a:hover{background:#203f5b}
+body:has(.living-workshop) .pictograms svg{color:#a6cdec}
+@media(min-width:761px) and (max-width:1050px){.living-grid{gap:16px 31px}.living-grid .offer-copy h1{font-size:clamp(36px,5.25vw,56px)}}
+@media(max-width:760px){
+ .living-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"entry" "graphic" "answer" "proof";padding-block:18px 17px;gap:8px}
+ .living-grid .station-label{margin-bottom:7px}
+ .living-grid .offer-copy h1{font-size:clamp(30px,8.35vw,64px)}
+ .living-grid .offer-summary{margin:12px 0 7px;font-size:clamp(19px,5.2vw,29px)}
+ #living-note{min-height:48px;padding:7px 8px}#living-entry .living-start{gap:2px 9px;margin-top:5px}#living-entry .living-start .button{padding-inline:7px}
+ #living-entry .offer-known{font-size:13px}#living-privacy{margin-top:2px;font-size:11px}
+ .living-chips{margin-top:2px;gap:0 8px}.living-chips button{font-size:12px;min-height:44px}
+ .mech-viewport{aspect-ratio:640/340}
+ .mech-caption{min-height:46px;padding-block:2px}
+ .living-workshop .living-answer{padding:8px 0 8px 11px}
+}
+@media(max-width:350px){.living-chips{gap:0 7px}.living-chips button{font-size:11px}.living-start .button{font-size:13px}.living-start svg{width:13px}.living-grid .offer-copy h1{font-size:clamp(29px,9vw,40px)}}
+@media(prefers-reduced-motion:reduce){.mech-layer,.mech-body,.mech-route{transition:none!important}}
+/* Keep the strut cap visible and leave perceptible air between exploded layers. */
+.mech-strut{--x:10%;--y:20%;--w:19%}
+.mech-hub{--x:29%;--y:17%;--w:18%}.mech-rotor{--x:46%;--y:16%;--w:25%}.mech-wheel{--x:67%;--y:8%;--w:31%}
+.mech-caption button:hover{border-color:#a1202d;color:#a1202d}
+.abs-living-consult .lc-optional-fields summary{min-height:44px;padding:8px 0;color:#19496f;font-weight:680;cursor:pointer}
+.abs-living-consult .lc-optional-fields .lc-fields{margin:0 0 7px}
+@media(max-width:760px){.living-grid[data-has-result]{grid-template-areas:"entry" "answer" "graphic" "proof"}}
+/* Move the disc and wheel to the same apparent axle; the strut stays above and behind it. */
+.living-mechanics[data-assembled=true] .mech-strut{--tx:145%;--ty:-11%;--scale:.88}
+.living-mechanics[data-assembled=true] .mech-hub{--tx:113%;--ty:1%;--scale:.83}
+.living-mechanics[data-assembled=true] .mech-rotor{--tx:14%;--ty:1%;--scale:.89}
+.living-mechanics[data-assembled=true] .mech-wheel{--tx:-60%;--ty:0%;--scale:1}
+.living-mechanics[data-assembled=true] .mech-construction .mech-route:not(.route-assembled){display:none}
+.living-mechanics[data-assembled=true] .mech-construction .route-assembled{display:block;stroke-dashoffset:0}
+.living-mechanics[data-assembled=true] .mech-strut{--ty:2%;--scale:.82}
+@media(max-width:760px){
+ .living-mechanics[data-mechanism=suspension][data-assembled=false] .mech-strut{--ty:0%;--scale:.95;--y:17%}
+ .living-mechanics[data-assembled=true] .mech-strut{--ty:6%;--scale:.81}
+}
+@media(max-width:760px){.living-mechanics[data-mechanism=overview][data-assembled=false] .mech-strut{--y:9%;--scale:.95}}

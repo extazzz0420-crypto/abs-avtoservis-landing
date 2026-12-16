@@ -70,19 +70,19 @@ try {
       if (delay) {
         await requested;
         const preJS = await page.evaluate(()=>{
-          const canSee = id => getComputedStyle(document.getElementById(id)).visibility !== 'hidden' && document.getElementById(id).getClientRects().length > 0;
-          const focusable = ['issue','enquire','ask-assistant'].some(id=>{
+          const canSee = id => {const e=document.getElementById(id);return !e.closest('details:not([open])') && getComputedStyle(e).visibility !== 'hidden' && e.getClientRects().length > 0;};
+          const focusable = ['issue','enquire','ask-assistant','living-note','assemble'].some(id=>{
             const control = document.getElementById(id);
             control.focus();
             return document.activeElement === control;
           });
           return {
-            select:canSee('issue'),enquire:canSee('enquire'),chat:canSee('ask-assistant'),focusable,
+            select:canSee('issue'),enquire:canSee('enquire'),chat:canSee('ask-assistant'),inactive:['issue','enquire','ask-assistant','living-note'].every(id=>document.getElementById(id).disabled),focusable,
             empty:canSee('sheet-empty'),phone:!!document.querySelector('.order-call[href^="tel:"]')?.getClientRects().length,
           };
         });
-        assert.deepEqual({select:preJS.select,enquire:preJS.enquire,chat:preJS.chat,phone:preJS.phone,focusable:preJS.focusable},
-          {select:false,enquire:false,chat:false,phone:true,focusable:false},'before JavaScript, the contact route is phone, not inert actions');
+        assert.deepEqual({select:preJS.select,phone:preJS.phone,inactive:preJS.inactive,focusable:preJS.focusable},
+          {select:false,phone:true,inactive:true,focusable:false},'before JavaScript, the contact route is phone, not disabled actions');
         // Report with CLS below; do not mask the metric regression behind an early assertion.
         measurements.push({width,delay,preJS});
       }
@@ -97,9 +97,10 @@ try {
       console.log(JSON.stringify({width,height,delay,cls,...layout}));
       measurements.push({width,delay,cls});
       assert.equal(layout.viewport,layout.scrollWidth,'the worksheet must not cause horizontal overflow');
+      await page.locator('.question summary').click();
       await page.locator('#issue').selectOption('crooked-steering-wheel');
       await page.locator('.recommend:not([hidden]) [data-price-condition]').filter({hasText:'одна ось, седан'}).waitFor();
-      await page.getByRole('button',{name:'Обсудить запись'}).click();
+      await page.getByRole('button',{name:'Запросить запись'}).click();
       await page.locator('#contact-demo[open]').waitFor();
       await page.keyboard.press('Escape');
       assert.deepEqual(errors,[]);
