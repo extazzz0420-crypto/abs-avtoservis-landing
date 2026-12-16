@@ -10,8 +10,8 @@ import '../../../styles/interior.css';
 const one = getAnchorPrice('alignment');
 const two = getPriceByCode('shod_razval_two_axles_sedan');
 const variants = [
-  { title: 'Седан, одна ось', price: one },
-  { title: 'Седан, две оси', price: two }
+  { title: 'Седан, одна ось', price: one, code: 'shod_razval_one_axle_sedan' },
+  { title: 'Седан, две оси', price: two, code: 'shod_razval_two_axles_sedan' }
 ];
 const title = '3D сход-развал в Волгограде, Ангарский'+(one?' от '+formatRubles(one.amount):'')+' | ABS';
 const description = 'Сравните цены на 3D сход-развал для седана на одну и две оси в ABS, Ангарский микрорайон Волгограда. Когда стоит обсудить проверку геометрии колёс.';
@@ -21,7 +21,7 @@ const description = 'Сравните цены на 3D сход-развал д�
     <section class="manual-blue">
       <div class="shell axle-hero">
         <div>
-          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/services/">Услуги</a> / 3D сход-развал</nav>
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a data-catalog href="/services/">Услуги</a> / 3D сход-развал</nav>
           <h1>3D сход-развал</h1>
           <p>Проверка и регулировка углов установки колёс. Сравните цены для седана.</p>
         </div>
@@ -43,8 +43,8 @@ const description = 'Сравните цены на 3D сход-развал д�
         <div class="axle-pricing">
           <fieldset>
             <legend class="manual-caption">Выберите вариант для сравнения</legend>
-            {variants.map(({title:variant,price},index)=>
-              <label class="axle-option" data-axle={index+1}>
+            {variants.map(({title:variant,price,code},index)=>
+              <label class="axle-option" data-axle={index+1} data-price-code={price ? code : undefined}>
                 <input type="radio" name="axle" value={index+1} checked={index===0}/>
                 <span>{variant}</span><b>{price?'от '+formatRubles(price.amount):'Уточнить'}</b>
               </label>
@@ -75,10 +75,21 @@ const description = 'Сравните цены на 3D сход-развал д�
 </SiteLayout>
 <script>
   import {initDemo} from '../../../lib/contact-demo.ts';
+  import { readSymptom, matchingSymptom, symptomHref, formatPriceContext } from '../../../lib/cro.ts';
+  const carried = matchingSymptom(readSymptom(location.search), 'alignment');
+  document.querySelector<HTMLAnchorElement>('[data-catalog]')!.href = symptomHref('/services/#alignment', carried);
   const trigger=document.querySelector<HTMLButtonElement>('.axle-pricing [data-consult]')!;
   initDemo(trigger,()=>{
     const option=document.querySelector<HTMLInputElement>('.axle-option input:checked')!;
     const label=option.closest('label')!;
-    return {id:'alignment-'+option.value, symptom:label.querySelector('span')!.textContent!,service:'3D сход-развал',price:label.querySelector('b')!.textContent!};
+    const condition = label.querySelector('span')?.textContent;
+    const displayed = label.querySelector('b')?.textContent;
+    return {
+      id:'alignment-'+option.value,
+      symptom: carried?.label ?? '',
+      serviceCode: label.dataset.priceCode,
+      service:'3D сход-развал' + (condition ? ' · '+condition : ''),
+      price: formatPriceContext(displayed === 'Уточнить' ? undefined : displayed, condition)
+    };
   });
 </script>

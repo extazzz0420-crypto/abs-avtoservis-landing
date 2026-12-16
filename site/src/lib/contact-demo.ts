@@ -1,11 +1,21 @@
-import { canContinue, createMock, newId, savedLead, type Chat, type Lead, type Scenario, type Send } from './mock-api.ts';
+import { canContinue, createMock, newId, savedLead, type Lead, type Scenario, type Send } from './mock-api.ts';
 
-type Selection = { id:string; symptom:string; service:string; price?:string };
+import { getPriceByCode } from '../data/services.ts';
+import { createStageContact, isStageOrigin, stageTelegram, type StageChat } from './contact-api.ts';
+const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
+const testBot = import.meta.env.PUBLIC_ABS_STAGE_TELEGRAM_BOT as string | undefined;
+const testBotConfigured = /^[A-Za-z][A-Za-z0-9_]{3,30}bot$/i.test(testBot ?? '');
+const pagePath = () => location.pathname.slice(0,300);
+type StageLead = Lead & {wish_time?:string;service_code?:string;page:string};
+type StageSend = Send & {page:string};
+
+type Selection = { id:string; symptom:string; service:string; price?:string; serviceCode?:string };
 const dialogs = new WeakMap<HTMLDialogElement,ReturnType<typeof controller>>();
 
 export function initDemo(trigger:HTMLButtonElement, selection:()=>Selection) {
   const panel = document.querySelector<HTMLDialogElement>('#contact-demo');
-  if (!trigger || !panel) return;
+  // A staging bundle accidentally served anywhere else cannot submit or fall back.
+  if (!trigger || !panel || (stage && !isStageOrigin(location.origin))) return;
   if (!dialogs.has(panel)) dialogs.set(panel,controller(panel));
   trigger.hidden = false;
   trigger.onclick = () => dialogs.get(panel)!(selection(),trigger.dataset.mode === 'chat');
@@ -19,32 +29,65 @@ function controller(panel:HTMLDialogElement) {
   const send = el<HTMLButtonElement>('#send-lead');
   const ask = el<HTMLButtonElement>('#ask');
   const telegram = el<HTMLButtonElement>('#telegram');
+  const external = el<HTMLAnchorElement>('#open-stage-telegram');
+  const handoffForm = el<HTMLFormElement>('#handoff-confirm');
+  const handoffCode = el<HTMLInputElement>('#handoff-code');
   const receipt = el('#receipt');
   const waiting = el('#waiting');
+  const pollNotice = el('#poll-notice');
   const log = el('#conversation');
   const continuation = el('#continuation');
   const loss = el<HTMLInputElement>('#chat-loss');
   const requests = createMock();
-  const qa = new URLSearchParams(location.search).get('qa') === '1';
-  const names = { user:'Вы',bot:'AI-помощник · пример',staff:'Администратор · пример' };
+  const transport = stage ? createStageContact() : null;
+  const qa = !stage && new URLSearchParams(location.search).get('qa') === '1';
+  const names = stage
+    ? { user:'Вы',bot:'Ответ стенда',staff:'Сотрудник · тест' }
+    : { user:'Вы',bot:'AI-помощник · пример',staff:'Администратор · пример' };
   let mock = createMock();
   let selected: Selection;
-  let attempt: Lead | undefined;
+  let attempt: StageLead | undefined;
   let leadUrl: string | null = null;
   let linkedUrl: string | undefined;
-  let chat: Chat | undefined;
-  let pendingMessage: Send | undefined;
+  let chat: StageChat | undefined;
+  let pendingMessage: StageSend | undefined;
   let after = 0;
   let timer: number | undefined;
   let cooldown: number | undefined;
   let chatting = false;
   let busy = false;
+  let outbound = '';
+  let transferring = false;
+  let chatSending = false;
+  let chatCooldown:number | undefined;
+  let pollRequest:AbortController | undefined;
+  let pollDelay = 5000;
+  let chatGeneration = 0;
 
   function channels() {
     const chatUrl = chat?.continue.telegram_url;
-    telegram.hidden = chatting ? !chat?.ask_channel || chat.linked || !canContinue(chatUrl,'chat',chat.chat_token) : !canContinue(leadUrl,'lead');
-    telegram.disabled = chatting && chat?.channel_choice === 'telegram';
-    telegram.textContent = chatting ? 'Продолжить в Telegram · демо' : 'Показать запрос в Telegram · демо';
+    if (stage) {
+      // Only a verified stage-bot URL is exposed; no environment can fall back to another bot.
+      const leadLink = stageTelegram(leadUrl,testBot,'lead');
+      const pending = chat?.handoff_stage === 'pending' && !chat.linked;
+      const canPrepare = testBotConfigured && chat?.ask_channel && !chat.linked
+        && (chat.handoff_stage === 'none' || (chat.handoff_stage === 'issued' && !outbound));
+      telegram.hidden = !chatting || !canPrepare;
+      telegram.disabled = transferring;
+      telegram.textContent = 'Подготовить переход в тестовый Telegram';
+      const link = chatting ? (chat?.handoff_stage === 'issued' ? outbound : '') : leadLink;
+      external.hidden = !link;
+      if (link) external.href = link;
+      else external.removeAttribute('href');
+      handoffForm.hidden = !chatting || !pending;
+      if (handoffForm.hidden) handoffCode.value = '';
+      handoffCode.disabled = transferring;
+      handoffForm.querySelector('button')!.disabled = transferring;
+    } else {
+      telegram.hidden = chatting ? !chat?.ask_channel || chat.linked || !canContinue(chatUrl,'chat',chat.chat_token) : !canContinue(leadUrl,'lead');
+      telegram.disabled = chatting && chat?.channel_choice === 'telegram';
+      telegram.textContent = chatting ? 'Продолжить в Telegram · демо' : 'Показать запрос в Telegram · демо';
+    }
     el('.demo-tests').hidden = !qa || (chatting ? !!chat : !!leadUrl);
     el('#loss-option').hidden = !chatting;
     scenario.hidden = chatting;
@@ -79,7 +122,12 @@ function controller(panel:HTMLDialogElement) {
     el('#demo-heading').textContent = 'Telegram · пример';
     continuation.textContent = '';
   }
-  function update(data:Chat) {
+  function update(data:StageChat) {
+    if (stage && chat && chat.handoff_stage !== data.handoff_stage) {
+      outbound = data.handoff_stage === 'issued' ? outbound : '';
+      if (chatting && data.handoff_stage === 'pending') continuation.textContent = 'Введите код, полученный в тестовом боте.';
+      if (chatting && data.handoff_stage === 'none') continuation.textContent = '';
+    }
     chat = data;
     for (const msg of data.messages) {
       if (msg.id <= after) continue;
@@ -90,28 +138,62 @@ function controller(panel:HTMLDialogElement) {
       ask.disabled = false;
     }
     after = Math.max(after,data.last_id ?? 0);
-    ask.hidden = data.operator || data.linked || data.channel_choice === 'telegram';
-    if (data.linked) renderTransfer();
+    ask.hidden = data.operator || data.linked || (!stage && data.channel_choice === 'telegram');
+    if (data.linked && !stage) renderTransfer();
+    if (data.linked && stage && chatting) {
+      waiting.textContent = 'Стенд подтвердил переход. Дальше диалог ведётся в тестовом Telegram.';
+      continuation.textContent = '';
+    }
     channels();
   }
   function schedule() {
     clearTimeout(timer);
-    if (!chat || chat.linked || !panel.open || !chatting || document.hidden) return;
-    // The local fixture has no external updates; poll only while waiting for a reply.
-    if (!ask.disabled && !linkedUrl) return;
-    timer = window.setTimeout(() => {
+    if (!chat || chat.linked || !panel.open || !chatting || document.hidden) {
+      pollRequest?.abort();
+      return;
+    }
+    if (chatSending || transferring || pollRequest || (!stage && !ask.disabled && !linkedUrl)) return;
+    timer = window.setTimeout(async () => {
       if (!chat || !panel.open || !chatting || document.hidden) return;
-      const reply = mock.updates({chat_token:chat.chat_token,after});
-      if (reply.body.ok) update(reply.body);
-      else if (reply.status === 404) {
-        resetChat();
-        waiting.textContent = 'Диалог закрыт. Можно начать новый.';
+      const ctrl = new AbortController();
+      const generation = chatGeneration;
+      pollRequest = ctrl;
+      try {
+        const input = {chat_token:chat.chat_token,after};
+        const reply = transport ? await transport.updates(input,ctrl.signal) : mock.updates(input);
+        if (ctrl.signal.aborted || generation!==chatGeneration) return;
+        if (reply.body.ok) {
+          pollDelay = 5000;
+          pollNotice.textContent = '';
+          update(reply.body);
+        } else if (reply.status === 404 && reply.body.error === 'chat_not_found') {
+          resetChat();
+          waiting.textContent = 'Диалог закрыт. Можно начать новый.';
+        } else {
+          pollDelay = reply.body.retry_after ? reply.body.retry_after*1000 : 15000;
+          if (!pollNotice.textContent) pollNotice.textContent = 'Пока не удалось обновить диалог.';
+        }
+      } catch {
+        if (!ctrl.signal.aborted) {
+          pollDelay = 15000;
+          if (!pollNotice.textContent) pollNotice.textContent = 'Связь со стендом прервалась. Ждём восстановления.';
+        }
+      } finally {
+        if (pollRequest === ctrl) pollRequest = undefined;
+        schedule();
       }
-      schedule();
-    },650);
+    },stage ? pollDelay : 650);
   }
   function resetChat() {
     mock = createMock(selected?.id);
+    chatGeneration++;
+    pollRequest?.abort();
+    pollRequest = undefined;
+    outbound = '';
+    transferring = chatSending = false;
+    pollDelay = 5000;
+    pollNotice.textContent = '';
+    clearTimeout(chatCooldown);
     clearTimeout(timer);
     chat = linkedUrl = pendingMessage = undefined;
     loss.checked = false;
@@ -128,7 +210,10 @@ function controller(panel:HTMLDialogElement) {
     el('#request-view').hidden = open;
     el('#demo-heading').textContent = open ? 'Консультация' : 'Запрос на запись';
     continuation.textContent = '';
-    if (open && chat?.linked) renderTransfer();
+    if (open && chat?.linked) {
+      if (stage) waiting.textContent = 'Стенд подтвердил переход. Дальше диалог ведётся в тестовом Telegram.';
+      else renderTransfer();
+    }
     if (open && !chat && !pendingMessage) {
       waiting.textContent = 'Пример вопроса: «'+question()+'»';
     }
@@ -138,7 +223,7 @@ function controller(panel:HTMLDialogElement) {
     schedule();
   }
   function question() {
-    if (location.pathname.startsWith('/services/')) {
+    if (location.pathname.startsWith('/services/') || !selected.symptom) {
       return 'Что нужно уточнить перед визитом? '+[selected.symptom,selected.service].filter(Boolean).join(' · ');
     }
     return selected.symptom && selected.symptom !== selected.service
@@ -155,9 +240,11 @@ function controller(panel:HTMLDialogElement) {
     if (!consent.checked || busy || send.disabled) return;
     busy = send.disabled = scenario.disabled = consent.disabled = visit.disabled = true;
     attempt ??= {
-      client_request_id:newId(),kind:'booking',phone:'+70000000000',service:selected.service,
-      comment:[selected.symptom,visit.value && 'Время: '+visit.value].filter(Boolean).join('. '),
-      website:'',consent:{pd:true,text_version:'synthetic-demo'}
+      client_request_id:newId(),kind:'booking',phone:stage?'+79990000001':'+70000000000',service:selected.service.slice(0,120),
+      comment:stage ? selected.symptom.slice(0,1000) : [selected.symptom,visit.value && 'Время: '+visit.value].filter(Boolean).join('. '),
+      ...(stage && visit.value ? {wish_time:visit.value} : {}),
+      ...(stage && selected.serviceCode && getPriceByCode(selected.serviceCode) ? {service_code:selected.serviceCode} : {}),
+      page:pagePath(), website:'',consent:{pd:true,text_version:'synthetic-demo'}
     };
     const current = attempt;
     receipt.textContent = 'Проверяем запрос…';
@@ -165,18 +252,21 @@ function controller(panel:HTMLDialogElement) {
     if (current !== attempt) return;
     let retry = 0;
     try {
-      const reply = requests.lead(current, scenario.value as Scenario);
+      const reply = transport ? await transport.lead(current) : requests.lead(current, scenario.value as Scenario);
+      if (current !== attempt) return;
       const saved = savedLead(reply);
       if (saved) {
         el('#request-form').hidden = true;
         leadUrl = saved.messenger?.telegram_url ?? null;
-        receipt.textContent = saved.status === 'duplicate'
-          ? 'Тестовый запрос '+saved.lead_no+' уже создан. Дубликата нет.'
+        receipt.textContent = stage
+          ? 'Стенд вернул номер '+saved.lead_no+(saved.status === 'duplicate' ? ' для прежнего запроса. Дубликата нет.' : '. Это не запись в сервис.')
+          : saved.status === 'duplicate' ? 'Тестовый запрос '+saved.lead_no+' уже создан. Дубликата нет.'
           : 'Тестовый запрос '+saved.lead_no+' создан только в этом окне.';
         channels();
         if (panel.open && !chatting) receipt.focus();
       } else if (reply.status === 422) {
-        receipt.textContent = 'Номер не прошёл проверку. Выберите обычный сценарий и повторите.';
+        receipt.textContent = stage ? 'Стенд не принял тестовые данные. Запрос не подтверждён.'
+          : 'Номер не прошёл проверку. Выберите обычный сценарий и повторите.';
       } else if (reply.status === 429 && !reply.body.ok) {
         retry = reply.body.retry_after ?? 5;
         receipt.textContent = 'Слишком много попыток. Повторите через '+retry+' с.';
@@ -184,6 +274,7 @@ function controller(panel:HTMLDialogElement) {
         receipt.textContent = reply.status === 502 ? 'Сервис недоступен. Приём не подтверждён.' : 'Нет номера запроса. Приём не подтверждён.';
       }
     } catch {
+      if (current !== attempt) return;
       receipt.textContent = 'Ответ не пришёл. Повторите запрос, чтобы проверить его статус.';
     }
     busy = scenario.disabled = consent.disabled = false;
@@ -195,26 +286,52 @@ function controller(panel:HTMLDialogElement) {
       receipt.textContent = 'Теперь можно повторить запрос.';
     },retry*1000);
   };
-  ask.onclick = () => {
-    if (ask.disabled || ask.hidden) return;
+  ask.onclick = async () => {
+    if (ask.disabled || ask.hidden || transferring || chatSending) return;
     const message = chat ? 'Позовите администратора' : question();
-    pendingMessage ??= {message,client_message_id:newId(),consent_version:'synthetic-demo',
+    pendingMessage ??= {message:message.slice(0,1000),client_message_id:newId(),consent_version:'synthetic-demo',page:pagePath(),
       ...(chat ? { chat_token: chat.chat_token } : {})};
-    const response = mock.chat(pendingMessage);
-    if (!response.body.ok || loss.checked) {
-      loss.checked = false;
+    const current = pendingMessage;
+    chatSending = ask.disabled = true;
+    clearTimeout(timer);
+    pollRequest?.abort();
+    try {
+      const result = transport ? await transport.chat(current) : mock.chat(current);
+      if (current !== pendingMessage) return;
+      if (!result.body.ok || loss.checked) {
+        loss.checked = false;
+        waiting.textContent = 'Ответ не получен. Повторите отправку без дубликата.';
+        ask.textContent = 'Повторить отправку';
+        if (!result.body.ok && result.status===429) {
+          const wait = result.body.retry_after ?? 5;
+          waiting.textContent = 'Стенд ограничил частоту сообщений. Повторите через '+wait+' с.';
+          chatCooldown=window.setTimeout(()=>{ask.disabled=false;},wait*1000);
+        } else ask.disabled = false;
+        return;
+      }
+      pendingMessage = undefined;
+      bubble('user',current.message);
+      waiting.textContent = chat ? 'Ожидаем ответ сотрудника…' : (stage ? 'Ожидаем ответ стенда…' : 'Готовим пример ответа…');
+      update(result.body);
+    } catch {
+      if (current !== pendingMessage) return;
+      ask.disabled = false;
       waiting.textContent = 'Ответ не получен. Повторите отправку без дубликата.';
       ask.textContent = 'Повторить отправку';
+    } finally {
+      if (current===pendingMessage || !pendingMessage) {
+        chatSending=false;
+        schedule();
+      }
+    }
+  };
+  telegram.onclick = async () => {
+    if (transport) {
+      if (!chat?.ask_channel || chat.linked || !chatting || !testBotConfigured || transferring
+          || (chat.handoff_stage !== 'none' && (chat.handoff_stage !== 'issued' || !!outbound))) return;
+      await handoff();
       return;
     }
-    pendingMessage = undefined;
-    bubble('user',message);
-    waiting.textContent = chat ? 'Подключаем администратора…' : 'Готовим пример ответа…';
-    ask.disabled = true;
-    update(response.body);
-    schedule();
-  };
-  telegram.onclick = () => {
     if (!chatting) {
       if (!leadUrl || !canContinue(leadUrl,'lead')) return;
       const preview = requests.bookingPreview(leadUrl);
@@ -237,6 +354,54 @@ function controller(panel:HTMLDialogElement) {
         schedule();
       }
     }
+  };
+
+  async function handoff(code?:string) {
+    if (!transport || !chat || chat.linked || !chatting || transferring || chatSending) return;
+    const snapshot = chatGeneration;
+    transferring = true;
+    clearTimeout(timer);
+    pollRequest?.abort();
+    channels();
+    try {
+      const res = await transport.handoff(chat.chat_token,code);
+      if (snapshot!==chatGeneration) return;
+      if (!res.body.ok) {
+        continuation.textContent = code===undefined
+          ? 'Ссылка пока недоступна. Попробуйте ещё раз через несколько секунд.'
+          : 'Стенд не подтвердил переход. Проверьте полученный код.';
+        return;
+      }
+      if (code===undefined) {
+        outbound = stageTelegram(res.body.continue.telegram_url,testBot,'handoff') ?? '';
+        if (!outbound || res.body.handoff_stage!=='issued') {
+          outbound='';
+          continuation.textContent = 'Ссылка на тестового бота не подтверждена. Внешний переход отключён.';
+          return;
+        }
+      }
+      update(res.body);
+      if (code===undefined && chatting) {
+        continuation.textContent = 'Откройте тестового бота и нажмите «Старт», чтобы получить код.';
+        if (panel.open && !external.hidden) external.focus();
+      } else if (!res.body.linked) {
+        continuation.textContent = 'Переход пока не подтверждён.';
+      } else if (chatting && panel.open) waiting.focus();
+    } catch {
+      if (snapshot===chatGeneration) continuation.textContent = 'Нет связи со стендом. Переход не подтверждён.';
+    } finally {
+      if (snapshot===chatGeneration) {
+        transferring=false;
+        channels();
+        schedule();
+      }
+    }
+  }
+  handoffForm.onsubmit = (e) => {
+    e.preventDefault();
+    const code = handoffCode.value;
+    handoffCode.value = '';
+    if (chat?.handoff_stage==='pending' && /^[0-9]{6}$/.test(code)) void handoff(code);
   };
 
   return (next:Selection,openChat:boolean) => {

@@ -1,5 +1,6 @@
 ---
 import LineIcon from './LineIcon.astro';
+const stage = import.meta.env.PUBLIC_ABS_CONTACT_MODE === 'stage';
 ---
 <dialog id="contact-demo" aria-labelledby="demo-heading" aria-describedby="demo-notice">
   <div class="demo-header">
@@ -7,7 +8,7 @@ import LineIcon from './LineIcon.astro';
       <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
     </button></form>
     <h2 id="demo-heading">Запрос на запись</h2>
-    <p id="demo-notice">Демо. Ничего не отправляем в сервис или мессенджеры.</p>
+    <p id="demo-notice">{stage ? 'Изолированный стенд. Используются только тестовые данные.' : 'Демо. Ничего не отправляем в сервис или мессенджеры.'}</p>
   </div>
   <div class="demo-body">
     <div class="selected-work">
@@ -16,7 +17,7 @@ import LineIcon from './LineIcon.astro';
     </div>
     <section id="request-view">
       <div id="request-form">
-        <p class="demo-phone">Телефон для примера <strong>+7 000 000-00-00</strong></p>
+        <p class="demo-phone">Телефон для примера <strong>{stage ? '+7 999 000-00-01' : '+7 000 000-00-00'}</strong></p>
         <label for="visit-time">Когда вам удобно приехать?</label>
         <select id="visit-time">
           <option value="">Уточнить по телефону</option>
@@ -26,20 +27,29 @@ import LineIcon from './LineIcon.astro';
         <button class="demo-action" id="send-lead" disabled>Отправить тестовый запрос</button>
       </div>
       <p role="status" id="receipt" tabindex="-1"></p>
-      <p class="demo-helper">Чтобы согласовать время, позвоните в сервис.</p>
+      <p class="demo-helper">{stage ? 'Тестовый запрос не бронирует время и не поступает в автосервис.' : 'Чтобы согласовать время, позвоните в сервис.'}</p>
       <button class="demo-link" id="open-chat">Сначала задать вопрос</button>
     </section>
     <section id="chat-view" hidden>
       <div role="log" aria-label="История тестового диалога" id="conversation" tabindex="0"></div>
-      <p role="status" id="waiting"></p>
+      <p role="status" id="waiting" tabindex="-1"></p>
+      <p class="demo-helper" role="status" id="poll-notice"></p>
       <button class="demo-action" id="ask">Спросить об услуге</button>
       <button class="demo-link" id="back-request">Перейти к запросу</button>
     </section>
     <div class="channels">
       <button class="demo-link" id="telegram" hidden>Telegram</button>
       <span>MAX · Пока недоступен</span>
-      <a href="tel:+79370854888"><LineIcon name="phone" size={18} />Позвонить в сервис</a>
+      {!stage && <a href="tel:+79370854888"><LineIcon name="phone" size={18} />Позвонить в сервис</a>}
     </div>
+    <a id="open-stage-telegram" hidden target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть тестового бота</a>
+    <form id="handoff-confirm" hidden>
+      <label for="handoff-code">Одноразовый код из тестового бота</label>
+      <div>
+        <input id="handoff-code" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="off" required />
+        <button class="demo-action" type="submit">Подтвердить</button>
+      </div>
+    </form>
     <div role="status" id="continuation" tabindex="-1"></div>
     <details class="demo-tests" hidden>
       <summary>Сценарии проверки</summary>
@@ -89,6 +99,10 @@ import LineIcon from './LineIcon.astro';
   .channels { border-top:1px solid var(--line); margin-top:6px; padding-top:8px; display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:3px 8px; }
   .channels span { padding:6px 8px; border-radius:5px; font-size:13px; }
   .channels a { font-size:14px; display:flex; align-items:center; min-height:44px; gap:7px; font-weight:600; text-decoration:none; color:var(--blue-800); }
+  #open-stage-telegram { display:flex; align-items:center; justify-content:center; min-height:44px; margin-block:8px; padding:6px; border-radius:7px; color:var(--blue-900); background:#e7f3ff; font-weight:700; }
+  #handoff-confirm { margin-block:8px; }
+  #handoff-confirm > div { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items:center; gap:8px; margin-top:5px; }
+  #handoff-code { width:100%; min-height:46px; padding:6px 10px; font:inherit; font-size:16px; border:1px solid #7990ad; border-radius:7px; }
   #telegram { flex-basis:100%; border-radius:7px; background:#e7f3ff; }
   .demo-link { text-decoration:underline; text-underline-offset:3px; }
   #conversation,#continuation { white-space:pre-line; overflow-wrap:anywhere; }

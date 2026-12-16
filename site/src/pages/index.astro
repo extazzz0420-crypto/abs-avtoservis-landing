@@ -24,15 +24,18 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
         <p class="station-label"><span></span>Волгоград · ул. Полоненко, 15Б</p>
         <h1 id="offer">Автосервис <span>в&nbsp;Ангарском</span></h1>
         <p class="offer-summary">Стук, шум или пора на ТО? Подскажем, с чего начать и сколько это может стоить.</p>
-        <a class="button button-red find-service" href="#sheet">Подобрать услугу <LineIcon name="arrow" size={22}/></a>
+        <div class="offer-actions">
+          <a class="button button-red find-service" href="#sheet">Подобрать услугу <LineIcon name="arrow" size={22}/></a>
+          <a class="offer-known" href="/services/">Услуги и цены</a>
+        </div>
       </div>
       <div class="vehicle-plate">
         <div class="plate-head"><span>01 / КАРТА АВТОМОБИЛЯ</span><span>6 ЗОН</span></div>
         <div class="vehicle" role="group" aria-label="Схема автомобиля. Выберите узел для подбора услуги">
           <img src={sedan.src} srcset={small.src+' 720w, '+sedan.src+' 1440w'} sizes="(max-width: 760px) 86vw, (max-width: 1440px) 48vw, 680px"
             width="1440" height="480" fetchpriority="high" alt="Схема легкового автомобиля, вид сбоку" />
-          {choices.map(({ node, part, id, result }, index) => (
-            <a class:list={['leader',node]} data-part={id} href={result.href} aria-controls="issue" aria-current={index===0 ? 'true' : undefined}>
+          {choices.map(({ node, part, id, result }) => (
+            <a class:list={['leader',node]} data-part={id} href={result.href} aria-controls="issue">
               <span>{part}</span><i aria-hidden="true"></i>
             </a>
           ))}
@@ -53,27 +56,29 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           <p class="station-index">01 / ПОДБОР УСЛУГИ</p>
           <h2 id="sheet-title">Лист диагностики</h2>
         </div>
-        <p>От симптома к первой проверке.</p>
+        <p class="sheet-subtitle">От симптома к первой проверке.</p>
       </div>
       <div class="sheet-grid">
         <div class="question" data-stage="symptom">
           <label for="issue"><span class="stage-num">01</span> Что заметили?</label>
           <select id="issue" hidden>
+            <option value="">Не выбрано</option>
             {choices.map(({ id,label }) => <option value={id}>{label}</option>)}
           </select>
-          <a class="sheet-picker" href="/podbor-uslugi/">Все симптомы <span aria-hidden="true">↗</span></a>
+          <a class="sheet-picker" href="/podbor-uslugi/">Подробнее о симптомах <span aria-hidden="true">↗</span></a>
         </div>
         <div class="worksheet-result" data-stage="service">
           <p class="stage-label"><span class="stage-num">02</span> С чего начать</p>
           <div class="outcome" aria-live="polite" aria-atomic="true">
-            {choices.map(({ id,node,part,result }, index) => (
-              <div class="recommend" data-choice={id} hidden={index!==0}>
+            <p id="sheet-empty" class="sheet-empty" hidden>Выберите симптом, чтобы увидеть подходящую проверку и ориентир цены.</p>
+            {choices.map(({ id,node,part,result }) => (
+              <div class="recommend" data-choice={id} data-base-href={result.href} hidden>
                 <LineIcon name={node} size={38} />
                 <div>
                   <span class="result-part">{part}</span>
                   <a href={result.href}><strong>{result.serviceTitle}</strong></a>
                   {result.price ? <b>от {formatRubles(result.price)}</b> : <small>Цену уточните по телефону</small>}
-                  {result.priceNote && <small>{result.priceNote}</small>}
+                  {result.priceNote && <small data-price-condition>{result.priceNote}</small>}
                 </div>
               </div>
             ))}
@@ -124,7 +129,7 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
           </a>
         ))}
       </div>
-      <p class="price-note">Цены на 13.12.2026. Итог зависит от автомобиля и объёма работ.</p>
+      <p class="price-note">Цены на 13.12.2026. Итог зависит от автомобиля и объёма работ. <a href="/services/">Смотреть весь прайс</a>.</p>
     </div>
   </section>
 
@@ -148,13 +153,19 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
 </SiteLayout>
 <script>
   import { initDemo } from '../lib/contact-demo.ts';
+  import { findSymptom, readSymptom, symptomHref, formatPriceContext, exactSymptomServiceCode } from '../lib/cro.ts';
   const select = document.querySelector<HTMLSelectElement>('#issue')!;
+  const picker = document.querySelector<HTMLAnchorElement>('.sheet-picker')!;
+  const empty = document.querySelector<HTMLElement>('#sheet-empty')!;
   const enquire = document.querySelector<HTMLButtonElement>('#enquire')!;
   const parts = document.querySelectorAll<HTMLAnchorElement>('[data-part]');
   const choices = document.querySelectorAll<HTMLElement>('[data-choice]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   function choose(id: string) {
-    select.value = id;
+    const symptom = findSymptom(id);
+    select.value = symptom?.id ?? '';
+    picker.href = symptomHref('/podbor-uslugi/', symptom);
+    empty.hidden = !!symptom;
     parts.forEach(part => {
       if (part.dataset.part === id) part.setAttribute('aria-current','true');
       else part.removeAttribute('aria-current');
@@ -167,14 +178,18 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     }
     choices.forEach(link => {
       link.hidden = link.dataset.choice !== id;
+      if (!link.hidden) {
+        link.querySelector<HTMLAnchorElement>('a')!.href = symptomHref(link.dataset.baseHref!, symptom);
+      }
       if (!link.hidden && !reduced.matches) {
         link.animate([{ opacity: .6, transform: 'translateX(-8px)' },{ opacity: 1, transform: 'none' }], { duration: 180, easing: 'ease-out' });
       }
     });
   }
   select.hidden = false;
+  choose(readSymptom(location.search)?.id ?? '');
   window.addEventListener('pageshow', () => {
-    if (select.value !== document.querySelector<HTMLElement>('[data-part][aria-current]')?.dataset.part) choose(select.value);
+    if (select.value !== (document.querySelector<HTMLElement>('[data-part][aria-current]')?.dataset.part ?? '')) choose(select.value);
   });
   select.addEventListener('change', () => choose(select.value));
   parts.forEach(part => part.addEventListener('click', event => {
@@ -191,11 +206,17 @@ const examples = ['alignment','tires','air-conditioning'].map(id => services.fin
     select.focus({preventScroll:true});
     select.scrollIntoView({block:'center'});
   });
-  const selection = () => ({
-    id: select.value, symptom: select.selectedOptions[0].text,
-    service: document.querySelector('.recommend:not([hidden]) strong')!.textContent!,
-    price: document.querySelector('.recommend:not([hidden]) b')?.textContent ?? undefined
-  });
+  const selection = () => {
+    const symptom = findSymptom(select.value);
+    const result = document.querySelector('.recommend:not([hidden])');
+    return {
+      id: symptom?.id ?? 'general',
+      symptom: symptom?.label ?? '',
+      serviceCode: exactSymptomServiceCode(symptom),
+      service: result?.querySelector('strong')?.textContent ?? 'Консультация по автомобилю',
+      price: formatPriceContext(result?.querySelector('b')?.textContent, result?.querySelector('[data-price-condition]')?.textContent)
+    };
+  };
   initDemo(enquire, selection);
   initDemo(document.querySelector<HTMLButtonElement>('#ask-assistant')!, selection);
 </script>
