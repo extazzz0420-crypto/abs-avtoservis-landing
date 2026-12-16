@@ -156,7 +156,7 @@ body:has(.workshop) .shell { width: min(1312px, calc(100% - 112px)); }
 .bodywork > div { max-width:32ch; position:relative; }
 @media(max-width:480px) { .bodywork-image { width:48%; opacity:.59; } .bodywork > div { max-width:25ch; } }
 .leader i { pointer-events:auto; }
-.leader i::after { content:''; position:absolute; inset:-7px; border-radius:50%; }
+.leader i::after { content:''; position:absolute; inset:-9px; border-radius:50%; }
 @media (max-width: 760px) {
   .intro { padding-block:17px 11px; gap:15px; }
   .station-label { margin-bottom:10px; }
@@ -170,6 +170,18 @@ body:has(.workshop) .shell { width: min(1312px, calc(100% - 112px)); }
   .sheet-picker { min-height:32px; }
 }
 .online-demo-mark { font-size:11px; font-weight:600; color:#486684; margin-left:auto; }
+.offer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:5px 16px; }
+.offer-known { color:#e4f0ff; font-weight:650; min-height:44px; display:inline-flex; align-items:center; text-underline-offset:3px; }
+.sheet-empty { margin:0; color:var(--muted); }
+.price-note a { color:inherit; font-weight:650; }
 @media (max-width:760px) {
   .pictograms a:last-child { grid-column:1/-1; }
+  .sheet-subtitle { display:none; }
+  .worksheet .station-index { display:none; }
+  .offer-actions { gap:3px 12px; }
+  .offer-known { font-size:13px; }
+  .vehicle { margin-block:23px 27px; }
+  .leader.brakes { --run:16cqw; }
+  .leader.alignment { --run:-3cqw; }
+  .leader.tires { --run:-6cqw; --target:31.8cqw; }
 }

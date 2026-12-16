@@ -2,7 +2,7 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import ContactDemo from '../../components/ContactDemo.astro';
 import LineIcon from '../../components/LineIcon.astro';
-import { services, formatRubles } from '../../data/services.ts';
+import { services, formatRubles, getPriceByCode } from '../../data/services.ts';
 import prices from '../../../data/official-prices.json';
 import sedan from '../../../assets/illustrations/sedan-small.webp';
 import '../../styles/interior.css';
@@ -55,25 +55,26 @@ const getGroup = (code:string) => {
                       <b>от {formatRubles(item.price)}</b>
                       <button type="button" class="manual-next" hidden data-mode="chat" data-consult={service.title}
                         data-job={item.title+(item.note ? ' · '+item.note : '')}
-                        data-price={'от '+formatRubles(item.price)}
+                        data-price={'от '+formatRubles(item.price)} data-price-code={getPriceByCode(item.code) ? item.code : undefined}
                         aria-haspopup="dialog" aria-label={'Обсудить · демо: '+item.title+(item.note ? ', '+item.note : '')} >
                         <span>Обсудить · демо</span><LineIcon name="arrow" size={18}/>
                       </button>
                     </li>
                   )}
                 </ul>
-                {service.id==='alignment' && <a class="manual-more" href={service.href}>Как выбрать число осей <LineIcon name="arrow" size={18}/></a>}
+                {service.id==='alignment' && <a class="manual-more" data-alignment-route href={service.href}>Как выбрать число осей <LineIcon name="arrow" size={18}/></a>}
               </details>
             )
           })}
         </div>
-        <button id="clear-search" class="manual-more" hidden>Сбросить поиск</button>
+        <p id="search-help" class="manual-note" hidden>Ищете по признаку неисправности? <a href="/podbor-uslugi/">Подобрать по симптому</a>.</p>
+        <button id="clear-search" class="manual-more" type="button" hidden>Сбросить поиск</button>
       </section>
       <aside class="catalog-guide">
         <p class="manual-caption">Не знаете название работы?</p>
         <h2>Начните с&nbsp;симптома</h2>
         <p>Стук на неровностях или шум при торможении? Подскажем, что обсудить с мастером.</p>
-        <a class="manual-more" href="/podbor-uslugi/">Подобрать услугу <LineIcon name="arrow" size={20}/></a>
+        <a class="manual-more" data-picker-route href="/podbor-uslugi/">Подобрать услугу <LineIcon name="arrow" size={20}/></a>
         <hr/>
         <p>Цены на 13.12.2026 ориентировочные. Стоимость зависит от автомобиля и объёма работ. Дополнительные работы только с вашего согласия.</p>
         <a class="manual-more" href="tel:+79370854888"><LineIcon name="phone" size={18}/>+7 937 085-48-88</a>
@@ -84,16 +85,22 @@ const getGroup = (code:string) => {
 </SiteLayout>
 <script>
   import { initDemo } from '../../lib/contact-demo.ts';
+  import { readSymptom, matchingSymptom, symptomHref, matchesPriceQuery, formatPriceContext } from '../../lib/cro.ts';
   const groups = [...document.querySelectorAll<HTMLDetailsElement>('.work-group')];
+  const carried = readSymptom(location.search);
+  const alignment = document.querySelector<HTMLAnchorElement>('[data-alignment-route]')!;
+  alignment.href = symptomHref('/services/3d-shod-razval/', matchingSymptom(carried, 'alignment'));
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-picker-route], #search-help a')) {
+    link.href = symptomHref('/podbor-uslugi/', carried);
+  }
   const search = document.querySelector<HTMLInputElement>('#price-search')!;
   const found = document.querySelector<HTMLElement>('#found')!;
   const total = found.textContent!;
   const clear = document.querySelector<HTMLButtonElement>('#clear-search')!;
-  const norm = (value:string) => value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+  const fallback = document.querySelector<HTMLElement>('#search-help')!;
   search.closest('label')!.hidden = false;
   function refresh() {
-    const query = norm(search.value);
-    const terms = query.split(/\s+/).map(word => word.length>4 ? word.replace(/[аояиыую]$/, '') : word);
+    const query = search.value.trim();
     const target = groups.find(group => '#'+group.id===location.hash);
     let count = 0;
     for (const group of groups) {
@@ -101,8 +108,7 @@ const getGroup = (code:string) => {
       let matches = 0;
       for(const row of group.querySelectorAll<HTMLElement>('[data-work]')){
         const work = row.querySelector<HTMLButtonElement>('[data-job]')!;
-        const text = norm(title+' '+work.dataset.job);
-        row.hidden = !terms.every(word => text.includes(word));
+        row.hidden = !matchesPriceQuery(query, group.id, title+' '+work.dataset.job);
         if(!row.hidden) matches++;
       }
       group.hidden = matches===0;
@@ -110,6 +116,7 @@ const getGroup = (code:string) => {
       count += matches;
     }
     clear.hidden = !query;
+    fallback.hidden = !query || count > 0;
     found.textContent = !query ? total : count ? 'Найдено работ: '+count : 'Ничего не нашли. Попробуйте другое название или позвоните.';
   }
   function followHash(){
@@ -123,11 +130,16 @@ const getGroup = (code:string) => {
   if(location.hash) followHash();
   else refresh();
   for(const button of document.querySelectorAll<HTMLButtonElement>('[data-consult]')){
-    initDemo(button,()=>({
-      id:button.closest<HTMLElement>('[data-work]')!.dataset.work!,
-      symptom:button.dataset.consult!,
-      service:button.dataset.job!,
-      price:button.dataset.price!
-    }));
+    initDemo(button,()=>{
+      const work = button.closest<HTMLElement>('[data-work]')!;
+      const symptom = matchingSymptom(carried, work.closest<HTMLDetailsElement>('.work-group')!.id);
+      return {
+        id: work.dataset.work!,
+        symptom: symptom?.label ?? '',
+        serviceCode: button.dataset.priceCode,
+        service: work.querySelector('div')?.firstChild?.textContent ?? button.dataset.job!,
+        price: formatPriceContext(button.dataset.price, work.querySelector('small')?.textContent)
+      };
+    });
   }
 </script>

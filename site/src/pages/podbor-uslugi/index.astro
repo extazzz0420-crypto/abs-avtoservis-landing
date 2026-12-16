@@ -32,18 +32,20 @@ const choices = symptoms.map(symptom=>({...symptom, result:getSymptomRecommendat
         <h2 class="manual-caption" id="observation-title">01 / Выберите симптом</h2>
         <label class="picker-native" for="symptom">
           <select id="symptom" aria-label="Выберите симптом">
+            <option value="">Не выбрано</option>
             {choices.map(({id,label})=><option value={id}>{label}</option>)}
           </select>
         </label>
         <div class="picker-options">
-          {choices.map(({id,label,node},index)=>
-            <button type="button" class="symptom-choice" data-symptom={id} aria-pressed={index===0?'true':'false'} aria-controls={'answer-'+id}>
+          {choices.map(({id,label,node})=>
+            <button type="button" class="symptom-choice" data-symptom={id} aria-pressed="false" aria-controls={'answer-'+id}>
               <LineIcon name={node} size={28}/>{label}<LineIcon name="arrow" size={18}/>
             </button>
           )}
         </div>
       </section>
       <section class="picker-answers" aria-live="polite" aria-label="Возможное направление">
+        <p id="picker-empty" class="answer" hidden>Выберите симптом, чтобы увидеть подходящую проверку.</p>
         {choices.map(({id,label,part,node,result})=>{
           const price=result.price?'от '+formatRubles(result.price):'';
           return (
@@ -57,7 +59,7 @@ const choices = symptoms.map(symptom=>({...symptom, result:getSymptomRecommendat
               </div>
               <div class="manual-actions">
                 <button hidden class="button button-red" type="button" aria-haspopup="dialog" data-consult={id} data-situation={label} data-service={result.serviceTitle} data-price={price+(result.priceNote?' · '+result.priceNote:'')} data-mode="chat">Обсудить · демо <LineIcon name="arrow" size={18}/></button>
-                <a class="manual-more" href={result.href}>{result.serviceId==='alignment'?'Об услуге':'Работы и цены'} <LineIcon name="arrow" size={18}/></a>
+                <a class="manual-more" data-base-href={result.href} href={result.href}>{result.serviceId==='alignment'?'Об услуге':'Работы и цены'} <LineIcon name="arrow" size={18}/></a>
               </div>
             </article>
           );
@@ -75,19 +77,29 @@ const choices = symptoms.map(symptom=>({...symptom, result:getSymptomRecommendat
 </SiteLayout>
 <script>
   import { initDemo } from '../../lib/contact-demo.ts';
+  import { findSymptom, readSymptom, symptomHref, exactSymptomServiceCode } from '../../lib/cro.ts';
   const select = document.querySelector<HTMLSelectElement>('#symptom')!;
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-symptom]');
   const answers = document.querySelectorAll<HTMLElement>('[data-answer]');
   const display = (id:string) => {
-    select.value=id;
+    const symptom = findSymptom(id);
+    select.value = symptom?.id ?? '';
+    document.querySelector<HTMLElement>('#picker-empty')!.hidden = !!symptom;
     buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.symptom===id)));
-    answers.forEach(item=>{item.hidden=item.dataset.answer!==id});
+    answers.forEach(item=>{
+      item.hidden=item.dataset.answer!==id;
+      if (!item.hidden) {
+        const link = item.querySelector<HTMLAnchorElement>('[data-base-href]')!;
+        link.href = symptomHref(link.dataset.baseHref!, symptom);
+      }
+    });
   };
   select.addEventListener('change',()=>display(select.value));
   buttons.forEach(button=>button.onclick=()=>display(button.dataset.symptom!));
   document.querySelector<HTMLElement>('#choose-observation')!.hidden=false;
-  display(select.value);
+  display(readSymptom(location.search)?.id ?? '');
+  window.addEventListener('pageshow', () => display(select.value));
   for (const button of document.querySelectorAll<HTMLButtonElement>('[data-consult]')) {
-    initDemo(button,()=>({id:button.dataset.consult!, symptom:button.dataset.situation!,service:button.dataset.service!,price:button.dataset.price!}));
+    initDemo(button,()=>({id:button.dataset.consult!, symptom:button.dataset.situation!,service:button.dataset.service!,price:button.dataset.price!,serviceCode:exactSymptomServiceCode(findSymptom(button.dataset.consult!))}));
   }
 </script>
