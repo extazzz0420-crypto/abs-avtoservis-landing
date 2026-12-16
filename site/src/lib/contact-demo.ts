@@ -1,11 +1,21 @@
 import { canContinue, createMock, newId, savedLead, type Chat, type Lead, type Scenario, type Send } from './mock-api.ts';
 
-type Selection = { id: string; symptom: string; service: string };
-export function initDemo(trigger: HTMLButtonElement, selection: () => Selection) {
-  const panel = document.querySelector<HTMLDialogElement>('#contact-demo')!;
-  const el = <T extends HTMLElement = HTMLElement>(selector: string) => panel.querySelector<T>(selector)!;
+type Selection = { id:string; symptom:string; service:string; price?:string };
+const dialogs = new WeakMap<HTMLDialogElement,ReturnType<typeof controller>>();
+
+export function initDemo(trigger:HTMLButtonElement, selection:()=>Selection) {
+  const panel = document.querySelector<HTMLDialogElement>('#contact-demo');
+  if (!trigger || !panel) return;
+  if (!dialogs.has(panel)) dialogs.set(panel,controller(panel));
+  trigger.hidden = false;
+  trigger.onclick = () => dialogs.get(panel)!(selection(),trigger.dataset.mode === 'chat');
+}
+
+function controller(panel:HTMLDialogElement) {
+  const el = <T extends HTMLElement = HTMLElement>(selector:string) => panel.querySelector<T>(selector)!;
   const consent = el<HTMLInputElement>('#consent');
   const scenario = el<HTMLSelectElement>('#scenario');
+  const visit = el<HTMLSelectElement>('#visit-time');
   const send = el<HTMLButtonElement>('#send-lead');
   const ask = el<HTMLButtonElement>('#ask');
   const telegram = el<HTMLButtonElement>('#telegram');
@@ -13,11 +23,15 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
   const waiting = el('#waiting');
   const log = el('#conversation');
   const continuation = el('#continuation');
+  const loss = el<HTMLInputElement>('#chat-loss');
   const requests = createMock();
+  const qa = new URLSearchParams(location.search).get('qa') === '1';
+  const names = { user:'Вы',bot:'AI-помощник · пример',staff:'Администратор · пример' };
   let mock = createMock();
   let selected: Selection;
   let attempt: Lead | undefined;
   let leadUrl: string | null = null;
+  let linkedUrl: string | undefined;
   let chat: Chat | undefined;
   let pendingMessage: Send | undefined;
   let after = 0;
@@ -28,67 +42,79 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
 
   function channels() {
     const chatUrl = chat?.continue.telegram_url;
-    telegram.hidden = chatting ? !chat?.ask_channel || chat.linked || !canContinue(chatUrl,'chat',chat?.chat_token) : !canContinue(leadUrl,'lead');
+    telegram.hidden = chatting ? !chat?.ask_channel || chat.linked || !canContinue(chatUrl,'chat',chat.chat_token) : !canContinue(leadUrl,'lead');
     telegram.disabled = chatting && chat?.channel_choice === 'telegram';
-    telegram.textContent = chatting ? 'Telegram · Продолжить чат' : 'Telegram · По запросу';
+    telegram.textContent = chatting ? 'Продолжить в Telegram · демо' : 'Показать запрос в Telegram · демо';
+    el('.demo-tests').hidden = !qa || (chatting ? !!chat : !!leadUrl);
+    el('#loss-option').hidden = !chatting;
+    scenario.hidden = chatting;
   }
-
   function resetRequest() {
     clearTimeout(cooldown);
     attempt = undefined;
+    busy = scenario.disabled = visit.disabled = consent.disabled = consent.checked = false;
     receipt.textContent = continuation.textContent = '';
     send.textContent = 'Отправить тестовый запрос';
-    consent.disabled = false;
-    consent.checked = false;
     send.disabled = true;
     el('#request-form').hidden = false;
     leadUrl = null;
     channels();
   }
-
-  function update(data: Chat) {
+  function bubble(author:keyof typeof names,text:string) {
+    const line = document.createElement('p');
+    line.dataset.author = author;
+    const label = document.createElement('strong');
+    label.textContent = names[author];
+    line.append(label,text);
+    log.append(line);
+    log.scrollTop = log.scrollHeight;
+  }
+  function renderTransfer() {
+    if (!linkedUrl) return;
+    const transcript = mock.telegramPreview(linkedUrl);
+    if (!transcript) return;
+    log.replaceChildren();
+    for (const msg of transcript) bubble(msg.author,msg.text);
+    waiting.textContent = 'Так диалог продолжился бы в Telegram. В бота ничего не отправлено.';
+    el('#demo-heading').textContent = 'Telegram · пример';
+    continuation.textContent = '';
+  }
+  function update(data:Chat) {
     chat = data;
     for (const msg of data.messages) {
       if (msg.id <= after) continue;
-      const line = document.createElement('p');
-      line.textContent = msg.text;
-      log.append(line);
+      bubble(msg.author,msg.text);
       after = msg.id;
-      waiting.textContent = data.operator ? 'На связи сотрудник · демонстрация' : '';
+      waiting.textContent = '';
       ask.textContent = 'Позвать администратора';
       ask.disabled = false;
     }
     after = Math.max(after,data.last_id ?? 0);
     ask.hidden = data.operator || data.linked || data.channel_choice === 'telegram';
-    if (data.linked) {
-      continuation.textContent = '';
-      waiting.textContent = 'Тестовая привязка подтверждена. История сохранена, ответ сотрудника поступил бы в Telegram.';
-    }
+    if (data.linked) renderTransfer();
     channels();
   }
-
   function schedule() {
     clearTimeout(timer);
-    if (!chat || chat.linked || !panel.open || !chatting || document.visibilityState !== 'visible') return;
+    if (!chat || chat.linked || !panel.open || !chatting || document.hidden) return;
+    // The local fixture has no external updates; poll only while waiting for a reply.
+    if (!ask.disabled && !linkedUrl) return;
     timer = window.setTimeout(() => {
       if (!chat || !panel.open || !chatting || document.hidden) return;
       const reply = mock.updates({chat_token:chat.chat_token,after});
       if (reply.body.ok) update(reply.body);
       else if (reply.status === 404) {
         resetChat();
-        waiting.textContent = 'Диалог уже закрыт. Можно начать новый.';
+        waiting.textContent = 'Диалог закрыт. Можно начать новый.';
       }
       schedule();
-    },5000);
+    },650);
   }
-
   function resetChat() {
-    mock = createMock();
+    mock = createMock(selected?.id);
     clearTimeout(timer);
-    chat = undefined;
-    pendingMessage = undefined;
-    el<HTMLInputElement>('#chat-loss').checked = false;
-    el('#loss-option').hidden = false;
+    chat = linkedUrl = pendingMessage = undefined;
+    loss.checked = false;
     after = 0;
     log.replaceChildren();
     waiting.textContent = '';
@@ -96,50 +122,47 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
     ask.disabled = ask.hidden = false;
     channels();
   }
-  function showChat(open: boolean) {
+  function showChat(open:boolean) {
     chatting = open;
     el('#chat-view').hidden = !open;
     el('#request-view').hidden = open;
+    el('#demo-heading').textContent = open ? 'Консультация' : 'Запрос на запись';
     continuation.textContent = '';
+    if (open && chat?.linked) renderTransfer();
+    if (open && !chat && !pendingMessage) {
+      waiting.textContent = 'Пример вопроса: «'+question()+'»';
+    }
+    el('#back-request').textContent = leadUrl ? 'Вернуться к запросу' : 'Перейти к записи';
+    el('#open-chat').textContent = chat ? 'Вернуться в чат' : (leadUrl ? 'Задать вопрос' : 'Сначала задать вопрос');
     channels();
     schedule();
   }
-
-  trigger.hidden = false;
-  trigger.onclick = () => {
-    const next = selection();
-    if (next.id !== selected?.id) {
-      selected = next;
-      el('.selected-work').textContent = selected.symptom+' → '+selected.service;
-      scenario.value = 'ok';
-      resetRequest();
-      resetChat();
-      showChat(false);
+  function question() {
+    if (location.pathname.startsWith('/services/')) {
+      return 'Что нужно уточнить перед визитом? '+[selected.symptom,selected.service].filter(Boolean).join(' · ');
     }
-    panel.showModal();
-    schedule();
-  };
+    return selected.symptom && selected.symptom !== selected.service
+      ? selected.symptom+'. Подойдёт услуга «'+selected.service+'»?'
+      : 'Как подготовиться к визиту на услугу «'+selected.service+'»?';
+  }
   panel.addEventListener('close',schedule);
   document.addEventListener('visibilitychange',schedule);
   el('#open-chat').onclick = () => { showChat(true); (ask.hidden || ask.disabled ? el('#back-request') : ask).focus(); };
-  el('#back-request').onclick = () => { showChat(false); el('#open-chat').focus(); };
+  el('#back-request').onclick = () => { showChat(false); (leadUrl ? receipt : visit).focus(); };
   consent.onchange = () => { send.disabled = !consent.checked || busy; };
   scenario.onchange = resetRequest;
   send.onclick = async () => {
-    if (!consent.checked || busy) return;
-    busy = send.disabled = scenario.disabled = consent.disabled = true;
+    if (!consent.checked || busy || send.disabled) return;
+    busy = send.disabled = scenario.disabled = consent.disabled = visit.disabled = true;
     attempt ??= {
       client_request_id:newId(),kind:'booking',phone:'+70000000000',service:selected.service,
-      comment:selected.symptom,website:'',consent:{pd:true,text_version:'synthetic-demo'}
+      comment:[selected.symptom,visit.value && 'Время: '+visit.value].filter(Boolean).join('. '),
+      website:'',consent:{pd:true,text_version:'synthetic-demo'}
     };
     const current = attempt;
-    receipt.textContent = 'Проверяем приём запроса…';
+    receipt.textContent = 'Проверяем запрос…';
     await new Promise(resolve => setTimeout(resolve,350));
-    if (current !== attempt) {
-      busy = scenario.disabled = consent.disabled = false;
-      send.disabled = !consent.checked;
-      return;
-    }
+    if (current !== attempt) return;
     let retry = 0;
     try {
       const reply = requests.lead(current, scenario.value as Scenario);
@@ -148,12 +171,12 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
         el('#request-form').hidden = true;
         leadUrl = saved.messenger?.telegram_url ?? null;
         receipt.textContent = saved.status === 'duplicate'
-          ? 'Тестовый запрос '+saved.lead_no+' уже получен. Повторный запрос не создан.'
-          : 'Тестовый запрос '+saved.lead_no+' получен.';
+          ? 'Тестовый запрос '+saved.lead_no+' уже создан. Дубликата нет.'
+          : 'Тестовый запрос '+saved.lead_no+' создан только в этом окне.';
         channels();
-        receipt.focus();
+        if (panel.open && !chatting) receipt.focus();
       } else if (reply.status === 422) {
-        receipt.textContent = 'Тестовый телефон не прошёл проверку. Выберите обычный сценарий и повторите.';
+        receipt.textContent = 'Номер не прошёл проверку. Выберите обычный сценарий и повторите.';
       } else if (reply.status === 429 && !reply.body.ok) {
         retry = reply.body.retry_after ?? 5;
         receipt.textContent = 'Слишком много попыток. Повторите через '+retry+' с.';
@@ -173,30 +196,32 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
     },retry*1000);
   };
   ask.onclick = () => {
-    const message = chat ? 'Позовите администратора' : selected.symptom+'. Подойдёт услуга «'+selected.service+'»?';
-    pendingMessage ??= { message,client_message_id:newId(),consent_version:'synthetic-demo',
-      ...(chat ? { chat_token: chat.chat_token } : {}) };
+    if (ask.disabled || ask.hidden) return;
+    const message = chat ? 'Позовите администратора' : question();
+    pendingMessage ??= {message,client_message_id:newId(),consent_version:'synthetic-demo',
+      ...(chat ? { chat_token: chat.chat_token } : {})};
     const response = mock.chat(pendingMessage);
-    el('#loss-option').hidden = true;
-    const loss = el<HTMLInputElement>('#chat-loss');
     if (!response.body.ok || loss.checked) {
       loss.checked = false;
-      waiting.textContent = 'Ответ не получен. Повторите отправку с тем же номером сообщения.';
+      waiting.textContent = 'Ответ не получен. Повторите отправку без дубликата.';
       ask.textContent = 'Повторить отправку';
       return;
     }
     pendingMessage = undefined;
-    const line = document.createElement('p');
-    line.textContent = 'Вы — '+message;
-    log.append(line);
-    waiting.textContent = chat ? 'Ожидаем подключения сотрудника…' : 'Ожидаем ответ…';
+    bubble('user',message);
+    waiting.textContent = chat ? 'Подключаем администратора…' : 'Готовим пример ответа…';
     ask.disabled = true;
     update(response.body);
     schedule();
   };
   telegram.onclick = () => {
     if (!chatting) {
-      if (canContinue(leadUrl,'lead')) continuation.textContent = 'Ссылка для сохранённого запроса проверена. В тестовом режиме Telegram не открывается.';
+      if (!leadUrl || !canContinue(leadUrl,'lead')) return;
+      const preview = requests.bookingPreview(leadUrl);
+      if (!preview) return;
+      continuation.textContent = ['Пример в Telegram · '+preview.lead_no,preview.service,preview.comment,
+        'Это не запись. В бота ничего не отправлено.'].filter(Boolean).join('\n');
+      continuation.focus();
       return;
     }
     const url = chat?.continue.telegram_url;
@@ -204,11 +229,31 @@ export function initDemo(trigger: HTMLButtonElement, selection: () => Selection)
     const reply = mock.chat({chat_token:chat.chat_token,channel_choice:'telegram'});
     if (reply.body.ok && reply.body.channel_choice === 'telegram') {
       update(reply.body);
-      continuation.textContent = 'Telegram выбран. Ожидаем тестовое подтверждение бота без перехода во внешний сервис.';
+      continuation.textContent = 'Ожидаем тестовое подтверждение бота…';
       if (mock.simulateClaim(url)) {
+        linkedUrl = url;
         telegram.disabled = true;
+        el('#back-request').focus();
         schedule();
       }
     }
+  };
+
+  return (next:Selection,openChat:boolean) => {
+    if (next.id !== selected?.id || next.service !== selected?.service || next.symptom !== selected?.symptom) {
+      selected = next;
+      scenario.value = 'ok';
+      visit.value = '';
+      resetRequest();
+      resetChat();
+    }
+    selected = next;
+    el('#chosen-symptom').textContent = next.symptom !== next.service ? next.symptom : '';
+    el('#chosen-service').textContent = next.service;
+    el('#chosen-price').textContent = next.price ? 'Ориентир: '+next.price : '';
+    showChat(openChat);
+    panel.showModal();
+    panel.scrollTop = 0;
+    schedule();
   };
 }

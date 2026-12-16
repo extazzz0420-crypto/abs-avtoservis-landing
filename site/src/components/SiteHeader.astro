@@ -1,6 +1,6 @@
 ---
 import LineIcon from './LineIcon.astro';
-import logo from '../../assets/brand/abs-logo.png';
+import logo from '../../assets/brand/abs-logo.webp';
 
 const { active = '' } = Astro.props;
 const links: { href: string; label: string; id?: string }[] = active === 'home' ? [
@@ -12,11 +12,12 @@ const links: { href: string; label: string; id?: string }[] = active === 'home' 
   { href: '/', label: 'Главная', id: 'home' },
   { href: '/services/', label: 'Услуги', id: 'services' },
   { href: '/podbor-uslugi/', label: 'Подбор по симптомам', id: 'picker' },
+  { href: '#contacts', label: 'Контакты' },
 ];
 ---
 <header class="site-header">
   <div class="shell header-inner">
-    <a class="brand" href="/" aria-label="ABS — главная">
+    <a class="brand" href="/">
       <img src={logo.src} width="104" height="56" alt="Автосервис ABS" />
       <span class="brand-divider" aria-hidden="true"></span>
       <span class="brand-caption">Автосервис · Ангарский</span>

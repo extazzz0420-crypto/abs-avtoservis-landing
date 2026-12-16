@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Manrope";
-  src: url("../../assets/fonts/Manrope.ttf") format("truetype");
+  src: url("../../assets/fonts/Manrope.woff2") format("woff2");
   font-style: normal;
   font-weight: 200 800;
   font-display: swap;
@@ -8,7 +8,7 @@
 
 @font-face {
   font-family: "Golos Text";
-  src: url("../../assets/fonts/GolosText.ttf") format("truetype");
+  src: url("../../assets/fonts/GolosText.woff2") format("woff2");
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -355,4 +355,14 @@ h3 { font-size: 23px; font-weight: 750; line-height: 1.12; }
 @media(min-width:721px) and (max-width:840px) {
   .catalog-item { gap:12px; grid-template-columns:30px minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) 30px; }
   .brand-caption,.brand-divider { display:none; }
+}
+
+/* Author display rules must never reveal an element in the hidden state. */
+[hidden] { display: none !important; }
+@media (max-width: 720px) {
+  .site-header .header-inner { min-height: 61px; gap: 8px; }
+  .site-header .header-call { display: inline-flex; gap: 6px; min-height: 44px; margin-left: auto; padding-inline: 9px; }
+  .site-header .mobile-nav summary { width: 43px; height: 44px; }
+  .site-header .brand img { width: 75px; }
+  .site-header .brand-caption, .site-header .brand-divider { display: none; }
 }

@@ -43,8 +43,19 @@ export function canContinue(url: unknown, channel: 'lead' | 'chat', token?: stri
     : /^c_[A-Za-z0-9_-]{20,64}$/.test(start) && start === 'c_' + token;
 }
 
-export function createMock() {
+// Predetermined, non-diagnostic prompts; no model, n8n or contact data required.
+const prompts:Record<string,string> = {
+  'suspension-knock':'Расскажите, с какой стороны слышен стук и на каких неровностях. Для поиска причины нужна очная проверка подвески.',
+  'crooked-steering-wheel':'Уточните, когда заметили перекос руля и были ли недавно работы с колёсами или подвеской. Это поможет обсудить проверку углов колёс.',
+  'uneven-tire-wear':'Уточните, какие шины изношены и с какой стороны. Неравномерный износ не обязательно связан с углами колёс.',
+  'brake-noise':'Уточните, когда слышен шум и менялась ли работа тормозов. По переписке нельзя определить причину или стоимость ремонта.',
+  'ac-warm-air':'Расскажите, когда кондиционер перестал охлаждать. Проверка нужна до решения о заправке.',
+  'body-dent':'Расскажите, где вмятина и повреждена ли краска. После осмотра станет понятно, подходит ли ремонт без покраски.'
+};
+export function createMock(context = '') {
   const leads = new Map<string, Saved>();
+  const previews = new Map<string,{lead_no:string;service:string;comment:string}>();
+  const transcript: {author:'user'|'bot'|'staff';text:string}[] = [];
   const attempted = new Set<string>();
   const sent = new Map<string, number>();
   let token = '', cursor = 0, operator = false, linked = false, chosen = false;
@@ -72,6 +83,9 @@ export function createMock() {
       message:'Тестовый запрос получен',working_now:false,
       messenger:{telegram_url:recipient+'site_'+newId(),max_url:null}};
     leads.set(key,body);
+    if (body.messenger?.telegram_url && body.lead_no) {
+      previews.set(body.messenger.telegram_url,{lead_no:body.lead_no,service:input.service,comment:input.comment});
+    }
     if (scenario === 'lost') throw new Error('timeout');
     return {status:200,body};
   }
@@ -87,8 +101,9 @@ export function createMock() {
   }
 
   function chat(input: Send | Channel): Reply<Chat> {
+    if (linked) return expired;
     if ('channel_choice' in input) {
-      if (!token || input.chat_token !== token) return expired;
+      if (!history.length || !token || input.chat_token !== token) return expired;
       chosen = true;
     } else {
       const previous = sent.get(input.client_message_id);
@@ -96,28 +111,46 @@ export function createMock() {
       if (token && input.chat_token !== token) return expired;
       token ||= newId();
       sent.set(input.client_message_id, ++cursor);
+      transcript.push({author:'user',text:input.message});
       pending = input.message === 'Позовите администратора' ? 'staff' : 'bot';
     }
     return response(cursor);
   }
 
+  function answer() {
+    if (!pending) return;
+    operator = pending === 'staff';
+    const text = operator
+      ? 'Перед визитом уточним марку и модель автомобиля и согласуем время. Пока это только запрос.'
+      : Object.hasOwn(prompts,context) ? prompts[context]
+      : 'Подготовьте марку, модель и год выпуска автомобиля. Перед визитом уточните, что входит в стоимость работы и нужны ли расходники.';
+    transcript.push({author:pending,text});
+    if (!linked) history.push({id:++cursor,author:pending,text,created_at:new Date().toISOString()});
+    pending = null;
+  }
+
   function updates({chat_token, after}: {chat_token:string;after:number}): Reply<Chat> {
     if (!token || chat_token !== token) return expired;
-    if (pending && !linked) {
-      operator = pending === 'staff';
-      const text = operator ? 'Администратор, АБС-Автосервис\nУточним детали перед визитом. Время пока не согласовано.'
-        : 'Сообщите мастеру, когда проявляется симптом. Точную причину можно определить после проверки.';
-      history.push({id:++cursor,author:pending,text,created_at:new Date().toISOString()});
-      pending = null;
-    }
+    answer();
     return response(after);
+  }
+
+  // Read-only previews of this browser fixture, never an external delivery receipt.
+  function bookingPreview(url:string) {
+    const preview = previews.get(url);
+    return preview ? {...preview} : null;
+  }
+  function telegramPreview(url:string) {
+    if (!linked || !canContinue(url,'chat',token)) return null;
+    return transcript.map(message => ({...message}));
   }
 
   // Local equivalent of an external confirmation from the bot, distinct from channel_choice.
   function simulateClaim(url: string) {
     if (linked || !chosen || !history.length || !canContinue(url,'chat',token)) return false;
     linked = true;
+    answer();
     return true;
   }
-  return {lead,chat,updates,simulateClaim};
+  return {lead,chat,updates,simulateClaim,telegramPreview,bookingPreview};
 }

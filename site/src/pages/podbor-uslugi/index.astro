@@ -1,73 +1,93 @@
 ---
-import { symptoms } from '../../lib/symptoms.ts';
+import { symptoms, getSymptomRecommendation } from '../../lib/symptoms.ts';
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { services, formatRubles } from '../../data/services.js';
+import ContactDemo from '../../components/ContactDemo.astro';
+import LineIcon from '../../components/LineIcon.astro';
+import { formatRubles } from '../../data/services.ts';
+import '../../styles/interior.css';
 
-const title = 'Подбор услуги по симптому — автосервис ABS в Ангарском';
-const description = 'Опишите, что происходит с автомобилем. Подбор ABS подскажет направление и цену по опубликованному прайсу, но не заменяет диагностику.';
+const title = 'Подбор услуги по симптому | ABS, Ангарский, Волгоград';
+const description = 'Стук на неровностях, шум при торможении, неровный руль? Выберите симптом, посмотрите, какой узел стоит проверить, и уточните цену в ABS на Ангарском.';
+const choices = symptoms.map(symptom=>({...symptom, result:getSymptomRecommendation(symptom.id)!}));
 ---
 <SiteLayout title={title} description={description} active="picker">
-  <section class="picker-hero">
-    <div class="shell picker-hero-grid">
-      <div><p class="eyebrow eyebrow-light"><span class="eyebrow-index">ЛИСТ / 01</span> ПОДБОР НАПРАВЛЕНИЯ</p><h1>Что беспокоит<br /><span>в автомобиле?</span></h1><p class="picker-intro">Выберите наиболее близкий симптом. Мы подскажем направление, с которого можно начать разговор с автосервисом.</p></div>
-      <div class="picker-stamp"><span>ABS</span><small>ПОДБОР<br />УСЛУГИ</small><b>01 / 04</b></div>
-    </div>
-  </section>
-  <section class="shell section picker-section" aria-labelledby="picker-title">
-    <div class="picker-layout">
-      <div class="picker-form-wrap">
-        <div class="picker-form-heading"><span class="step-marker">01</span><div><p class="eyebrow">СИМПТОМ</p><h2 id="picker-title">Выберите, что<br />заметили.</h2></div></div>
-        <form class="symptom-form" data-symptom-form>
-          <label for="symptom">Что происходит с автомобилем?</label>
-          <select id="symptom" name="symptom" required>
-            <option value="" selected disabled>Выберите из списка</option>
-            {symptoms.map(({ id, label }) => <option value={id}>{label}</option>)}
-          </select>
-          <button class="button button-red picker-submit" type="submit">Показать направление <span aria-hidden="true">↗</span></button>
-        </form>
-        <p class="picker-privacy-note">Выбор остаётся в браузере. Ориентировочные цены по прайсу от 13.12.2026.</p>
+  <div class="manual">
+    <section class="manual-blue">
+      <div class="shell manual-mast manual-question">
+        <div>
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / Подбор по симптомам</nav>
+          <h1>Что изменилось<br/>в&nbsp;машине?</h1>
+          <p>Выберите, что заметили. Подскажем, с какой проверки можно начать.</p>
+        </div>
+        <svg class="signal" viewBox="0 0 540 150" fill="none" stroke="currentColor" aria-hidden="true">
+          {Array.from({length:54},(_,i)=><path d={'M'+(i*10+5)+' 132v'+(i%5===0?16:6)} opacity=".65" />)}
+          <path d="M0 72h540 M273 0v130" stroke-dasharray="3 5" />
+          <path d="M0 72h45l10-6 10 14 9-8h49l16-15 12 28 11-13h46l12-17 13 53 24-90 16 54h57l9-10 10 18 11-8h32l10-7 11 14 12-7h115" stroke-width="2.5" stroke-linejoin="round"/>
+          <circle cx="273" cy="72" r="13" stroke="white" opacity=".5"/><circle cx="273" cy="72" r="6" fill="#ec3039" stroke="white" stroke-width="2"/>
+        </svg>
       </div>
-      <aside class="picker-help" aria-label="Как работает подбор">
-        <p class="eyebrow"><span class="eyebrow-index">02</span> ВАЖНО</p>
-        <div class="help-symbol" aria-hidden="true">i</div>
-        <h3>Это не диагноз.</h3>
-        <p>Один симптом может быть связан с разными причинами. Подбор лишь помогает выбрать направление для разговора, а не определяет неисправность.</p>
-        <a class="text-link" href="tel:+79370854888">Обсудить с автосервисом <span aria-hidden="true">↗</span></a>
-      </aside>
+    </section>
+    <div class="shell manual-diagnostic">
+      <section id="choose-observation" hidden aria-labelledby="observation-title">
+        <h2 class="manual-caption" id="observation-title">01 / Выберите симптом</h2>
+        <label class="picker-native" for="symptom">
+          <select id="symptom" aria-label="Выберите симптом">
+            {choices.map(({id,label})=><option value={id}>{label}</option>)}
+          </select>
+        </label>
+        <div class="picker-options">
+          {choices.map(({id,label,node},index)=>
+            <button type="button" class="symptom-choice" data-symptom={id} aria-pressed={index===0?'true':'false'} aria-controls={'answer-'+id}>
+              <LineIcon name={node} size={28}/>{label}<LineIcon name="arrow" size={18}/>
+            </button>
+          )}
+        </div>
+      </section>
+      <section class="picker-answers" aria-live="polite" aria-label="Возможное направление">
+        {choices.map(({id,label,part,node,result})=>{
+          const price=result.price?'от '+formatRubles(result.price):'';
+          return (
+            <article id={'answer-'+id} data-answer={id} class="answer">
+              <p class="manual-caption">02 / {part}</p>
+              <p class="answer-symptom">{label}</p>
+              <div class="answer-title"><LineIcon name={node} size={56}/><h2>{result.serviceTitle}</h2></div>
+              <p>{result.detail}</p>
+              <div class="answer-price">
+                {price ? <><b>{price}</b>{result.priceNote && <span>{result.priceNote}</span>}</> : <strong>Цену проверки уточнит мастер</strong>}
+              </div>
+              <div class="manual-actions">
+                <button hidden class="button button-red" type="button" aria-haspopup="dialog" data-consult={id} data-situation={label} data-service={result.serviceTitle} data-price={price+(result.priceNote?' · '+result.priceNote:'')} data-mode="chat">Обсудить · демо <LineIcon name="arrow" size={18}/></button>
+                <a class="manual-more" href={result.href}>{result.serviceId==='alignment'?'Об услуге':'Работы и цены'} <LineIcon name="arrow" size={18}/></a>
+              </div>
+            </article>
+          );
+        })}
+        <p class="manual-note"><LineIcon name="info" size={18}/>Подбор не заменяет диагностику. Цены на 13.12.2026 ориентировочные.</p>
+      </section>
     </div>
-    <div class="recommendation" data-recommendation hidden aria-live="polite" aria-atomic="true">
-      <div class="recommendation-top"><span class="step-marker">03</span><p class="eyebrow">ВОЗМОЖНОЕ НАПРАВЛЕНИЕ</p></div>
-      <div class="recommendation-content"><div><h2 data-result-title></h2><p data-result-detail></p><p class="recommendation-warning" data-result-warning></p></div><div class="recommendation-action"><span class="result-price" data-result-price></span><a class="button button-blue" data-result-link href="/services/">Открыть услугу <span aria-hidden="true">↗</span></a><a class="text-link" href="tel:+79370854888">Позвонить <span aria-hidden="true">↗</span></a></div></div>
-    </div>
-    <noscript><p class="noscript-note">Чтобы получить направление подбора, включите JavaScript. Каталог услуг доступен на <a href="/services/">отдельной странице</a>; также можно позвонить по номеру <a href="tel:+79370854888">+7 937 085-48-88</a>.</p></noscript>
-  </section>
-  <section class="picker-bottom-band"><div class="shell"><span>ЕСЛИ СОМНЕВАЕТЕСЬ — НЕ ВЫБИРАЙТЕ НАУГАД</span><p>Опишите наблюдение по телефону, и администратор поможет сориентироваться.</p><a href="tel:+79370854888">+7 937 085-48-88 <span aria-hidden="true">↗</span></a></div></section>
-  <script>
-    import { getSymptomRecommendation } from '../../lib/symptoms.ts';
-    import { formatRubles } from '../../data/services.ts';
-
-    const form = document.querySelector('[data-symptom-form]');
-    const result = document.querySelector('[data-recommendation]');
-
-    if (form instanceof HTMLFormElement && result instanceof HTMLElement) {
-      form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        const data = new FormData(form);
-        const recommendation = getSymptomRecommendation(String(data.get('symptom') ?? ''));
-        if (!recommendation) return;
-
-        result.querySelector('[data-result-title]').textContent = recommendation.serviceTitle;
-        result.querySelector('[data-result-detail]').textContent = recommendation.detail;
-        result.querySelector('[data-result-warning]').textContent = recommendation.description;
-        result.querySelector('[data-result-price]').textContent = recommendation.price
-          ? `Ориентир от ${formatRubles(recommendation.price)}${recommendation.priceNote ? ` · ${recommendation.priceNote}` : ''}`
-          : 'Стоимость проверки уточните по телефону';
-        const serviceLink = result.querySelector('[data-result-link]');
-        serviceLink.setAttribute('href', recommendation.href);
-        serviceLink.firstChild.textContent = recommendation.serviceId === 'alignment' ? 'Страница 3D сход-развала ' : 'Открыть каталог ';
-        result.hidden = false;
-        result.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest' });
-      });
-    }
-  </script>
+    <section class="shell manual-help">
+      <h2>Симптома нет в списке?</h2>
+      <p>Позвоните в ABS. Расскажите, когда заметили изменения и в каких условиях они повторяются.</p>
+      <a class="manual-more" href="tel:+79370854888"><LineIcon name="phone" size={18}/>+7 937 085-48-88</a>
+    </section>
+  </div>
+  <ContactDemo />
 </SiteLayout>
+<script>
+  import { initDemo } from '../../lib/contact-demo.ts';
+  const select = document.querySelector<HTMLSelectElement>('#symptom')!;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-symptom]');
+  const answers = document.querySelectorAll<HTMLElement>('[data-answer]');
+  const display = (id:string) => {
+    select.value=id;
+    buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.symptom===id)));
+    answers.forEach(item=>{item.hidden=item.dataset.answer!==id});
+  };
+  select.addEventListener('change',()=>display(select.value));
+  buttons.forEach(button=>button.onclick=()=>display(button.dataset.symptom!));
+  document.querySelector<HTMLElement>('#choose-observation')!.hidden=false;
+  display(select.value);
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-consult]')) {
+    initDemo(button,()=>({id:button.dataset.consult!, symptom:button.dataset.situation!,service:button.dataset.service!,price:button.dataset.price!}));
+  }
+</script>

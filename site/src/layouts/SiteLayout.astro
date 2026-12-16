@@ -1,6 +1,6 @@
 ---
 import '../styles/global.css';
-import logo from '../../assets/brand/abs-logo.png';
+import logo from '../../assets/brand/abs-logo.webp';
 import Seo from '../components/Seo.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -13,7 +13,7 @@ const { title, description, active = '' } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#082e63" />
-    <link rel="icon" type="image/png" href={logo.src} />
+    <link rel="icon" type="image/webp" href={logo.src} />
     <Seo title={title} description={description} />
   </head>
   <body>

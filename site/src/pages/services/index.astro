@@ -1,33 +1,133 @@
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
-import { services, formatRubles } from '../../data/services.js';
+import ContactDemo from '../../components/ContactDemo.astro';
+import LineIcon from '../../components/LineIcon.astro';
+import { services, formatRubles } from '../../data/services.ts';
+import prices from '../../../data/official-prices.json';
+import sedan from '../../../assets/illustrations/sedan-small.webp';
+import '../../styles/interior.css';
 
-const title = 'Услуги автосервиса ABS в Ангарском — каталог работ';
-const description = 'Каталог услуг ABS: диагностика, ТО, ходовая, тормоза, шиномонтаж, 3D сход-развал, кондиционер, кузовной ремонт и удаление вмятин.';
+const title = 'Услуги и цены автосервиса ABS в Ангарском, Волгоград';
+const description = 'Прайс ABS в Ангарском микрорайоне Волгограда. Найдите стоимость диагностики, замены масла и других работ, уточните условия для своего автомобиля.';
+const items = prices.categories.flatMap(c => c.items);
+const getGroup = (code:string) => {
+  if (/^(brake_|susp_(rear_)?brake_)/.test(code)) return 'brakes';
+  const groups:Record<string,string> = { diag:'diagnostics', to:'maintenance', susp:'suspension', tire:'tires', shod:'alignment', ac:'air-conditioning', body:'body-repair', dent:'dent-removal' };
+  return groups[code.split('_')[0]];
+};
 ---
 <SiteLayout title={title} description={description} active="services">
-  <section class="page-hero page-hero-light">
-    <div class="shell page-hero-inner">
-      <p class="eyebrow"><span class="eyebrow-index">ABS / 01—09</span> КАТАЛОГ РАБОТ</p>
-      <h1>Выберите<br /><span>направление.</span></h1>
-      <div class="page-hero-aside"><p>Если не знаете точное название — опишите, что происходит с автомобилем. Подбор подскажет, с чего начать разговор с мастером.</p><a class="button button-blue" href="/podbor-uslugi/">Подобрать по симптому <span aria-hidden="true">↗</span></a></div>
+  <div class="manual">
+    <section class="manual-blue">
+      <div class="shell manual-mast">
+        <div>
+          <nav class="crumb" aria-label="Хлебные крошки"><a href="/">Главная</a> / Услуги</nav>
+          <h1>Услуги и цены</h1>
+          <p>Цены на 13.12.2026 ориентировочные. Выберите раздел или найдите работу по названию.</p>
+          <label class="pricefinder" hidden>
+            <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="price-search" type="search" aria-label="Найти работу в прайсе" placeholder="Например, замена масла" autocomplete="off"/>
+          </label>
+        </div>
+        <div class="manual-image" aria-hidden="true">
+          <img width="720" height="240" src={sedan.src} alt="" />
+          <span class="ruler"></span>
+        </div>
+      </div>
+    </section>
+    <div class="shell manual-columns">
+      <section aria-label="Прайс автосервиса">
+        <p id="found" class="manual-caption" role="status">{items.length} работ · 9 направлений</p>
+        <div class="work-list">
+          {services.map((service,i) => {
+            const rows = items.filter(item => getGroup(item.code) === service.id);
+            return (
+              <details id={service.id} class="work-group" open={i===0}>
+                <summary>
+                  <LineIcon name={service.id} size={34} />
+                  <strong>{service.id==='suspension' ? 'Ходовая и сцепление' : service.title}</strong>
+                  <span class="work-indicator" aria-hidden="true"></span>
+                </summary>
+                <ul role="list">
+                  {rows.map(item =>
+                    <li data-work={item.code}>
+                      <div>{item.title}{item.note && <small>{item.note}</small>}</div>
+                      <b>от {formatRubles(item.price)}</b>
+                      <button type="button" class="manual-next" hidden data-mode="chat" data-consult={service.title}
+                        data-job={item.title+(item.note ? ' · '+item.note : '')}
+                        data-price={'от '+formatRubles(item.price)}
+                        aria-haspopup="dialog" aria-label={'Обсудить · демо: '+item.title+(item.note ? ', '+item.note : '')} >
+                        <span>Обсудить · демо</span><LineIcon name="arrow" size={18}/>
+                      </button>
+                    </li>
+                  )}
+                </ul>
+                {service.id==='alignment' && <a class="manual-more" href={service.href}>Как выбрать число осей <LineIcon name="arrow" size={18}/></a>}
+              </details>
+            )
+          })}
+        </div>
+        <button id="clear-search" class="manual-more" hidden>Сбросить поиск</button>
+      </section>
+      <aside class="catalog-guide">
+        <p class="manual-caption">Не знаете название работы?</p>
+        <h2>Начните с&nbsp;симптома</h2>
+        <p>Стук на неровностях или шум при торможении? Подскажем, что обсудить с мастером.</p>
+        <a class="manual-more" href="/podbor-uslugi/">Подобрать услугу <LineIcon name="arrow" size={20}/></a>
+        <hr/>
+        <p>Цены на 13.12.2026 ориентировочные. Стоимость зависит от автомобиля и объёма работ. Дополнительные работы только с вашего согласия.</p>
+        <a class="manual-more" href="tel:+79370854888"><LineIcon name="phone" size={18}/>+7 937 085-48-88</a>
+      </aside>
     </div>
-  </section>
-  <section class="shell section catalog-section" aria-labelledby="catalog-heading">
-    <div class="catalog-topline"><h2 id="catalog-heading">Все услуги</h2><span>01 — 09 / Волгоград</span></div>
-    <div class="catalog-grid">
-      {services.map((service, index) => (
-        <article class="catalog-item" id={service.id}>
-          <div class="catalog-item-top"><span class="service-number">{String(index + 1).padStart(2, '0')}</span><span class="catalog-cross" aria-hidden="true">+</span></div>
-          <h3>{service.title}</h3>
-          <p>{service.short}.</p>
-          <div class="catalog-item-bottom">
-            {service.price ? <span class="catalog-price">от {formatRubles(service.price.amount)}<small>{service.price.title}{service.price.note ? ' · ' + service.price.note : ''}</small></span> : <span class="catalog-price catalog-price-muted">Стоимость по позиции прайса</span>}
-            <a class="arrow-link" href={service.href} aria-label={`Подробнее: ${service.title}`}>↗</a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-  <section class="catalog-note-band"><div class="shell catalog-note"><span class="note-symbol">!</span><p>Цены в каталоге — ориентиры по позициям прайса от 13 декабря 2026 года. Перед обращением уточните актуальность цены и условия выбранной работы.</p><a class="button button-red" href="tel:+79370854888">Уточнить по телефону <span aria-hidden="true">↗</span></a></div></section>
+  </div>
+  <ContactDemo />
 </SiteLayout>
+<script>
+  import { initDemo } from '../../lib/contact-demo.ts';
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>('.work-group')];
+  const search = document.querySelector<HTMLInputElement>('#price-search')!;
+  const found = document.querySelector<HTMLElement>('#found')!;
+  const total = found.textContent!;
+  const clear = document.querySelector<HTMLButtonElement>('#clear-search')!;
+  const norm = (value:string) => value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim();
+  search.closest('label')!.hidden = false;
+  function refresh() {
+    const query = norm(search.value);
+    const terms = query.split(/\s+/).map(word => word.length>4 ? word.replace(/[аояиыую]$/, '') : word);
+    const target = groups.find(group => '#'+group.id===location.hash);
+    let count = 0;
+    for (const group of groups) {
+      const title = group.querySelector('summary')!.textContent!;
+      let matches = 0;
+      for(const row of group.querySelectorAll<HTMLElement>('[data-work]')){
+        const work = row.querySelector<HTMLButtonElement>('[data-job]')!;
+        const text = norm(title+' '+work.dataset.job);
+        row.hidden = !terms.every(word => text.includes(word));
+        if(!row.hidden) matches++;
+      }
+      group.hidden = matches===0;
+      group.open = query ? matches>0 : group===(target??groups[0]);
+      count += matches;
+    }
+    clear.hidden = !query;
+    found.textContent = !query ? total : count ? 'Найдено работ: '+count : 'Ничего не нашли. Попробуйте другое название или позвоните.';
+  }
+  function followHash(){
+    search.value='';
+    refresh();
+    groups.find(group => '#'+group.id===location.hash)?.scrollIntoView({block:'start'});
+  }
+  search.addEventListener('input',refresh);
+  clear.onclick = () => {search.value=''; refresh(); search.focus();};
+  window.addEventListener('hashchange',followHash);
+  if(location.hash) followHash();
+  else refresh();
+  for(const button of document.querySelectorAll<HTMLButtonElement>('[data-consult]')){
+    initDemo(button,()=>({
+      id:button.closest<HTMLElement>('[data-work]')!.dataset.work!,
+      symptom:button.dataset.consult!,
+      service:button.dataset.job!,
+      price:button.dataset.price!
+    }));
+  }
+</script>
